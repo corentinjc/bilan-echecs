@@ -16,7 +16,7 @@ export function About() {
       <h2 className="h3">Limites</h2>
       <ul>
         <li>Profondeur limitée (12 à 16) : sur des positions très tactiques, un coup peut être mal classé.</li>
-        <li>« Brillant » et « Très bon » reposent sur des règles approximatives (sacrifice, coup unique) et restent rares par construction.</li>
+        <li>« Brillant » et « Excellent » reposent sur des règles approximatives (sacrifice, coup unique) et restent rares par construction.</li>
         <li>Les variantes (Chess960, etc.) ne sont pas analysées ; les parties annulées sont exclues des statistiques.</li>
         <li>Tout est stocké dans ce navigateur (IndexedDB). Vider les données du site efface les analyses.</li>
         <li>Le site s'installe comme application et les analyses se consultent hors ligne ; la synchronisation et l'option Claude demandent une connexion.</li>

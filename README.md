@@ -96,7 +96,7 @@ le mode rapide passe automatiquement à la profondeur 10.
 
 **Écarts attendus avec Chess.com**
 - Les deux sites utilisent des moteurs, des profondeurs et des modèles d'« expected points » différents. Chess.com
-  ne publie pas ses règles pour Brillant, Très bon et Occasion manquée : les nôtres sont documentées dans
+  ne publie pas ses règles pour Brillant, Excellent et Manqué : les nôtres sont documentées dans
   `docs/CLASSIFICATION.md`.
 - Il faut donc s'attendre à des catégories différentes sur les coups proches d'un seuil, et à des précisions qui
   diffèrent de quelques points.

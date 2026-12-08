@@ -221,7 +221,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
           </nav>
           <div className="row gap wrap">
             <button type="button" className="btn" aria-pressed={keyMode} disabled={!review} onClick={() => setKeyMode(!keyMode)}
-              title="Ne parcourir que les gaffes, erreurs, occasions manquées, brillants et très bons coups">
+              title="Ne parcourir que les gaffes, erreurs, occasions manquées, brillants et excellents coups">
               Coups clés{review ? <span className="num dim"> ({keyPlies.length})</span> : null}
             </button>
             <button type="button" className="btn" onClick={() => setView(viewpoint === game.myColor ? (game.myColor === 'w' ? 'b' : 'w') : game.myColor)}>

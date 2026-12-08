@@ -43,7 +43,7 @@ Dernière mise à jour : 2026-12-08.
   - revue CodeRabbit de P0 à P2 : 10 remarques majeures traitées (voir ci-dessous) ;
   - déploiement Vercel en preview.
 
-- **Revue guidée** (ce commit), fonctions libres de droits, sans rien reprendre de Chess.com (icônes, palette et
+- **Revue guidée**, fonctions libres de droits, sans rien reprendre de Chess.com (icônes, palette et
   mise en page restent les nôtres) :
   - symboles d'annotation standard des échecs (!! ! ?! ? ??) après le coup dans la liste, les moments clés et le
     titre de l'explication ;
@@ -55,6 +55,14 @@ Dernière mise à jour : 2026-12-08.
     « Réessayer » ;
   - défilement : la liste des coups ne fait défiler que son conteneur ; ouvrir la revue ou « Réessayer » place
     l'échiquier juste sous l'en-tête, y compris sur mobile.
+
+- **Noms des catégories** (ce commit) : mêmes noms que l'interface française de Chess.com, pour comparer les
+  décomptes : « Excellent » (!, ex-« Très bon »), « Très bien » (ex-« Excellent »), « Théorique » (ex-« Théorie »),
+  « Manqué » (ex-« Occasion manquée »). Seuils et règles inchangés (`CLASSIFICATION_CONFIG.version` reste 1).
+  Diagnostic de la partie contre adversaire_7 (2 brillants chez Chess.com, 0 ici) : 29…Dg3+ et 31…h3 sont des
+  sacrifices de dame joués à 97,5 % de gain, et la règle publiée par Chess.com exclut les positions déjà
+  gagnées ; Chess.com juge « gagné » selon le classement, avec une courbe non publiée. Règle laissée telle quelle.
+  Déploiement de production créé par erreur supprimé.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

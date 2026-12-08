@@ -55,12 +55,12 @@ La première règle vérifiée l'emporte (`classify` dans `src/lib/analysis/clas
 | # | Catégorie | Condition | Seuil (`CLASSIFICATION_CONFIG`) |
 |---|---|---|---|
 | 1 | **Coup forcé** | Exactement un coup légal. Le coup est exclu de la précision et ne reçoit pas d'icône de catégorie. | — |
-| 2 | **Théorie** | La position après le coup est dans `lichess-org/chess-openings` (correspondance par EPD, donc les transpositions sont gérées), et aucun coup précédent n'a quitté le livre. | — |
-| 3 | **Occasion manquée** | Le coup adverse précédent est une Erreur ou une Gaffe, Win%(ligne 1) ≥ 70, Win%(joué) < 70, et le coup n'est pas le meilleur. | `miss.prevCategories`, `winning = 70` |
+| 2 | **Théorique** | La position après le coup est dans `lichess-org/chess-openings` (correspondance par EPD, donc les transpositions sont gérées), et aucun coup précédent n'a quitté le livre. | — |
+| 3 | **Manqué** | Le coup adverse précédent est une Erreur ou une Gaffe, Win%(ligne 1) ≥ 70, Win%(joué) < 70, et le coup n'est pas le meilleur. | `miss.prevCategories`, `winning = 70` |
 | 4 | **Brillant** | Les cinq conditions à la fois : perte ≤ 0,02 ; sacrifice statique ≥ 2 points (voir § 5) ; Win%(ligne 2) < 70 ; Win% après ≥ 50 ; Win% avant < 90. | `brilliant.maxLoss`, `minSacrifice`, `winning`, `minWinAfter`, `maxWinBefore` |
-| 5 | **Très bon** | Coup meilleur (ligne 1, ou perte < 0,001), écart Win%(ligne 1) − Win%(ligne 2) ≥ 0,15, et bande(ligne 1) > bande(ligne 2). Sont exclues les reprises sur la case de la dernière prise adverse et les prises non sacrificielles (SEE ≥ 0). | `great.minGap`, `bestTieEpsilon`, bandes |
+| 5 | **Excellent** | Coup meilleur (ligne 1, ou perte < 0,001), écart Win%(ligne 1) − Win%(ligne 2) ≥ 0,15, et bande(ligne 1) > bande(ligne 2). Sont exclues les reprises sur la case de la dernière prise adverse et les prises non sacrificielles (SEE ≥ 0). | `great.minGap`, `bestTieEpsilon`, bandes |
 | 6 | **Meilleur** | Le coup est la ligne 1 du moteur. | — |
-| 7 | **Excellent** | perte < 0,02. Cela inclut un coup à égalité avec la ligne 1 sans en être un. | `base.excellent` |
+| 7 | **Très bien** | perte < 0,02. Cela inclut un coup à égalité avec la ligne 1 sans en être un. | `base.excellent` |
 | 8 | **Bon** | perte < 0,05 | `base.good` |
 | 9 | **Imprécision** | perte < 0,10 | `base.inaccuracy` |
 | 10 | **Erreur** | perte < 0,20 | `base.mistake` |
@@ -72,10 +72,11 @@ Sources et choix :
 - Seuils de base (règles 7 à 11) : article Chess.com « How are moves classified? »,
   <https://support.chess.com/en/articles/8572705-how-are-moves-classified-what-is-a-blunder-or-brilliant-and-etc>
   (Best 0 ; Excellent 0–0,02 ; Good 0,02–0,05 ; Inaccuracy 0,05–0,10 ; Mistake 0,10–0,20 ; Blunder 0,20–1).
-  Les valeurs sont reprises telles quelles ; les noms sont traduits.
+  Les valeurs sont reprises telles quelles. Les noms français sont ceux de l'interface française de Chess.com :
+  « Excellent » pour son « Great » (!), « Très bien » pour son « Excellent », « Théorique », « Manqué ».
 - Règles 3 à 5 : Chess.com n'en publie pas l'algorithme exact. Les conditions ci-dessus sont les miennes ; la
   justification et les mesures sont dans `PROPOSITION.md` § 5 et § 7 (objection O3).
-- Sur trois parties, sans les exclusions de la règle 5, tous les « Très bon » trouvés étaient des reprises
+- Sur trois parties, sans les exclusions de la règle 5, tous les « Excellent » trouvés étaient des reprises
   évidentes.
 
 **Mat manqué ou concédé.** Ce n'est pas une catégorie mais un fait (`facts.mate`), affiché avec la catégorie

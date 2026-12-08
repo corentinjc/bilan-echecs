@@ -1,8 +1,8 @@
 import type { Category, MotifKind, Phase } from '../types';
 
 export const CATEGORY_LABEL: Record<Category, string> = {
-  brilliant: 'Brillant', great: 'Très bon', best: 'Meilleur', excellent: 'Excellent', good: 'Bon',
-  book: 'Théorie', inaccuracy: 'Imprécision', mistake: 'Erreur', miss: 'Occasion manquée',
+  brilliant: 'Brillant', great: 'Excellent', best: 'Meilleur', excellent: 'Très bien', good: 'Bon',
+  book: 'Théorique', inaccuracy: 'Imprécision', mistake: 'Erreur', miss: 'Manqué',
   blunder: 'Gaffe', forced: 'Forcé',
 };
 
