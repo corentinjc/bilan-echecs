@@ -22,6 +22,8 @@ export class QueueRunner {
   private listeners = new Set<(s: QueueStatus) => void>();
   private ctrl: AbortController | null = null;
   private loop: Promise<void> | null = null;
+  /** Demande de démarrage arrivée pendant qu'une boucle se termine (reprise pendant l'arrêt d'une analyse). */
+  private again = false;
   status: QueueStatus = { running: false, paused: false, current: null, pending: 0, done: 0, errors: 0, etaMs: null };
 
   constructor(private d: BilanDb, private engine: () => Promise<UciEngine>) {}
@@ -71,7 +73,22 @@ export class QueueRunner {
 
   async clearFinished(): Promise<void> { await this.d.queue.where('state').anyOf('done', 'cancelled', 'error').delete(); await this.refresh(); }
 
-  private kick() { this.loop ??= this.run().finally(() => { this.loop = null; }); }
+  private kick() {
+    if (this.loop) { this.again = true; return; }
+    this.loop = this.run().finally(() => {
+      this.loop = null;
+      if (this.again) { this.again = false; if (!this.status.paused) this.kick(); }
+    });
+  }
+
+  /** Prend l'élément seulement s'il est encore en attente (une annulation a pu passer entre-temps). */
+  private claim(id: number): Promise<boolean> {
+    return this.d.transaction('rw', this.d.queue, async () => {
+      if ((await this.d.queue.get(id))?.state !== 'pending') return false;
+      await this.d.queue.update(id, { state: 'running' });
+      return true;
+    });
+  }
 
   private async refresh(extra: Partial<QueueStatus> = {}) {
     const items = await this.d.queue.toArray();
@@ -98,18 +115,22 @@ export class QueueRunner {
         if (!next) break;
         const game = await this.d.games.get(next.gameUuid);
         if (!game) { await this.d.queue.update(next.id!, { state: 'error', error: 'Partie introuvable' }); continue; }
-        await this.d.queue.update(next.id!, { state: 'running' });
-        this.ctrl = new AbortController();
-        this.emit({ current: { gameUuid: game.uuid, progress: null }, etaMs: await this.eta(null, next.settings) });
+        // Contrôleur créé avant la prise : une pause ou une annulation pendant la prise l'interrompt aussi.
+        const ctrl = new AbortController();
+        this.ctrl = ctrl;
+        if (!(await this.claim(next.id!))) { this.ctrl = null; continue; }
+        const etaMs = await this.eta(null, next.settings).catch(() => null);
+        this.emit({ current: { gameUuid: game.uuid, progress: null }, etaMs });
         const t0 = performance.now();
         let computedFrom: number | null = null;
         try {
           const engine = await this.engine();
           await analyseGame(this.d, game, next.settings, engine, {
-            signal: this.ctrl.signal,
+            signal: ctrl.signal,
             onProgress: (p) => {
               computedFrom ??= p.done - 1;
-              void this.eta(p, next.settings).then((etaMs) => this.emit({ current: { gameUuid: game.uuid, progress: p }, etaMs }));
+              void this.eta(p, next.settings).catch(() => null)
+                .then((etaMs) => { if (this.ctrl === ctrl) this.emit({ current: { gameUuid: game.uuid, progress: p }, etaMs }); });
             },
           });
           const n = (game.plies + 1) - (computedFrom ?? 0);

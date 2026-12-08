@@ -60,6 +60,7 @@ export const SYSTEM_PROMPT = [
   'Règles strictes :',
   '- ne cite aucun coup, aucune case et aucune pièce absents des données fournies ; n\'invente aucune variante ;',
   '- écris les coups dans la notation indiquée (fr : R D T F C pour roi, dame, tour, fou, cavalier ; en : K Q R B N) ;',
+  '- pour désigner une case sans parler d\'un coup, écris « la case c3 » ; un coup de pion ne se cite que s\'il figure dans les lignes ;',
   '- ne donne aucun chiffre qui ne figure pas dans les faits ;',
   '- « short » : une phrase de 25 mots au plus qui dit ce que le coup change ;',
   '- « why » : deux à cinq phrases courtes qui expliquent la raison, du fait le plus important au moins important.',
@@ -89,6 +90,11 @@ const PIECE_WORDS: Record<string, string> = {
 const MOVE_RE = /(?<![\p{L}\p{N}])(O-O(?:-O)?|0-0(?:-0)?|[KQRBNDTFC][a-h]?[1-8]?x?[a-h][1-8](?:=[QRBNDTFC])?|[a-h]x[a-h][1-8](?:=[QRBNDTFC])?|[a-h][1-8]=[QRBNDTFC])[+#]?/gu;
 const SQUARE_RE = /(?<![\p{L}\p{N}])[a-h][1-8](?![\p{L}\p{N}])/gu;
 const WORD_RE = /\p{L}+/gu;
+/**
+ * Contexte qui fait d'une case nue un coup de pion : verbe de jeu (« jouer c3 », « play c3 »), numéro de coup
+ * (« 12. c3 », « 12... c3 ») ou coup précédent d'une suite (« Cf6 Cg5 d5 »). « la case c3 » reste une case.
+ */
+const PAWN_MOVE_CONTEXT = /(?:(?<!\p{L})(?:jou|pouss|avan[cç]|play|push)\p{L}*|\d+\s*\.(?:\s*\.\.)?|(?<![\p{L}\p{N}])(?:[KQRBNDTFC][a-h]?[1-8]?x?|[a-h]x)?[a-h][1-8](?:=[QRBNDTFC])?[+#]?)\s+$/iu;
 
 /** SAN anglaise sans échec ni mat, pour comparer. */
 function normMove(tok: string, notation: 'fr' | 'en'): string {
@@ -113,10 +119,16 @@ function collect(i: ExplainInput): Allowed {
   try { const m = new Chess(i.fen).move(i.move); after = m.after; moves.add(normMove(m.san, 'en')); squares.add(m.from); squares.add(m.to); if (m.promotion) pieces.add(m.promotion); } catch { /* coup refusé plus haut */ }
   addLine(i.fen, i.facts.bestLine);
   if (after) { addLine(after, i.facts.refutation); if (i.facts.mate) addLine(i.facts.mate.kind === 'allowed' ? after : i.fen, i.facts.mate.line); }
-  // Tout ce que citent les faits (structurés et en phrases) fait partie des données.
-  const factText = JSON.stringify(i.facts) + '\n' + i.factsText.join('\n');
-  for (const m of factText.matchAll(MOVE_RE)) moves.add(normMove(m[0], i.notation)), moves.add(normMove(m[0], 'en'));
-  for (const m of factText.matchAll(SQUARE_RE)) squares.add(m[0]);
+  // Tout ce que citent les faits fait partie des données : les faits structurés sont en SAN anglaise, les faits en
+  // phrases dans la notation demandée. Chacun est lu dans sa propre notation, jamais dans les deux.
+  const structured = JSON.stringify(i.facts), sentences = i.factsText.join('\n');
+  for (const m of structured.matchAll(MOVE_RE)) moves.add(normMove(m[0], 'en'));
+  // Champs SAN des faits (un coup de pion nu comme « e5 » échappe à MOVE_RE).
+  const f = i.facts;
+  for (const san of [f.missedWinningCapture?.san, f.threatIgnored?.san, f.opening?.samePieceTwice, ...f.motifs.map((m) => m.san)])
+    if (san) moves.add(normMove(san, 'en'));
+  for (const m of sentences.matchAll(MOVE_RE)) moves.add(normMove(m[0], i.notation));
+  for (const m of (structured + '\n' + sentences).matchAll(SQUARE_RE)) squares.add(m[0]);
   for (const m of i.factsText.join(' ').toLowerCase().matchAll(WORD_RE)) { const p = PIECE_WORDS[m[0]]; if (p) pieces.add(p); }
   return { moves, squares, pieces };
 }
@@ -130,11 +142,19 @@ export function checkExplanation(out: unknown, i: ExplainInput): Check {
   if (!v.short || v.short.length > 300 || v.why.length < 1 || v.why.length > 6 || v.why.some((s) => s.length > 400))
     return { ok: false, reason: 'longueur hors limites' };
   const a = collect(i), text = [v.short, ...v.why].join('\n');
+  const inMove = new Set<number>();
+  // La réponse est lue dans la notation demandée seulement : en français, « Re2 » est un coup de roi.
   for (const m of text.matchAll(MOVE_RE)) {
-    if (!a.moves.has(normMove(m[0], i.notation)) && !a.moves.has(normMove(m[0], 'en'))) return { ok: false, reason: `coup absent des données : ${m[0]}` };
+    for (let k = m.index; k < m.index + m[0].length; k++) inMove.add(k);
+    if (!a.moves.has(normMove(m[0], i.notation))) return { ok: false, reason: `coup absent des données : ${m[0]}` };
     for (const sq of m[0].match(/[a-h][1-8]/g) ?? []) if (!a.squares.has(sq)) return { ok: false, reason: `case absente des données : ${sq}` };
   }
-  for (const m of text.matchAll(SQUARE_RE)) if (!a.squares.has(m[0])) return { ok: false, reason: `case absente des données : ${m[0]}` };
+  for (const m of text.matchAll(SQUARE_RE)) {
+    if (!a.squares.has(m[0])) return { ok: false, reason: `case absente des données : ${m[0]}` };
+    // Une case qui fait partie d'un coup complet (« e8=D ») a déjà été vérifiée avec ce coup.
+    if (!inMove.has(m.index) && PAWN_MOVE_CONTEXT.test(text.slice(Math.max(0, m.index - 40), m.index)) && !a.moves.has(m[0]))
+      return { ok: false, reason: `coup absent des données : ${m[0]}` };
+  }
   for (const m of text.toLowerCase().matchAll(WORD_RE)) {
     const p = PIECE_WORDS[m[0]];
     if (p && !a.pieces.has(p)) return { ok: false, reason: `pièce absente des données : ${m[0]}` };

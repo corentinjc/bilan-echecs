@@ -26,7 +26,7 @@ Dernière mise à jour : 2026-12-08.
   - export et import JSON (validation Zod, fusion sans effacement) ;
   - Réglages : seuils des enseignements, option Claude, sauvegarde ;
   - un lien `?coup=` vers la même partie déplace désormais la position.
-- **P2** (ce commit) :
+- **P2** :
   - entraînement (`#/entrainement`) : mes erreurs, occasions manquées et gaffes des parties analysées, servies
     par répétition espacée (SM-2 simplifié : 1 jour, 3 jours, puis × facilité ; échec : retour dans 10 minutes),
     essai jugé comme « Réessayer », positions récurrentes comptées sur plusieurs parties ;
@@ -37,17 +37,53 @@ Dernière mise à jour : 2026-12-08.
   - Review et Entraînement chargés à la demande (chunk principal : 628 → 505 ko) ;
   - `vercel.json` : cache long sur `/assets` et `/engine`, `application/wasm`, CSP et en-têtes de sécurité.
 
-## Reste à faire
-- **Clôture** :
-  - liste de vérification finale ;
-  - revue CodeRabbit ;
+- **Clôture** (ce commit) :
+  - revue de partie (classification, faits, précision) calculée dans un Worker (`review.worker.ts`) : les
+    tâches longues de fin d'analyse (240 à 580 ms) disparaissent ;
+  - revue CodeRabbit de P0 à P2 : 10 remarques majeures traitées (voir ci-dessous) ;
   - déploiement Vercel en preview.
 
+## Revue CodeRabbit (P0 → P2)
+- Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
+  après échec.
+- File : réservation atomique d'une partie (transaction Dexie), contrôleur d'annulation créé avant la
+  réservation, relance demandée pendant la fin d'une boucle prise en compte, échec du calcul du temps restant
+  sans effet sur l'analyse.
+- Analyse : annulation vérifiée juste avant la publication.
+- Validateur Claude : faits structurés lus en notation anglaise, réponse lue uniquement dans la notation
+  demandée, coup de pion sans pièce (« jouer c3 ») vérifié contre les lignes ; 2 tests ajoutés.
+- `/api/explain` : en-tête `Origin` obligatoire et de même hôte, limite en mémoire (20 appels par IP sur
+  10 minutes, 200 par instance sur une heure, 429) ; README : pare-feu Vercel et plafond de dépense conseillés.
+- Banc local `serve.cjs` : écoute sur 127.0.0.1, corps limité à 1 Mo, chemin vérifié avec séparateur.
+- Second passage sur ces corrections, 6 remarques mineures traitées :
+  - coup de pion nu après un autre coup (« e4 d5 ») vérifié ;
+  - case d'une promotion (« e8=D ») non revérifiée comme coup ;
+  - champs SAN des faits (menace, prise manquée, motifs) acceptés ;
+  - purge de la limite par IP sans remise à zéro du compteur d'instance ;
+  - Worker du moteur arrêté dès qu'il tombe en panne ;
+  - temps restant périmé ignoré après la fin d'une partie.
+
+## Reste à faire
+- Rien pour le périmètre demandé. Avant d'ajouter `ANTHROPIC_API_KEY` : règle de limitation du pare-feu Vercel
+  et plafond de dépense Anthropic.
+
 ## Vérifications
-- `npm test` : 12 fichiers, 85 tests réussis.
+- `npm test` : 12 fichiers, 88 tests réussis ; `npm run test:engine` : 16 positions sur 16.
 - `npm run build` : OK, et `check-bundle` ne trouve aucune clé dans `dist/`.
 - Chrome, sur les parties de joueur_test : statistiques, Réessayer, exploration, Réglages (validation des seuils),
   option Claude sans serveur (note « le serveur a répondu 404 », gabarit conservé).
 - Chrome, P2 : entraînement (coup faux → « Manqué », retour à +10 min ; bon coup → « Réussi » ; « Voir la
   solution » ; échiquier orienté côté Noirs) ; hors ligne sur `vite preview` serveur arrêté : page, chunk
   Entraînement et WASM (`application/wasm`) servis par le service worker, `/api` non mis en cache.
+- Liste de vérification finale :
+  - partie de 60 coups (120 demi-coups) : aucune tâche longue pendant l'analyse, retard maximal 21 ms ; partie
+    de 45 coups avec la revue dans le Worker : aucune tâche longue du début à la fin, retard maximal 20 ms ;
+  - largeur téléphone (390 px, processeur de bureau) : pas de défilement horizontal, tâches longues de 66 et
+    73 ms au plus pendant l'analyse ;
+  - positions de référence : 16 sur 16 (dont les 10 demandées) ;
+  - dame en prise classée Gaffe et expliquée, mat manqué détecté et expliqué, texte Claude citant un coup
+    absent rejeté, mois révolu jamais redemandé, analyse aux mêmes réglages jamais refaite, reprise après
+    rechargement au bon endroit : tests unitaires ;
+  - effectif n affiché sur chaque statistique, aucune leçon sous le seuil ;
+  - mention de non-affiliation et licences présentes (pied de page, À propos, README) ;
+  - aucune clé dans `dist/` (`check-bundle`).

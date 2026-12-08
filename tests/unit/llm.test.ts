@@ -42,6 +42,34 @@ describe('checkExplanation', () => {
     expect(checkExplanation({ short: 'e4 avance le pion trop tôt.', why: ['Rd2 gardait le roi près du pion.'] }, i).ok).toBe(true);
   });
 
+  it('rejette un coup de pion absent des lignes, même si sa case figure dans les données', () => {
+    // 1. e4 Cf6, puis 2. Cc3 : c3 est une case des données, mais le coup de pion c3 n'y est pas.
+    const fen = 'rnbqkb1r/pppppppp/5n2/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 1 2';
+    const i = input({ fen, move: 'Nc3', facts: { materialDelta: 0, materialDeltaPv: 0, hanging: [], motifs: [], bestLine: ['e5'], refutation: ['d5'] }, factsText: [] });
+    expect(checkExplanation({ short: 'Il fallait jouer c3.', why: ['Cc3 bloque le pion.'] }, i)).toEqual({ ok: false, reason: 'coup absent des données : c3' });
+    expect(checkExplanation({ short: 'Cc3 occupe la case c3.', why: ['Le moteur préférait e5.'] }, i).ok).toBe(true);
+  });
+
+  it('vérifie un coup de pion qui suit un autre coup de pion, accepte promotion et menace fournie', () => {
+    const fen = 'rnbqkb1r/pppppppp/5n2/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 1 2';
+    const i = input({ fen, move: 'Nc3', facts: { materialDelta: 0, materialDeltaPv: 0, hanging: [], motifs: [], bestLine: ['e5'], refutation: ['Nd5'] }, factsText: [] });
+    expect(checkExplanation({ short: 'Il fallait e5 d5.', why: ['Cc3 bloque le pion.'] }, i)).toEqual({ ok: false, reason: 'coup absent des données : d5' });
+    const threat = input({ ...i, facts: { ...i.facts, bestLine: ['d4'], refutation: ['Nxe4'], threatIgnored: { san: 'e5', winSwing: 10 } } });
+    expect(checkExplanation({ short: 'Les noirs menacent de jouer e5.', why: ['Le moteur préférait d4.'] }, threat).ok).toBe(true);
+    const promo = input({ fen: '8/4P3/8/8/8/8/k7/4K3 w - - 0 1', move: 'Kd1', facts: { materialDelta: 0, materialDeltaPv: 9, hanging: [], motifs: [], bestLine: ['e8=Q'], refutation: ['Kb2'] }, factsText: [] });
+    expect(checkExplanation({ short: 'Il fallait jouer e8=D+.', why: ['La promotion gagnait.'] }, promo).ok).toBe(true);
+  });
+
+  it('lit la réponse dans la notation demandée seulement', () => {
+    // Ligne du moteur en SAN anglaise : Re2 (tour). En français, « Re2 » serait un coup de roi, absent des données.
+    const fen = '4k3/8/8/8/8/8/8/R3K3 w - - 0 1';
+    const i = input({ fen, move: 'Ra2', facts: { materialDelta: 0, materialDeltaPv: 0, hanging: [], motifs: [], bestLine: ['Re1'], refutation: ['Kd7'] }, factsText: [] });
+    const fr = input({ ...i, facts: { ...i.facts, bestLine: ['Ke2'] } });
+    expect(checkExplanation({ short: 'Te1 était plus actif.', why: ['Ta2 reste passif.'] }, i).ok).toBe(true);
+    expect(checkExplanation({ short: 'Re1 était plus actif.', why: ['Ta2 reste passif.'] }, i).ok).toBe(false);
+    expect(checkExplanation({ short: 'Re2 était plus sûr.', why: ['Ta2 reste passif.'] }, fr).ok).toBe(true);
+  });
+
   it('rejette une réponse trop longue ou mal formée', () => {
     expect(checkExplanation({ short: 'x'.repeat(301), why: ['a'] }, input())).toEqual({ ok: false, reason: 'longueur hors limites' });
     expect(checkExplanation({ short: 'ok', why: [] }, input())).toEqual({ ok: false, reason: 'longueur hors limites' });

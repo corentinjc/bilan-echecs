@@ -41,6 +41,7 @@ const inflight = new Map<string, Promise<void>>();
 async function request(m: MoveReview, n: Notation): Promise<void> {
   const res = await fetch('/api/explain', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(llmInput(m, n)) });
   if (res.status === 503) throw new Error('aucune clé API configurée sur le serveur');
+  if (res.status === 429) throw new Error('trop de demandes, réessayez dans quelques minutes');
   if (!res.ok) throw new Error(`le serveur a répondu ${res.status}`);
   const r = (await res.json()) as ExplainResponse;
   const row: ExplanationRow = { fen: m.fenBefore, uci: m.uci, source: llmSource(n), short: '', why: [], createdAt: Date.now(), costUsd: Number(r.costUsd) || 0 };

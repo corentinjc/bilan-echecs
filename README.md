@@ -45,6 +45,11 @@ npx vercel            # déploiement de preview
 
   Sans clé, la fonction répond 503 et le site affiche les explications par gabarits.
 
+  La fonction n'accepte que les appels du site lui-même (en-tête `Origin` de même hôte) et limite les appels à 20
+  par adresse IP sur 10 minutes et 200 par instance sur une heure (429 au-delà). Ces compteurs vivent en mémoire,
+  par instance : ils ne remplacent pas une règle de limitation du pare-feu Vercel ni un plafond de dépense
+  mensuel dans la console Anthropic, à définir avant d'ajouter la clé.
+
 ## Licences et attributions
 
 Le code est sous **GPL-3.0-or-later** (voir `COPYING`), parce que le site distribue Stockfish.

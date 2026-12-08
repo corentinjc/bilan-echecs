@@ -1,10 +1,10 @@
 // Analyse complète d'une partie : moteur position par position (reprenable), revue, recherche de menaces, stockage.
 import type { Game } from '../chesscom/parse';
 import { isAnalysable } from '../chesscom/parse';
-import { replay, reviewGame, type GameReview } from '../analysis/review';
-import { loadOpenings } from '../analysis/openings';
+import { replay, type GameReview } from '../analysis/review';
+import { computeReview } from '../analysis/reviewAsync';
 import { analysePositions, threatPass, type PositionStore, type Progress } from '../engine/runner';
-import type { UciEngine } from '../engine/client';
+import { AbortedError, type UciEngine } from '../engine/client';
 import { settingsHash } from '../engine/settings';
 import type { EngineSettings, PositionEval } from '../types';
 import type { BilanDb, MoveRow, PositionRow } from '../db';
@@ -34,11 +34,12 @@ export async function analyseGame(d: BilanDb, game: Game, settings: EngineSettin
   const { fens } = replay(game.sanMoves, game.initialFen ?? undefined);
   const store = positionStore(d, game.uuid, hash);
   const positions = await analysePositions({ fens, engine, depth: settings.depth, multipv: settings.multipv, store, onProgress: o.onProgress, signal: o.signal });
-  const [openings] = await Promise.all([loadOpenings()]);
-  let review = reviewGame(reviewInput(game), positions, openings);
+  let review = await computeReview(reviewInput(game), positions);
   if (await threatPass({ moves: review.moves, positions, engine, depth: settings.depth, store, signal: o.signal })) {
-    review = reviewGame(reviewInput(game), positions, openings);
+    review = await computeReview(reviewInput(game), positions);
   }
+  // Une pause ou une annulation arrivée après la dernière recherche ne publie pas la revue (les positions restent).
+  if (o.signal?.aborted) throw new AbortedError();
   const rows: MoveRow[] = review.moves.map((m) => ({ ...m, gameUuid: game.uuid, settingsHash: hash }));
   await d.transaction('rw', d.moves, d.analyses, d.games, async () => {
     await d.moves.where('[gameUuid+settingsHash]').equals([game.uuid, hash]).delete();
@@ -60,5 +61,5 @@ export async function loadReview(d: BilanDb, game: Game, hash: string): Promise<
   const moves = await d.moves.where('[gameUuid+settingsHash]').equals([game.uuid, hash]).sortBy('ply');
   if (moves.length) return { moves: moves.map(({ gameUuid: _g, settingsHash: _s, ...m }) => m), accuracy: a.accuracy, counts: a.counts, opening: a.opening, division: a.division };
   const positions = await positionStore(d, game.uuid, hash).load();
-  return reviewGame(reviewInput(game), positions, await loadOpenings());
+  return computeReview(reviewInput(game), positions);
 }
