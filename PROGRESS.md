@@ -15,7 +15,7 @@ Dernière mise à jour : 2026-12-08.
   - explications par gabarits (pourquoi, meilleur coup, menace, réfutation) ;
   - signalement des analyses faites avec d'anciens réglages ;
   - documentation : `docs/CLASSIFICATION.md`, `README.md`, `CLAUDE.md`.
-- **P1** (ce commit) :
+- **P1** :
   - statistiques (`#/stats`) : sections 1 à 8, effectif n affiché partout, filtres ;
   - leçons : intervalle de Wilson, n minimum et écart minimum réglables ;
   - « Réessayer » avec indices progressifs et jugement aux seuils de la classification ; exploration libre avec
@@ -26,20 +26,28 @@ Dernière mise à jour : 2026-12-08.
   - export et import JSON (validation Zod, fusion sans effacement) ;
   - Réglages : seuils des enseignements, option Claude, sauvegarde ;
   - un lien `?coup=` vers la même partie déplace désormais la position.
+- **P2** (ce commit) :
+  - entraînement (`#/entrainement`) : mes erreurs, occasions manquées et gaffes des parties analysées, servies
+    par répétition espacée (SM-2 simplifié : 1 jour, 3 jours, puis × facilité ; échec : retour dans 10 minutes),
+    essai jugé comme « Réessayer », positions récurrentes comptées sur plusieurs parties ;
+  - comparaison étiquetée avec la précision Chess.com dans les statistiques (n affiché, autre méthode) ;
+  - points attendus selon le classement : aucune source publiée réutilisable, point d'extension documenté dans
+    `docs/CLASSIFICATION.md` ;
+  - PWA (vite-plugin-pwa, MIT) : installation, précache de l'application, du moteur et des pièces, `/api` exclu ;
+  - Review et Entraînement chargés à la demande (chunk principal : 628 → 505 ko) ;
+  - `vercel.json` : cache long sur `/assets` et `/engine`, `application/wasm`, CSP et en-têtes de sécurité.
 
 ## Reste à faire
-- **P2** :
-  - entraînement par répétition espacée ;
-  - comparaison étiquetée avec la précision Chess.com ;
-  - PWA et mode hors ligne.
 - **Clôture** :
-  - découpage du bundle, `vercel.json` (cache, `application/wasm`, en-têtes de sécurité) ;
   - liste de vérification finale ;
   - revue CodeRabbit ;
   - déploiement Vercel en preview.
 
 ## Vérifications
-- `npm test` : 11 fichiers, 78 tests réussis.
+- `npm test` : 12 fichiers, 85 tests réussis.
 - `npm run build` : OK, et `check-bundle` ne trouve aucune clé dans `dist/`.
 - Chrome, sur les parties de joueur_test : statistiques, Réessayer, exploration, Réglages (validation des seuils),
   option Claude sans serveur (note « le serveur a répondu 404 », gabarit conservé).
+- Chrome, P2 : entraînement (coup faux → « Manqué », retour à +10 min ; bon coup → « Réussi » ; « Voir la
+  solution » ; échiquier orienté côté Noirs) ; hors ligne sur `vite preview` serveur arrêté : page, chunk
+  Entraînement et WASM (`application/wasm`) servis par le service worker, `/api` non mis en cache.

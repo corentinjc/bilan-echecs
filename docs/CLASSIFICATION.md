@@ -20,6 +20,20 @@ Les mats sont traités selon deux conventions :
 | Classification | 100 | 0 | Rater un mat forcé doit coûter le maximum. |
 | Précision | Win%(+1000 cp) ≈ 97,5 | Win%(−1000 cp) ≈ 2,5 | Même convention que lila, pour rester comparable à Lichess. |
 
+### Point d'extension : points attendus selon le classement (non implémenté)
+
+La courbe ci-dessus ne dépend pas du classement des joueurs. Une courbe qui en dépendrait (un même avantage vaut
+plus de points attendus entre joueurs forts) n'est pas implémentée : aucune source publiée, avec ses coefficients et
+une licence réutilisable, n'a été trouvée. Rien n'est extrapolé.
+
+Pour l'ajouter le jour où une telle source existe :
+1. écrire `winPctFromCpAndRating(cp, rating)` à côté de `winPctFromCp` dans `src/lib/analysis/winpct.ts`, avec la
+   source citée en commentaire et des tests sur des valeurs publiées ;
+2. la faire appeler par `winPctForClassification` (et, si voulu, `winPctForAccuracy`) en passant le classement du
+   joueur au trait, disponible dans `Game.white.rating` et `Game.black.rating` ;
+3. incrémenter `CLASSIFICATION_CONFIG.version` : les analyses existantes seront signalées « anciens réglages » ;
+4. relancer `npm run test:engine` et mettre à jour cette section.
+
 ## 2. Perte d'un coup
 
 `perte = max(0, Win%(ligne 1) − Win%(coup joué)) / 100`, sur 0–1, du point de vue du joueur qui joue.

@@ -62,6 +62,8 @@ export type AnalysedStats = {
   games: number; myMoves: number;
   accuracy: { uuid: string; t: number; accuracy: number; avg10: number }[];
   accuracyMean: number | null;
+  /** Parties où Chess.com fournit aussi sa précision : moyennes des deux calculs, à ne jamais confondre. */
+  chesscom: { n: number; ours: number; theirs: number } | null;
   categoriesPerGame: { category: Category; perGame: number; total: number }[];
   phases: PhaseStat[];
   errorsTotal: number;
@@ -90,12 +92,15 @@ export function analysedStats(list: AnalysedGame[], p: StatParams): AnalysedStat
   const conv = { reachedWinning: 0, notConverted: [] as ConversionGame[], comebacksSuffered: [] as ConversionGame[], comebacksAchieved: [] as ConversionGame[] };
   const timeoutsWhenWinning: ConversionGame[] = [];
   const accuracy: AnalysedStats['accuracy'] = [];
+  const both = { n: 0, ours: 0, theirs: 0 };
   let myMoves = 0, errorsTotal = 0;
 
   for (const a of items) {
     const g = a.game;
     const mine = a.moves.filter((m) => m.color === g.myColor);
     myMoves += mine.length;
+    const cc = g.chesscomAccuracy ? (g.myColor === 'w' ? g.chesscomAccuracy.white : g.chesscomAccuracy.black) : null;
+    if (a.accuracy !== null && typeof cc === 'number') { both.n++; both.ours += a.accuracy; both.theirs += cc; }
     if (a.accuracy !== null) {
       const last = accuracy.slice(-9).map((x) => x.accuracy).concat(a.accuracy);
       accuracy.push({ uuid: g.uuid, t: g.endTime, accuracy: a.accuracy, avg10: last.reduce((s, x) => s + x, 0) / last.length });
@@ -147,6 +152,7 @@ export function analysedStats(list: AnalysedGame[], p: StatParams): AnalysedStat
     games: n, myMoves,
     accuracy,
     accuracyMean: accVals.length ? accVals.reduce((s, x) => s + x, 0) / accVals.length : null,
+    chesscom: both.n ? { n: both.n, ours: both.ours / both.n, theirs: both.theirs / both.n } : null,
     categoriesPerGame: CATEGORIES.map((c) => ({ category: c, total: catTotals[c], perGame: n ? catTotals[c] / n : 0 })),
     phases: [...phases.values()],
     errorsTotal,

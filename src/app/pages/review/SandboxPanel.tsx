@@ -1,9 +1,9 @@
 // Panneau du bac à sable : « Réessayer » (essai jugé, indices progressifs) et exploration libre.
-import { useState, type FormEvent } from 'react';
 import { Chess } from 'chess.js';
 import type { Sandbox } from './useSandbox';
 import { evalAt } from './data';
-import { hintFor, parseMoveInput } from '../../../lib/analysis/retry';
+import { hintFor } from '../../../lib/analysis/retry';
+import { MoveInput } from '../../components/MoveInput';
 import { CATEGORY_LABEL } from '../../../lib/explain/labels';
 import { fmtLine, fmtSan, type Notation } from '../../../lib/notation';
 import { CategoryIcon } from '../../components/CategoryIcon';
@@ -17,27 +17,6 @@ function uciToSan(fen: string, uci: string[], max = 8): string[] {
     try { out.push(c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san); } catch { break; }
   }
   return out;
-}
-
-function MoveInput({ fen, notation, onPlay, disabled }: { fen: string; notation: Notation; onPlay: (uci: string) => boolean; disabled?: boolean }) {
-  const [text, setText] = useState('');
-  const [err, setErr] = useState<string | null>(null);
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const m = parseMoveInput(fen, text, notation);
-    if (!m || !onPlay(m.lan)) { setErr(`« ${text} » n'est pas un coup légal ici.`); return; }
-    setText(''); setErr(null);
-  };
-  return (
-    <form className="row gap wrap" onSubmit={submit}>
-      <label className="sr-only" htmlFor="sandbox-move">Jouer un coup</label>
-      <input id="sandbox-move" className="input mono" value={text} disabled={disabled} autoComplete="off" spellCheck={false}
-        placeholder={notation === 'fr' ? 'ex. Cf3, exd5, e2e4' : 'e.g. Nf3, exd5, e2e4'} aria-invalid={!!err} aria-describedby={err ? 'sandbox-err' : undefined}
-        onChange={(e) => { setText(e.target.value); setErr(null); }} />
-      <button type="submit" className="btn" disabled={disabled || !text.trim()}>Jouer</button>
-      {err && <p id="sandbox-err" className="small error" role="alert">{err}</p>}
-    </form>
-  );
 }
 
 export function SandboxPanel({ sb, notation: n }: { sb: Sandbox; notation: Notation }) {
@@ -56,7 +35,7 @@ export function SandboxPanel({ sb, notation: n }: { sb: Sandbox; notation: Notat
           Dans la partie : <span className="mono">{fmtSan(t.san, n)}</span> ({CATEGORY_LABEL[t.category]}, perte de {pts(t.loss)} de probabilité de gain).
           Cherchez mieux : déplacez une pièce ou saisissez le coup. L'essai est jugé avec les mêmes seuils que la classification.
         </p>
-        {!tried && <MoveInput fen={fen} notation={n} onPlay={play} />}
+        {!tried && <MoveInput id="sandbox-move" fen={fen} notation={n} onPlay={play} />}
         {tried && !v && <p className="small" role="status">Évaluation de <span className="mono">{fmtSan(tried.san, n)}</span>…</p>}
         {sb.live?.error && <p className="small error" role="alert">Le moteur n'a pas pu évaluer l'essai.</p>}
         {tried && v && (
@@ -106,7 +85,7 @@ export function SandboxPanel({ sb, notation: n }: { sb: Sandbox; notation: Notat
         {best.length > 0 && <> · meilleure suite : <span className="mono">{fmtLine(best, plyNext, n, 6)}</span></>}
         {over && ' · partie terminée'}
       </p>
-      <MoveInput fen={fen} notation={n} onPlay={play} disabled={over} />
+      <MoveInput id="sandbox-move" fen={fen} notation={n} onPlay={play} disabled={over} />
       <div className="row gap wrap">
         <button type="button" className="btn" disabled={!s.moves.length} onClick={sb.undo} title="Raccourci : flèche gauche">Annuler le coup</button>
         <button type="button" className="btn" disabled={!s.moves.length} onClick={sb.reset}>Recommencer</button>

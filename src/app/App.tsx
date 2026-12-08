@@ -3,16 +3,18 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { useApp } from './store';
 import { useRoute, type Route } from './hooks';
 import { Home } from './pages/Home';
-import { Review } from './pages/Review';
 import { SettingsPage } from './pages/Settings';
 import { About } from './pages/About';
 
-// Le tableau de bord embarque Recharts : chargé à la demande pour alléger l'écran d'accueil.
+// Pages lourdes (Recharts, échiquier, moteur en direct) chargées à la demande pour alléger l'écran d'accueil.
 const Stats = lazy(() => import('./pages/Stats').then((m) => ({ default: m.Stats })));
+const Review = lazy(() => import('./pages/Review').then((m) => ({ default: m.Review })));
+const Training = lazy(() => import('./pages/Training').then((m) => ({ default: m.Training })));
 
 const NAV: { name: Route['name']; href: string; label: string }[] = [
   { name: 'home', href: '#/', label: 'Parties' },
   { name: 'stats', href: '#/stats', label: 'Statistiques' },
+  { name: 'training', href: '#/entrainement', label: 'Entraînement' },
   { name: 'settings', href: '#/reglages', label: 'Réglages' },
   { name: 'about', href: '#/apropos', label: 'À propos' },
 ];
@@ -23,7 +25,8 @@ export function App({ pages = {} }: { pages?: Partial<Record<Route['name'], () =
   useEffect(() => { window.scrollTo(0, 0); }, [route.name]);
   const page = pages[route.name]?.() ?? (
     route.name === 'review' ? <Review key={route.uuid} uuid={route.uuid} initialPly={route.ply} />
-      : route.name === 'stats' ? <Suspense fallback={<p className="dim" role="status">Chargement…</p>}><Stats /></Suspense>
+      : route.name === 'stats' ? <Stats />
+      : route.name === 'training' ? <Training />
       : route.name === 'settings' ? <SettingsPage />
       : route.name === 'about' ? <About />
       : <Home />
@@ -49,7 +52,7 @@ export function App({ pages = {} }: { pages?: Partial<Record<Route['name'], () =
           )}
         </nav>
       </header>
-      <main id="main" className="main" tabIndex={-1}>{page}</main>
+      <main id="main" className="main" tabIndex={-1}><Suspense fallback={<p className="dim" role="status">Chargement…</p>}>{page}</Suspense></main>
       <footer className="footer small dim">
         <p>Site indépendant, non affilié à Chess.com. Données issues de l'API publique de Chess.com.</p>
         <p>Analyse par Stockfish 19 (GPL-3.0) dans votre navigateur · <a href="#/apropos">Licences et méthode</a></p>

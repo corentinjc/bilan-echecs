@@ -19,6 +19,8 @@ export function About() {
         <li>« Brillant » et « Très bon » reposent sur des règles approximatives (sacrifice, coup unique) et restent rares par construction.</li>
         <li>Les variantes (Chess960, etc.) ne sont pas analysées ; les parties annulées sont exclues des statistiques.</li>
         <li>Tout est stocké dans ce navigateur (IndexedDB). Vider les données du site efface les analyses.</li>
+        <li>Le site s'installe comme application et les analyses se consultent hors ligne ; la synchronisation et l'option Claude demandent une connexion.</li>
+        <li>Les chances de gain ne tiennent pas compte du classement des joueurs : aucune source publiée et réutilisable n'a été trouvée pour cela.</li>
       </ul>
 
       <h2 className="h3">Licences et attributions</h2>
@@ -28,7 +30,7 @@ export function About() {
         <li>Pièces « cburnett » de Colin M.L. Burnett — GPL-2.0-or-later.</li>
         <li>Noms d'ouvertures : lichess-org/chess-openings — CC0-1.0.</li>
         <li>Formules Win % et découpage en phases : scalachess (Lichess) — MIT ; formule de précision : lila (Lichess, AGPL-3.0), réimplémentée sans copie de code.</li>
-        <li>chess.js — BSD-2-Clause ; react-chessboard — MIT ; React, Vite, Tailwind CSS, Zod, Recharts — MIT ; Dexie — Apache-2.0.</li>
+        <li>chess.js — BSD-2-Clause ; react-chessboard — MIT ; React, Vite, Tailwind CSS, Zod, Recharts — MIT ; vite-plugin-pwa et Workbox (service worker) — MIT ; Dexie — Apache-2.0 ; @anthropic-ai/sdk (côté serveur) — Apache-2.0.</li>
         <li>Polices Bricolage Grotesque et IBM Plex Mono — SIL Open Font License 1.1.</li>
       </ul>
     </div>

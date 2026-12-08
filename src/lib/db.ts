@@ -1,7 +1,7 @@
 // Stockage local (IndexedDB via Dexie). Schéma : PROPOSITION.md §4.
 import Dexie, { type Table } from 'dexie';
 import type { Game } from './chesscom/parse';
-import type { CategoryCounts, Color, EngineSettings, MoveReview, PositionEval } from './types';
+import type { Category, CategoryCounts, Color, EngineSettings, MoveReview, PositionEval } from './types';
 import type { Division } from './analysis/divider';
 
 export type Archive = { key: string; username: string; ym: string; fetchedAt: number; frozen: boolean; gameCount: number; rejected: number };
@@ -34,7 +34,8 @@ export type Setting = { key: string; value: unknown };
 export type TrainingCard = {
   key: string; // FEN normalisée + coup attendu
   fen: string; bestUci: string; bestSan: string; playedSan: string;
-  gameUuid: string; ply: number; errors: number;
+  gameUuid: string; ply: number; errors: number; // errors : nombre de parties où l'erreur a été commise ici
+  color: Color; category: Category; winBest: number; gameLoss: number; // pour juger un essai comme « Réessayer »
   due: number; interval: number; ease: number; reps: number; lastResult?: 'ok' | 'ko';
 };
 

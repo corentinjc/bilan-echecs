@@ -5,7 +5,7 @@ import type { Category } from '../../../lib/types';
 import { CATEGORY_LABEL, PHASE_LABEL } from '../../../lib/explain/labels';
 import { fmtSan, type Notation } from '../../../lib/notation';
 import { CategoryIcon } from '../../components/CategoryIcon';
-import { END_REASON_LABEL, fmtDate } from '../../format';
+import { END_REASON_LABEL, fmtDate, fmtPct } from '../../format';
 import { AccuracyChart } from './charts';
 import { Level, Section, pct, type Drill } from './parts';
 
@@ -24,6 +24,13 @@ export function AccuracySection({ a }: P) {
     <Section id="s-acc" title="Précision" level={<Level kind="analysed" n={a.accuracy.length} />}
       note="Précision calculée par ce site à partir de l'analyse locale (formule détaillée dans « À propos »).">
       <AccuracyChart a={a} />
+      {a.chesscom && (
+        <p className="small">
+          Sur les <span className="num">{a.chesscom.n}</span> parties analysées où Chess.com publie aussi une précision : moyenne de ce site{' '}
+          <span className="num">{fmtPct(a.chesscom.ours)}</span>, <span className="dim">précision calculée par Chess.com (autre méthode, pour comparaison seulement)</span>{' '}
+          <span className="num">{fmtPct(a.chesscom.theirs)}</span>.
+        </p>
+      )}
       {a.games > 0 && (
         <div className="table-scroll">
           <table className="data stats-table">

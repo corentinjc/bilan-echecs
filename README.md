@@ -60,6 +60,7 @@ Le code est sous **GPL-3.0-or-later** (voir `COPYING`), parce que le site distri
 | Dexie | Apache-2.0 | IndexedDB |
 | @anthropic-ai/sdk | Apache-2.0 | Fonction `/api/explain` (côté serveur) |
 | React, react-chessboard, Recharts, Zod, Vite, Tailwind CSS | MIT | Interface et outillage |
+| vite-plugin-pwa, Workbox (Google) | MIT | Service worker : installation et mode hors ligne |
 | Bricolage Grotesque, IBM Plex Mono (@fontsource) | OFL-1.1 | Polices |
 
 Les licences ont été vérifiées avec `npm view <paquet> license` le 2026-12-08. `PROPOSITION.md` indiquait MIT pour
@@ -110,6 +111,14 @@ le mode rapide passe automatiquement à la profondeur 10.
   - les clouages relatifs subtils ;
   - les sacrifices dont le gain arrive après 10 demi-coups.
 - La SEE ignore les clouages et les échecs.
+
+**Points attendus selon le classement**
+- Win% ne dépend que de l'évaluation, pas du classement des joueurs : aucune source publiée avec des coefficients
+  réutilisables n'a été trouvée. Le point d'extension est décrit dans `docs/CLASSIFICATION.md`.
+
+**Hors ligne**
+- Une fois le site chargé, il s'installe (PWA) et les analyses déjà faites se consultent sans réseau, moteur
+  compris. La synchronisation et l'option Claude demandent une connexion.
 
 **Option Claude**
 - Le texte est rejeté s'il cite un coup, une case ou une pièce absents des faits. En revanche, le

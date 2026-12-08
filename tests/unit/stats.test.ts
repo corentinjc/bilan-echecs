@@ -117,6 +117,13 @@ describe('statistiques du sous-ensemble analysé', () => {
     expect(motifsOf(mv(1, { facts: { ...FACTS, mate: { kind: 'missed', inMoves: 2, line: [] } } }))).toEqual(['mateMissed']);
   });
 
+  it('compare à part la précision Chess.com, seulement sur les parties où elle existe', () => {
+    const withCc = { ...a2, game: { ...g2, chesscomAccuracy: { white: 90, black: 72 } } };
+    const s = analysedStats([a1, withCc], { pressureRatio: 0.1, winningThreshold: 75 });
+    expect(s.chesscom).toEqual({ n: 1, ours: 60, theirs: 72 });
+    expect(analysedStats([a1, a2], { pressureRatio: 0.1, winningThreshold: 75 }).chesscom).toBeNull();
+  });
+
   it('agrège précision, phases, motifs, pendule, conversion et positions problématiques', () => {
     const s = analysedStats([a1, a2], { pressureRatio: 0.1, winningThreshold: 75 });
     expect(s.games).toBe(2);
