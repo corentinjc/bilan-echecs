@@ -66,7 +66,7 @@ Le code est sous **GPL-3.0-or-later** (voir `COPYING`), parce que le site distri
 | @anthropic-ai/sdk | Apache-2.0 | Fonction `/api/explain` (côté serveur) |
 | React, react-chessboard, Recharts, Zod, Vite, Tailwind CSS | MIT | Interface et outillage |
 | vite-plugin-pwa, Workbox (Google) | MIT | Service worker : installation et mode hors ligne |
-| Bricolage Grotesque, IBM Plex Mono (@fontsource) | OFL-1.1 | Polices |
+| Nunito, IBM Plex Mono (@fontsource) | OFL-1.1 | Polices |
 
 Les licences ont été vérifiées avec `npm view <paquet> license` le 2026-12-08. `PROPOSITION.md` indiquait MIT pour
 `@anthropic-ai/sdk` ; la licence est en réalité Apache-2.0.

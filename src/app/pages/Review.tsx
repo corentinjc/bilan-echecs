@@ -13,6 +13,8 @@ import { EvalGraph } from '../components/EvalGraph';
 import { MoveList } from '../components/MoveList';
 import { ExplanationCard } from '../components/ExplanationCard';
 import { PlayersPanel } from './review/PlayersPanel';
+import { PlayerBar } from './review/PlayerBar';
+import { flipOutcome, gameSummary } from '../../lib/explain/summary';
 import { AnalysisStatusBar } from './review/AnalysisStatusBar';
 import { GuidedBar } from './review/GuidedBar';
 import { KeyMoments } from './review/KeyMoments';
@@ -138,20 +140,23 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
   const icon = sbs ? (sb.verdict && sMove ? { square: sMove.to, category: sb.verdict.category } : null) : !p && move && played ? { square: played.to, category: move.category } : null;
   const ev = sbs ? sandboxEval(sb) ?? (sbs.mode === 'retry' && !sbs.moves.length ? evals?.[sbs.startPly] ?? null : null) : !p && evals ? evals[ply] ?? null : null;
   const opp = opponent(game);
+  const summaryTop = !guided && !sbs && !p && ply === 0;
+  const graph = evals && <EvalGraph wins={evals.map((e) => e.win)} moves={review?.moves ?? []} ply={ply} onSelect={setPly} division={review?.division ?? null} />;
+  const vpName = viewpoint === game.myColor ? null : (viewpoint === 'w' ? game.white : game.black).username;
+  const sentence = evals ? gameSummary(evals.map((e) => e.win), viewpoint, viewpoint === game.myColor ? game.outcome : flipOutcome(game.outcome), vpName) : '';
   const summary = review && (
     <>
-      <PlayersPanel game={game} review={review} viewpoint={viewpoint} onJump={(c, cat) => {
+      <PlayersPanel game={game} review={review} viewpoint={viewpoint} summary={sentence} graph={summaryTop ? graph : undefined} onJump={(c, cat) => {
         const t = review.moves.find((m) => m.color === c && m.category === cat && m.ply > ply) ?? review.moves.find((m) => m.color === c && m.category === cat);
         if (t) setPly(t.ply);
-      }} action={!guided && total > 0 ? (
-        <button type="button" className="btn btn-primary recap-start" onClick={startGuided}>
-          {keyMode ? 'Commencer la revue des coups clés' : 'Commencer la revue'}
-        </button>) : null} />
+      }} />
       <KeyMoments moves={review.moves} color={viewpoint} name={(viewpoint === 'w' ? game.white : game.black).username}
         notation={n} ply={ply} onGo={setPly} onRetry={retry} />
     </>
   );
-  const summaryTop = !guided && !sbs && ply === 0;
+  const bottom: Color = orientation === 'white' ? 'w' : 'b';
+  const toMove: Color = fen.split(' ')[1] === 'b' ? 'b' : 'w';
+  const shownPly = sbs ? sbs.startPly : ply;
   const explCard = move && expl && !sbs ? (
     <ExplanationCard move={move} explanation={expl} active={p?.kind ?? (threat ? 'threat' : null)}
       onBest={() => pv.start('best', 'Meilleure ligne', move.fenBefore, playSan(move.fenBefore, move.facts.bestLine.length ? move.facts.bestLine : [move.bestSan ?? '']))}
@@ -166,79 +171,95 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
   return (
     <div className="review">
       <header className="review-head">
-        <div>
-          <h1 className="h2">{game.white.username} <span className="dim num">({game.white.rating})</span> – {game.black.username} <span className="dim num">({game.black.rating})</span></h1>
-          <p className="dim small">
-            {fmtDate(game.endTime)} · {fmtTimeControl(game)} · {OUTCOME_LABEL[game.outcome]} ({END_REASON_LABEL[game.endReason] ?? game.endReason})
-            {review?.opening ? ` · ${review.opening.eco} ${review.opening.name}` : game.openingName ? ` · ${game.openingName}` : ''}
-            {' · '}<a href={game.url} target="_blank" rel="noreferrer noopener">Voir sur Chess.com</a>
-            {(settings.llm || llmCost > 0) && <> · Explications Claude : <span className="num">{fmtUsd(llmCost)}</span></>}
-          </p>
-        </div>
+        <p className="dim small">
+          {fmtDate(game.endTime)} · {fmtTimeControl(game)} · {OUTCOME_LABEL[game.outcome]} ({END_REASON_LABEL[game.endReason] ?? game.endReason})
+          {review?.opening ? ` · ${review.opening.eco} ${review.opening.name}` : game.openingName ? ` · ${game.openingName}` : ''}
+          {' · '}<a href={game.url} target="_blank" rel="noreferrer noopener">Voir sur Chess.com</a>
+          {(settings.llm || llmCost > 0) && <> · Explications Claude : <span className="num">{fmtUsd(llmCost)}</span></>}
+        </p>
+        <h1 className="sr-only">{game.white.username} ({game.white.rating}) contre {game.black.username} ({game.black.rating})</h1>
       </header>
       <AnalysisStatusBar game={game} analysis={analysis} />
 
       <div ref={grid} className="review-grid">
-        <div className="review-board"
-          onTouchStart={(e) => { const t = e.touches[0]!; touch.current = { x: t.clientX, y: t.clientY }; }}
-          onTouchEnd={(e) => {
-            const s = touch.current, t = e.changedTouches[0]!; touch.current = null;
-            if (!s) return; const dx = t.clientX - s.x, dy = t.clientY - s.y;
-            if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { if (p) pv.step(dx < 0 ? 1 : -1); else next(dx < 0 ? 1 : -1); }
-          }}>
-          {evals && <EvalBar win={ev?.win ?? 50} text={ev?.text ?? null} orientation={orientation} horizontal={mobile} />}
-          <Board id="review" fen={fen} orientation={orientation} lastMove={lastMove} icon={icon} arrows={arrows} label={boardLabel}
-            highlight={hint?.from ? [hint.from] : []} onDrop={sbs ? (from, to, promotion) => sb.play({ from, to, promotion }) : undefined} />
+        <div className="review-boardcol">
+          <PlayerBar game={game} color={bottom === 'w' ? 'b' : 'w'} ply={shownPly} toMove={toMove !== bottom} />
+          <div className="review-board"
+            onTouchStart={(e) => { const t = e.touches[0]!; touch.current = { x: t.clientX, y: t.clientY }; }}
+            onTouchEnd={(e) => {
+              const s = touch.current, t = e.changedTouches[0]!; touch.current = null;
+              if (!s) return; const dx = t.clientX - s.x, dy = t.clientY - s.y;
+              if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { if (p) pv.step(dx < 0 ? 1 : -1); else next(dx < 0 ? 1 : -1); }
+            }}>
+            {evals && <EvalBar win={ev?.win ?? 50} text={ev?.text ?? null} orientation={orientation} horizontal={mobile} />}
+            <Board id="review" fen={fen} orientation={orientation} lastMove={lastMove} icon={icon} arrows={arrows} label={boardLabel}
+              highlight={hint?.from ? [hint.from] : []} onDrop={sbs ? (from, to, promotion) => sb.play({ from, to, promotion }) : undefined} />
+          </div>
+          <PlayerBar game={game} color={bottom} ply={shownPly} toMove={toMove === bottom} />
         </div>
 
-        <div className="review-side">
-          {sbs && <SandboxPanel sb={sb} notation={n} />}
-          {guided && !sbs && (
-            <GuidedBar ply={ply} total={total} keyOnly={keyMode && keyPlies.length > 0} last={guidedLast}
-              onPrev={() => next(-1)} onNext={() => next(1)} onQuit={() => setGuided(false)} onFinish={() => { setGuided(false); setPly(0); }} />
-          )}
-          {guided && explCard}
-          {summaryTop && summary}
-          {p && (
-            <div className="card preview-bar" role="status">
-              <span><strong>{p.label}</strong> <span className="num dim">{p.idx}/{p.moves.length}</span></span>
-              <div className="row gap">
-                <button type="button" className="btn" onClick={() => pv.step(-1)} aria-label="Coup précédent de la ligne">◀</button>
-                <button type="button" className="btn" onClick={() => pv.step(1)} aria-label="Coup suivant de la ligne">▶</button>
-                <button type="button" className="btn" onClick={pv.replay}>Rejouer</button>
-                <button type="button" className="btn btn-primary" onClick={pv.stop}>Revenir à la partie</button>
+        <section className="bilan" aria-labelledby="bilan-title">
+          <header className="bilan-head">
+            <img src="/favicon.svg" alt="" width={28} height={28} />
+            <h2 id="bilan-title">Bilan</h2>
+          </header>
+          <div className="bilan-body">
+            {sbs && <SandboxPanel sb={sb} notation={n} />}
+            {guided && !sbs && (
+              <GuidedBar ply={ply} total={total} keyOnly={keyMode && keyPlies.length > 0} last={guidedLast}
+                onPrev={() => next(-1)} onNext={() => next(1)} onQuit={() => setGuided(false)} onFinish={() => { setGuided(false); setPly(0); }} />
+            )}
+            {guided && explCard}
+            {summaryTop && summary}
+            {p && (
+              <div className="card preview-bar" role="status">
+                <span><strong>{p.label}</strong> <span className="num dim">{p.idx}/{p.moves.length}</span></span>
+                <div className="row gap">
+                  <button type="button" className="btn" onClick={() => pv.step(-1)} aria-label="Coup précédent de la ligne">◀</button>
+                  <button type="button" className="btn" onClick={() => pv.step(1)} aria-label="Coup suivant de la ligne">▶</button>
+                  <button type="button" className="btn" onClick={pv.replay}>Rejouer</button>
+                  <button type="button" className="btn btn-primary" onClick={pv.stop}>Revenir à la partie</button>
+                </div>
               </div>
+            )}
+            {!summaryTop && graph}
+            {!guided && explCard}
+            {threat && move && <p className="small" role="status">Menace : l'adversaire répondrait <span className="mono">{fmtSan(move.facts.refutation[0] ?? '', n)}</span> (flèche rouge).</p>}
+            {!summaryTop && (
+              <div className="card movelist-card">
+                <MoveList sans={game.sanMoves} reviews={review?.moves ?? null} ply={ply} onSelect={setPly} notation={n} clocks={game.clocksMs} />
+              </div>
+            )}
+            <div className="row gap wrap bilan-tools">
+              <button type="button" className="btn btn-s" aria-pressed={keyMode} disabled={!review} onClick={() => setKeyMode(!keyMode)}
+                title="Ne parcourir que les gaffes, erreurs, manqués, brillants et excellents coups">
+                Coups clés{review ? <span className="num dim"> ({keyPlies.length})</span> : null}
+              </button>
+              <button type="button" className="btn btn-s" onClick={() => setView(viewpoint === game.myColor ? (game.myColor === 'w' ? 'b' : 'w') : game.myColor)}>
+                Point de vue : {viewpoint === game.myColor ? 'le mien' : `${opp.username}`}
+              </button>
+              <button type="button" className="btn btn-s" onClick={() => setFlip(!flip)} aria-pressed={flip} title="Raccourci : F">Retourner</button>
+              <button type="button" className="btn btn-s" aria-pressed={sbs?.mode === 'explore'} onClick={() => { pv.stop(); setThreat(false); sb.startExplore(replayed.fens[ply]!, ply); }}
+                title="Jouer d'autres coups depuis cette position, avec l'évaluation en direct">Explorer</button>
             </div>
-          )}
-          {evals && <EvalGraph wins={evals.map((e) => e.win)} moves={review?.moves ?? []} ply={ply} onSelect={setPly} division={review?.division ?? null} />}
-
-          <nav className="review-nav" aria-label="Navigation dans la partie">
-            <button type="button" className="btn nav-btn" onClick={() => setPly(0)} aria-label="Début (flèche haut)">⏮</button>
-            <button type="button" className="btn nav-btn" onClick={() => next(-1)} aria-label={keyMode ? 'Coup clé précédent' : 'Coup précédent (flèche gauche)'}>◀</button>
-            <span className="num dim nav-pos" aria-live="polite">{ply}/{total}</span>
-            <button type="button" className="btn nav-btn" onClick={() => next(1)} aria-label={keyMode ? 'Coup clé suivant' : 'Coup suivant (flèche droite)'}>▶</button>
-            <button type="button" className="btn nav-btn" onClick={() => setPly(total)} aria-label="Fin (flèche bas)">⏭</button>
-          </nav>
-          <div className="row gap wrap">
-            <button type="button" className="btn" aria-pressed={keyMode} disabled={!review} onClick={() => setKeyMode(!keyMode)}
-              title="Ne parcourir que les gaffes, erreurs, manqués, brillants et excellents coups">
-              Coups clés{review ? <span className="num dim"> ({keyPlies.length})</span> : null}
-            </button>
-            <button type="button" className="btn" onClick={() => setView(viewpoint === game.myColor ? (game.myColor === 'w' ? 'b' : 'w') : game.myColor)}>
-              Point de vue : {viewpoint === game.myColor ? 'le mien' : `${opp.username}`}
-            </button>
-            <button type="button" className="btn" onClick={() => setFlip(!flip)} aria-pressed={flip} title="Raccourci : F">Retourner</button>
-            <button type="button" className="btn" aria-pressed={sbs?.mode === 'explore'} onClick={() => { pv.stop(); setThreat(false); sb.startExplore(replayed.fens[ply]!, ply); }}
-              title="Jouer d'autres coups depuis cette position, avec l'évaluation en direct">Explorer</button>
+            {!summaryTop && summary}
           </div>
-
-          {!guided && explCard}
-          {threat && move && <p className="small" role="status">Menace : l'adversaire répondrait <span className="mono">{fmtSan(move.facts.refutation[0] ?? '', n)}</span> (flèche rouge).</p>}
-          {!summaryTop && summary}
-          <div className="card movelist-card">
-            <MoveList sans={game.sanMoves} reviews={review?.moves ?? null} ply={ply} onSelect={setPly} notation={n} clocks={game.clocksMs} />
-          </div>
-        </div>
+          <footer className="bilan-foot">
+            {summaryTop && review && total > 0 ? (
+              <button type="button" className="btn btn-primary bilan-start" onClick={startGuided}>
+                {keyMode ? 'Démarrer le bilan des coups clés' : 'Démarrer le bilan'}
+              </button>
+            ) : (
+              <nav className="review-nav" aria-label="Navigation dans la partie">
+                <button type="button" className="btn nav-btn" onClick={() => setPly(0)} aria-label="Début (flèche haut)">⏮</button>
+                <button type="button" className="btn nav-btn" onClick={() => next(-1)} aria-label={keyMode ? 'Coup clé précédent' : 'Coup précédent (flèche gauche)'}>◀</button>
+                <span className="num dim nav-pos" aria-live="polite">{ply}/{total}</span>
+                <button type="button" className="btn nav-btn" onClick={() => next(1)} aria-label={keyMode ? 'Coup clé suivant' : 'Coup suivant (flèche droite)'}>▶</button>
+                <button type="button" className="btn nav-btn" onClick={() => setPly(total)} aria-label="Fin (flèche bas)">⏭</button>
+              </nav>
+            )}
+          </footer>
+        </section>
       </div>
     </div>
   );

@@ -53,6 +53,8 @@ export function useMediaQuery(q: string): boolean {
 /** Fait défiler la page pour que `el` commence juste sous l'en-tête collant (dont la hauteur varie sur mobile). */
 export function scrollBelowHeader(el: Element | null | undefined) {
   if (!el) return;
-  const head = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0;
+  // Le menu ne colle en haut que sur mobile (barre horizontale) ; sur ordinateur, il est à gauche.
+  const bar = document.querySelector('.sidebar')?.getBoundingClientRect();
+  const head = bar && bar.width >= window.innerWidth - 1 ? bar.height : 0;
   window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 8) });
 }

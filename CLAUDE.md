@@ -7,8 +7,10 @@ Reprise à froid : lire `PROGRESS.md` (état, prochaine étape), puis `PROPOSITI
 - Seule source de données : l'API publique Chess.com (`https://api.chess.com/pub/...`). Pas de scraping, pas
   d'endpoint non officiel, aucune connexion au compte Chess.com de l'utilisateur.
 - Un mois révolu déjà téléchargé n'est jamais redemandé ; une analyse aux mêmes réglages n'est jamais refaite.
-- Rien de Chess.com : ni logo, ni « Game Review », ni icônes, ni coach, ni palette, ni pièces, ni échiquier. Ne
-  jamais écrire « CAPS ». Ne jamais présenter la précision Chess.com comme la nôtre (toujours étiquetée à part).
+- Apparence inspirée de l'écran « Bilan » de Chess.com (décision de l'utilisateur, 2026-12-09) : palette, mise en
+  page, pastilles rondes et police arrondie sont permises. Aucun fichier de Chess.com en revanche : ni logo, ni
+  image du coach, ni pièces, ni police « Chess Sans », ni icônes copiées (nos dessins seulement). Jamais
+  « Game Review », jamais « CAPS ». Ne jamais présenter la précision Chess.com comme la nôtre (toujours étiquetée à part).
 - Mention visible partout : « Site indépendant, non affilié à Chess.com. Données issues de l'API publique de
   Chess.com. » et attributions de licences (page À propos, README).
 - Aucune spéculation : formats, formules et licences sont vérifiés et sourcés (`npm view <paquet> license`).
@@ -24,7 +26,7 @@ Reprise à froid : lire `PROGRESS.md` (état, prochaine étape), puis `PROPOSITI
   incrémente `version` et met à jour `docs/CLASSIFICATION.md`.
 
 ## Interface
-- Polices : Bricolage Grotesque (texte) et IBM Plex Mono (chiffres tabulaires). Interdits : Inter, Roboto, Arial,
+- Polices : Nunito (texte et chiffres tabulaires) et IBM Plex Mono (notation, FEN). Interdits : Inter, Roboto, Arial,
   Space Grotesk.
 - Couleurs par variables CSS ; thème sombre par défaut, thème clair disponible.
 - Contraste AA, navigation complète au clavier, textes alternatifs, icônes dont la forme porte le sens.

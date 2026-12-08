@@ -1,6 +1,6 @@
 # Avancement
 
-Dernière mise à jour : 2026-12-08.
+Dernière mise à jour : 2026-12-09.
 
 ## Fait
 - **Phase 0** : `PROPOSITION.md` validée (API, banc moteur, licences, schéma, classification, LLM).
@@ -63,6 +63,16 @@ Dernière mise à jour : 2026-12-08.
   sacrifices de dame joués à 97,5 % de gain, et la règle publiée par Chess.com exclut les positions déjà
   gagnées ; Chess.com juge « gagné » selon le classement, avec une courbe non publiée. Règle laissée telle quelle.
   Déploiement de production créé par erreur supprimé.
+
+- **Apparence « Bilan »** (à la demande de l'utilisateur, CLAUDE.md mis à jour) :
+  - thème sombre brun-gris, accent vert, bouton principal vert en relief (texte blanc sur `#4a8229`, AA) ;
+  - police Nunito (OFL-1.1) à la place de Bricolage Grotesque ;
+  - menu latéral à icônes colorées (barre horizontale sur mobile) ;
+  - pastilles rondes colorées par catégorie, glyphe blanc (!!, !, étoile, pouce, coche, livre, ?!, ?, croix, ??) ;
+  - revue : bandeaux des joueurs avec pendule au-dessus et au-dessous de l'échiquier, panneau « Bilan » avec
+    phrase de synthèse (`src/lib/explain/summary.ts`), graphique, cases de précision blanche et noire, tableau
+    des catégories, grand bouton « Démarrer le bilan » ;
+  - aucun fichier de Chess.com : favicon, icônes et avatars (pion cburnett) sont les nôtres.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
