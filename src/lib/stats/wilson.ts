@@ -1,0 +1,12 @@
+// Intervalle de score de Wilson pour une proportion (Wilson, 1927). k peut être fractionnaire (nulle = ½ point).
+export type Interval = { low: number; high: number };
+
+export function wilson(k: number, n: number, z = 1.96): Interval {
+  if (n <= 0) return { low: 0, high: 1 };
+  const p = Math.min(1, Math.max(0, k / n));
+  const z2 = z * z;
+  const denom = 1 + z2 / n;
+  const centre = (p + z2 / (2 * n)) / denom;
+  const half = (z / denom) * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n));
+  return { low: Math.max(0, centre - half), high: Math.min(1, centre + half) };
+}

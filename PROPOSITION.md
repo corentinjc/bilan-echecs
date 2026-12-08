@@ -191,7 +191,7 @@ Licences vérifiées sur npm, GitHub ou le fichier LICENSE de chaque projet.
 | Ouvertures | lichess-org/chess-openings (`a.tsv`…`e.tsv`) | 2026-11-20 | **CC0-1.0** |
 | Pièces | cburnett (SVG) | — | GPL-2.0-or-later |
 | PWA (P2) | vite-plugin-pwa | — | MIT |
-| API Claude (option) | @anthropic-ai/sdk | — | MIT |
+| API Claude (option) | @anthropic-ai/sdk | 1.18.0 | Apache-2.0 (corrigé : MIT par erreur dans la première version) |
 | Polices | Google Fonts sous OFL | — | SIL OFL 1.1 |
 
 Écartés : **chessground**, GPL-3.0-or-later, compatible mais lié à l'identité Lichess et plus lourd à intégrer dans

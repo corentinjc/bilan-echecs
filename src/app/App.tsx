@@ -1,5 +1,5 @@
 // Coquille : en-tête, navigation, routage par fragment d'URL, pied de page.
-import { useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { useApp } from './store';
 import { useRoute, type Route } from './hooks';
 import { Home } from './pages/Home';
@@ -7,8 +7,12 @@ import { Review } from './pages/Review';
 import { SettingsPage } from './pages/Settings';
 import { About } from './pages/About';
 
+// Le tableau de bord embarque Recharts : chargé à la demande pour alléger l'écran d'accueil.
+const Stats = lazy(() => import('./pages/Stats').then((m) => ({ default: m.Stats })));
+
 const NAV: { name: Route['name']; href: string; label: string }[] = [
   { name: 'home', href: '#/', label: 'Parties' },
+  { name: 'stats', href: '#/stats', label: 'Statistiques' },
   { name: 'settings', href: '#/reglages', label: 'Réglages' },
   { name: 'about', href: '#/apropos', label: 'À propos' },
 ];
@@ -19,6 +23,7 @@ export function App({ pages = {} }: { pages?: Partial<Record<Route['name'], () =
   useEffect(() => { window.scrollTo(0, 0); }, [route.name]);
   const page = pages[route.name]?.() ?? (
     route.name === 'review' ? <Review key={route.uuid} uuid={route.uuid} initialPly={route.ply} />
+      : route.name === 'stats' ? <Suspense fallback={<p className="dim" role="status">Chargement…</p>}><Stats /></Suspense>
       : route.name === 'settings' ? <SettingsPage />
       : route.name === 'about' ? <About />
       : <Home />

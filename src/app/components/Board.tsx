@@ -22,12 +22,14 @@ type Props = {
   icon?: { square: string; category: Category } | null;
   arrows?: BoardArrow[];
   onDrop?: (from: string, to: string, promotion?: string) => boolean;
+  highlight?: string[]; // cases mises en évidence (indice)
   label: string;
 };
 
-export function Board({ id, fen, orientation, lastMove, icon, arrows = [], onDrop, label }: Props) {
+export function Board({ id, fen, orientation, lastMove, icon, arrows = [], onDrop, highlight = [], label }: Props) {
   const squareStyles: Record<string, CSSProperties> = {};
   if (lastMove) for (const s of [lastMove.from, lastMove.to]) squareStyles[s] = { background: 'var(--board-hl)' };
+  for (const s of highlight) squareStyles[s] = { ...squareStyles[s], boxShadow: 'inset 0 0 0 4px var(--accent)' };
   const a: Arrow[] = arrows.filter((x) => x.from !== x.to).map((x) => ({ startSquare: x.from, endSquare: x.to, color: ARROW_COLOR[x.kind] }));
   return (
     <div role="img" aria-label={label} className="board-wrap">

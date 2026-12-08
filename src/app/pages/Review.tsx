@@ -1,9 +1,12 @@
 // Écran de bilan d'une partie.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../store';
-import { reviewHref, useMediaQuery } from '../hooks';
+import { parseHash, reviewHref, useMediaQuery } from '../hooks';
 import { useReviewData } from './review/data';
 import { usePreview } from './review/usePreview';
+import { useSandbox } from './review/useSandbox';
+import { SandboxPanel, sandboxEval } from './review/SandboxPanel';
+import { useGameLlmCost, useLlmExplanation, type LlmState } from './review/useLlmExplanation';
 import { Board, type BoardArrow } from '../components/Board';
 import { EvalBar } from '../components/EvalBar';
 import { EvalGraph } from '../components/EvalGraph';
@@ -12,11 +15,26 @@ import { ExplanationCard } from '../components/ExplanationCard';
 import { PlayersPanel } from './review/PlayersPanel';
 import { AnalysisStatusBar } from './review/AnalysisStatusBar';
 import { KEY_CATEGORIES } from '../../lib/analysis/classify';
+import { hintFor } from '../../lib/analysis/retry';
+import { engineSettings } from '../../lib/engine/settings';
 import { explainMove } from '../../lib/explain/templates';
 import { fmtSan } from '../../lib/notation';
 import { CATEGORY_LABEL } from '../../lib/explain/labels';
 import { fmtDate, fmtTimeControl, OUTCOME_LABEL, END_REASON_LABEL, opponent, playSan } from '../format';
-import type { Color } from '../../lib/types';
+import type { Category, Color } from '../../lib/types';
+
+const RETRY_CATEGORIES: Category[] = ['inaccuracy', 'mistake', 'miss', 'blunder'];
+const fmtUsd = (x: number) => `${x.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} $`;
+
+function llmNote(l: LlmState): string | undefined {
+  switch (l.status) {
+    case 'ok': return `Texte reformulé par Claude (coût ${fmtUsd(l.costUsd)}), vérifié : chaque coup, case et pièce cités figurent dans les faits calculés.`;
+    case 'loading': return 'Reformulation par Claude en cours ; texte généré par règles en attendant.';
+    case 'rejected': return `Reformulation par Claude rejetée (${l.reason}) : texte généré par règles à partir des faits calculés.`;
+    case 'error': return `Option Claude indisponible (${l.message}) : texte généré par règles à partir des faits calculés.`;
+    default: return undefined;
+  }
+}
 
 export function Review({ uuid, initialPly }: { uuid: string; initialPly: number | null }) {
   const { settings } = useApp();
@@ -30,16 +48,23 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
   const [keyMode, setKeyMode] = useState(false);
   const [threat, setThreat] = useState(false);
   const pv = usePreview();
+  const sb = useSandbox(engineSettings(settings.mode).depth);
   const viewpoint: Color = view ?? game?.myColor ?? 'w';
 
   const setPly = useCallback((p: number) => {
     const c = Math.max(0, Math.min(total, p));
-    setPlyState(c); setThreat(false); pv.stop();
+    setPlyState(c); setThreat(false); pv.stop(); sb.close();
     history.replaceState(null, '', reviewHref(uuid, c));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [total, uuid]);
 
   useEffect(() => { if (initialPly === null && game && total) setPlyState(0); }, [game?.uuid]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Lien vers un autre coup de la même partie (même composant monté) : suivre le ?coup= de l'adresse.
+  useEffect(() => {
+    const onHash = () => { const r = parseHash(location.hash); if (r.name === 'review' && r.uuid === uuid && r.ply !== null) setPly(r.ply); };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [setPly, uuid]);
 
   const keyPlies = useMemo(() => (review?.moves ?? []).filter((m) => m.color === viewpoint && KEY_CATEGORIES.includes(m.category)).map((m) => m.ply), [review, viewpoint]);
   const next = useCallback((d: 1 | -1) => {
@@ -52,6 +77,12 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t.closest('input, select, textarea, [role="slider"]') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (sb.state) { // bac à sable : Échap ferme, flèche gauche annule un coup d'exploration
+        if (e.key === 'Escape') sb.close();
+        else if (e.key === 'ArrowLeft' && sb.state.mode === 'explore') { e.preventDefault(); sb.undo(); }
+        else if (e.key === 'f' || e.key === 'F') setFlip((f) => !f);
+        return;
+      }
       if (e.key === 'ArrowLeft') { e.preventDefault(); if (pv.preview) pv.step(-1); else next(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); if (pv.preview) pv.step(1); else next(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); setPly(0); }
@@ -61,32 +92,42 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [next, setPly, total, pv]);
+  }, [next, setPly, total, pv, sb]);
 
   const touch = useRef<{ x: number; y: number } | null>(null);
   const move = ply > 0 ? review?.moves[ply - 1] ?? null : null;
-  const expl = useMemo(() => (move ? explainMove(move, n) : null), [move, n]);
+  const llm = useLlmExplanation(move, n, settings.llm);
+  const llmCost = useGameLlmCost(review?.moves, n);
+  const base = useMemo(() => (move ? explainMove(move, n) : null), [move, n]);
+  const expl = base && llm.status === 'ok' ? { ...base, short: llm.short, why: llm.why, source: 'claude' as const } : base;
 
   if (loading) return <p className="dim">Chargement…</p>;
   if (!game || !replayed) return <div className="card"><p>Partie introuvable dans les données locales.</p><a className="btn" href="#/">Retour à la liste</a></div>;
 
   const orientation: 'white' | 'black' = (viewpoint === 'w') !== flip ? 'white' : 'black';
-  const p = pv.preview;
+  const sbs = sb.state;
+  const p = sbs ? null : pv.preview;
   const pMove = p && p.idx > 0 ? p.moves[p.idx - 1]! : null;
-  const fen = p ? (pMove ? pMove.after : p.startFen) : replayed.fens[ply]!;
+  const sMove = sbs?.moves.length ? sbs.moves[sbs.moves.length - 1]! : null;
+  const fen = sbs ? sb.fen! : p ? (pMove ? pMove.after : p.startFen) : replayed.fens[ply]!;
   const played = ply > 0 ? replayed.moves[ply - 1]! : null;
   const arrows: BoardArrow[] = [];
-  if (p) { if (p.idx === 0 && p.moves[0]) arrows.push({ from: p.moves[0].from, to: p.moves[0].to, kind: p.kind === 'best' ? 'best' : 'threat' }); }
+  const hint = sbs?.mode === 'retry' && sbs.target && !sbs.moves.length ? hintFor(sbs.startFen, sbs.target.bestUci, sbs.hint) : null;
+  if (sbs) {
+    if (hint?.arrow) arrows.push({ ...hint.arrow, kind: 'best' });
+    const b = sbs.mode === 'explore' ? sb.live?.lines[0]?.uci[0] : undefined;
+    if (b) arrows.push({ from: b.slice(0, 2), to: b.slice(2, 4), kind: 'line' });
+  } else if (p) { if (p.idx === 0 && p.moves[0]) arrows.push({ from: p.moves[0].from, to: p.moves[0].to, kind: p.kind === 'best' ? 'best' : 'threat' }); }
   else if (move) {
     if (move.bestUci && move.bestUci !== move.uci && !['book', 'forced', 'best'].includes(move.category) && move.loss >= 0.02)
       arrows.push({ from: move.bestUci.slice(0, 2), to: move.bestUci.slice(2, 4), kind: 'best' });
     if (threat) { const t = playSan(move.fenAfter, move.facts.refutation.slice(0, 1))[0]; if (t) arrows.push({ from: t.from, to: t.to, kind: 'threat' }); }
   }
-  const lastMove = p ? (pMove ? { from: pMove.from, to: pMove.to } : null) : played ? { from: played.from, to: played.to } : null;
-  const icon = !p && move && played ? { square: played.to, category: move.category } : null;
-  const ev = !p && evals ? evals[ply] ?? null : null;
+  const lastMove = sbs ? (sMove ? { from: sMove.from, to: sMove.to } : null) : p ? (pMove ? { from: pMove.from, to: pMove.to } : null) : played ? { from: played.from, to: played.to } : null;
+  const icon = sbs ? (sb.verdict && sMove ? { square: sMove.to, category: sb.verdict.category } : null) : !p && move && played ? { square: played.to, category: move.category } : null;
+  const ev = sbs ? sandboxEval(sb) ?? (sbs.mode === 'retry' && !sbs.moves.length ? evals?.[sbs.startPly] ?? null : null) : !p && evals ? evals[ply] ?? null : null;
   const opp = opponent(game);
-  const boardLabel = `Échiquier, ${p ? `${p.label}, coup ${p.idx} sur ${p.moves.length}` : ply === 0 ? 'position initiale' : `après ${fmtSan(played!.san, n)}${move ? ` (${CATEGORY_LABEL[move.category]})` : ''}`}`;
+  const boardLabel = `Échiquier, ${sbs ? `${sbs.mode === 'retry' ? 'réessayer' : 'exploration libre'}${sMove ? `, après ${fmtSan(sMove.san, n)}` : ''}` : p ? `${p.label}, coup ${p.idx} sur ${p.moves.length}` : ply === 0 ? 'position initiale' : `après ${fmtSan(played!.san, n)}${move ? ` (${CATEGORY_LABEL[move.category]})` : ''}`}`;
 
   return (
     <div className="review">
@@ -97,6 +138,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
             {fmtDate(game.endTime)} · {fmtTimeControl(game)} · {OUTCOME_LABEL[game.outcome]} ({END_REASON_LABEL[game.endReason] ?? game.endReason})
             {review?.opening ? ` · ${review.opening.eco} ${review.opening.name}` : game.openingName ? ` · ${game.openingName}` : ''}
             {' · '}<a href={game.url} target="_blank" rel="noreferrer noopener">Voir sur Chess.com</a>
+            {(settings.llm || llmCost > 0) && <> · Explications Claude : <span className="num">{fmtUsd(llmCost)}</span></>}
           </p>
         </div>
       </header>
@@ -111,10 +153,12 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
             if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { if (p) pv.step(dx < 0 ? 1 : -1); else next(dx < 0 ? 1 : -1); }
           }}>
           {evals && <EvalBar win={ev?.win ?? 50} text={ev?.text ?? null} orientation={orientation} horizontal={mobile} />}
-          <Board id="review" fen={fen} orientation={orientation} lastMove={lastMove} icon={icon} arrows={arrows} label={boardLabel} />
+          <Board id="review" fen={fen} orientation={orientation} lastMove={lastMove} icon={icon} arrows={arrows} label={boardLabel}
+            highlight={hint?.from ? [hint.from] : []} onDrop={sbs ? (from, to, promotion) => sb.play({ from, to, promotion }) : undefined} />
         </div>
 
         <div className="review-side">
+          {sbs && <SandboxPanel sb={sb} notation={n} />}
           {p && (
             <div className="card preview-bar" role="status">
               <span><strong>{p.label}</strong> <span className="num dim">{p.idx}/{p.moves.length}</span></span>
@@ -144,13 +188,18 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
               Point de vue : {viewpoint === game.myColor ? 'le mien' : `${opp.username}`}
             </button>
             <button type="button" className="btn" onClick={() => setFlip(!flip)} aria-pressed={flip} title="Raccourci : F">Retourner</button>
+            <button type="button" className="btn" aria-pressed={sbs?.mode === 'explore'} onClick={() => { pv.stop(); setThreat(false); sb.startExplore(replayed.fens[ply]!, ply); }}
+              title="Jouer d'autres coups depuis cette position, avec l'évaluation en direct">Explorer</button>
           </div>
 
-          {move && expl && (
+          {move && expl && !sbs && (
             <ExplanationCard move={move} explanation={expl} active={p?.kind ?? (threat ? 'threat' : null)}
               onBest={() => pv.start('best', 'Meilleure ligne', move.fenBefore, playSan(move.fenBefore, move.facts.bestLine.length ? move.facts.bestLine : [move.bestSan ?? '']))}
               onThreat={() => { pv.stop(); setThreat(!threat); }}
-              onRefutation={() => pv.start('refutation', 'Réfutation', move.fenAfter, playSan(move.fenAfter, move.facts.refutation))} />
+              onRefutation={() => pv.start('refutation', 'Réfutation', move.fenAfter, playSan(move.fenAfter, move.facts.refutation))}
+              sourceNote={llmNote(llm)}
+              extra={RETRY_CATEGORIES.includes(move.category) && move.bestUci
+                ? <button type="button" className="btn" onClick={() => { pv.stop(); setThreat(false); sb.startRetry(move); }}>Réessayer</button> : null} />
           )}
           {threat && move && <p className="small" role="status">Menace : l'adversaire répondrait <span className="mono">{fmtSan(move.facts.refutation[0] ?? '', n)}</span> (flèche rouge).</p>}
           {review && <PlayersPanel game={game} review={review} viewpoint={viewpoint} onJump={(c, cat) => {

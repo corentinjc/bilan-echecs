@@ -22,6 +22,7 @@ export type MoveRow = MoveReview & { gameUuid: string; settingsHash: string };
 export type ExplanationRow = {
   fen: string; uci: string; source: string; // 'template' | 'llm:<modèle>'
   short: string; why: string[]; createdAt: number; costUsd?: number;
+  rejected?: string; // raison du rejet par le validateur (le gabarit s'affiche à la place)
 };
 
 export type QueueState = 'pending' | 'running' | 'done' | 'cancelled' | 'error';
