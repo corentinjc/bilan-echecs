@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import type { MoveReview } from '../../lib/types';
 import { fmtSan, type Notation } from '../../lib/notation';
-import { CATEGORY_LABEL } from '../../lib/explain/labels';
+import { CATEGORY_LABEL, CATEGORY_NAG } from '../../lib/explain/labels';
 import { CategoryIcon } from './CategoryIcon';
 import { fmtClock } from '../format';
 
@@ -11,8 +11,13 @@ type Props = { sans: string[]; reviews: MoveReview[] | null; ply: number; onSele
 export function MoveList({ sans, reviews, ply, onSelect, notation, clocks }: Props) {
   const box = useRef<HTMLOListElement>(null);
   useEffect(() => {
+    // Ne fait défiler que le conteneur de la liste, jamais la page (sinon la revue pas à pas sort de l'écran).
     const el = box.current?.querySelector<HTMLElement>('[aria-current="true"]');
-    el?.scrollIntoView({ block: 'nearest' });
+    const c = box.current?.parentElement;
+    if (!el || !c) return;
+    const e = el.getBoundingClientRect(), b = c.getBoundingClientRect();
+    if (e.top < b.top) c.scrollTop += e.top - b.top;
+    else if (e.bottom > b.bottom) c.scrollTop += e.bottom - b.bottom;
   }, [ply]);
   const rows: number[] = [];
   for (let i = 0; i < sans.length; i += 2) rows.push(i);
@@ -24,7 +29,7 @@ export function MoveList({ sans, reviews, ply, onSelect, notation, clocks }: Pro
         aria-label={`${fmtSan(sans[i]!, notation)}${r ? `, ${CATEGORY_LABEL[r.category]}` : ''}`}
         title={clocks[i] !== null && clocks[i] !== undefined ? `Pendule : ${fmtClock(clocks[i]!)}` : undefined}>
         {r && <CategoryIcon category={r.category} size={15} title={false} />}
-        <span className="mono">{fmtSan(sans[i]!, notation)}</span>
+        <span className="mono">{fmtSan(sans[i]!, notation)}{r && CATEGORY_NAG[r.category] && <span className="nag" aria-hidden="true">{CATEGORY_NAG[r.category]}</span>}</span>
       </button>
     );
   };

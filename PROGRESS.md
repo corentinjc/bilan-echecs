@@ -37,11 +37,24 @@ Dernière mise à jour : 2026-12-08.
   - Review et Entraînement chargés à la demande (chunk principal : 628 → 505 ko) ;
   - `vercel.json` : cache long sur `/assets` et `/engine`, `application/wasm`, CSP et en-têtes de sécurité.
 
-- **Clôture** (ce commit) :
+- **Clôture** :
   - revue de partie (classification, faits, précision) calculée dans un Worker (`review.worker.ts`) : les
     tâches longues de fin d'analyse (240 à 580 ms) disparaissent ;
   - revue CodeRabbit de P0 à P2 : 10 remarques majeures traitées (voir ci-dessous) ;
   - déploiement Vercel en preview.
+
+- **Revue guidée** (ce commit), fonctions libres de droits, sans rien reprendre de Chess.com (icônes, palette et
+  mise en page restent les nôtres) :
+  - symboles d'annotation standard des échecs (!! ! ?! ? ??) après le coup dans la liste, les moments clés et le
+    titre de l'explication ;
+  - récapitulatif en tête à l'ouverture (précision, nombre de coups par catégorie, bouton « Commencer la
+    revue ») ;
+  - revue pas à pas : barre Précédent / Suivant / Quitter, progression, explication juste en dessous, focus sur
+    « Suivant », « Terminer la revue » au dernier coup ; suit le mode « Coups clés » ;
+  - moments clés du joueur (gaffes, erreurs, occasions manquées) avec points perdus, accès direct et
+    « Réessayer » ;
+  - défilement : la liste des coups ne fait défiler que son conteneur ; ouvrir la revue ou « Réessayer » place
+    l'échiquier juste sous l'en-tête, y compris sur mobile.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
@@ -87,3 +100,7 @@ Dernière mise à jour : 2026-12-08.
   - effectif n affiché sur chaque statistique, aucune leçon sous le seuil ;
   - mention de non-affiliation et licences présentes (pied de page, À propos, README) ;
   - aucune clé dans `dist/` (`check-bundle`).
+- Chrome, revue guidée (partie 9ec91bc2, 90 demi-coups) : récapitulatif à l'ouverture, 11 moments clés de
+  joueur_test, revue pas à pas jusqu'à « Terminer la revue » puis retour au récapitulatif, « Réessayer 20. De3?? »
+  avec l'échiquier sous l'en-tête ; à 390 px : échiquier, barre et explication visibles ensemble, aucun
+  défilement horizontal, page immobile pendant « Suivant ».

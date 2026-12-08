@@ -49,3 +49,10 @@ export function useMediaQuery(q: string): boolean {
   const sub = (cb: () => void) => { const m = matchMedia(q); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); };
   return useSyncExternalStore(sub, () => matchMedia(q).matches, () => false);
 }
+
+/** Fait défiler la page pour que `el` commence juste sous l'en-tête collant (dont la hauteur varie sur mobile). */
+export function scrollBelowHeader(el: Element | null | undefined) {
+  if (!el) return;
+  const head = document.querySelector('.topbar')?.getBoundingClientRect().height ?? 0;
+  window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 8) });
+}

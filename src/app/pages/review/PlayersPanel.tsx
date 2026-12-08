@@ -1,4 +1,5 @@
-// Précision et décompte des catégories des deux joueurs ; un clic saute au coup suivant de la catégorie.
+// Récapitulatif : précision et décompte des catégories des deux joueurs ; un clic saute au coup suivant de la catégorie.
+import type { ReactNode } from 'react';
 import type { Game } from '../../../lib/chesscom/parse';
 import type { GameReview } from '../../../lib/analysis/review';
 import { CATEGORIES, type Category, type Color } from '../../../lib/types';
@@ -8,11 +9,12 @@ import { fmtPct } from '../../format';
 
 const SHOWN: Category[] = CATEGORIES.filter((c) => c !== 'forced');
 
-export function PlayersPanel({ game, review, viewpoint, onJump }: { game: Game; review: GameReview; viewpoint: Color; onJump: (c: Color, cat: Category) => void }) {
+export function PlayersPanel({ game, review, viewpoint, onJump, action }: { game: Game; review: GameReview; viewpoint: Color; onJump: (c: Color, cat: Category) => void; action?: ReactNode }) {
   const cols: Color[] = viewpoint === 'w' ? ['w', 'b'] : ['b', 'w'];
   const name = (c: Color) => (c === 'w' ? game.white : game.black).username;
   return (
-    <section className="card players" aria-label="Précision et catégories">
+    <section className="card players" aria-labelledby="recap-title">
+      <h2 id="recap-title" className="moments-title">Récapitulatif</h2>
       <table className="players-table">
         <caption className="sr-only">Précision et nombre de coups par catégorie, pour chaque joueur</caption>
         <thead>
@@ -38,6 +40,7 @@ export function PlayersPanel({ game, review, viewpoint, onJump }: { game: Game; 
           ))}
         </tbody>
       </table>
+      {action}
       {game.chesscomAccuracy && (
         <p className="tiny dim">
           Précision affichée par Chess.com (autre méthode de calcul, non comparable directement) : {name('w')} {fmtPct(game.chesscomAccuracy.white)}, {name('b')} {fmtPct(game.chesscomAccuracy.black)}.

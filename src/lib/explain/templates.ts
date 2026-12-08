@@ -1,7 +1,7 @@
 // Explications déterministes : chaque phrase vient d'un fait calculé (aucune invention).
 import type { MoveReview } from '../types';
 import { fmtLine, fmtSan, PIECE_FR, type Notation } from '../notation';
-import { CATEGORY_LABEL, MOTIF_LABEL } from './labels';
+import { CATEGORY_LABEL, CATEGORY_NAG, MOTIF_LABEL } from './labels';
 
 export type Explanation = {
   title: string; // « 14. Cxe5 — Gaffe »
@@ -99,7 +99,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function explainMove(m: MoveReview, n: Notation = 'fr'): Explanation {
   const showBest = m.bestSan && m.uci !== m.bestUci && m.category !== 'book' && m.category !== 'forced';
   return {
-    title: `${moveNumber(m.ply)} ${fmtSan(m.san, n)} — ${CATEGORY_LABEL[m.category]}`,
+    title: `${moveNumber(m.ply)} ${fmtSan(m.san, n)}${CATEGORY_NAG[m.category] ?? ''} — ${CATEGORY_LABEL[m.category]}`,
     short: shortText(m, n),
     why: whyText(m, n),
     best: showBest ? fmtLine(m.facts.bestLine.length ? m.facts.bestLine : [m.bestSan!], m.ply, n, 6) : null,

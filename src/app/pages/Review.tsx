@@ -1,7 +1,7 @@
 // Écran de bilan d'une partie.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../store';
-import { parseHash, reviewHref, useMediaQuery } from '../hooks';
+import { parseHash, reviewHref, scrollBelowHeader, useMediaQuery } from '../hooks';
 import { useReviewData } from './review/data';
 import { usePreview } from './review/usePreview';
 import { useSandbox } from './review/useSandbox';
@@ -14,6 +14,8 @@ import { MoveList } from '../components/MoveList';
 import { ExplanationCard } from '../components/ExplanationCard';
 import { PlayersPanel } from './review/PlayersPanel';
 import { AnalysisStatusBar } from './review/AnalysisStatusBar';
+import { GuidedBar } from './review/GuidedBar';
+import { KeyMoments } from './review/KeyMoments';
 import { KEY_CATEGORIES } from '../../lib/analysis/classify';
 import { hintFor } from '../../lib/analysis/retry';
 import { engineSettings } from '../../lib/engine/settings';
@@ -21,7 +23,7 @@ import { explainMove } from '../../lib/explain/templates';
 import { fmtSan } from '../../lib/notation';
 import { CATEGORY_LABEL } from '../../lib/explain/labels';
 import { fmtDate, fmtTimeControl, OUTCOME_LABEL, END_REASON_LABEL, opponent, playSan } from '../format';
-import type { Category, Color } from '../../lib/types';
+import type { Category, Color, MoveReview } from '../../lib/types';
 
 const RETRY_CATEGORIES: Category[] = ['inaccuracy', 'mistake', 'miss', 'blunder'];
 const fmtUsd = (x: number) => `${x.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} $`;
@@ -47,6 +49,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
   const [view, setView] = useState<Color | null>(null);
   const [keyMode, setKeyMode] = useState(false);
   const [threat, setThreat] = useState(false);
+  const [guided, setGuided] = useState(false);
   const pv = usePreview();
   const sb = useSandbox(engineSettings(settings.mode).depth);
   const viewpoint: Color = view ?? game?.myColor ?? 'w';
@@ -72,6 +75,14 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
     const t = d > 0 ? keyPlies.find((p) => p > ply) : [...keyPlies].reverse().find((p) => p < ply);
     if (t !== undefined) setPly(t);
   }, [keyMode, keyPlies, ply, setPly]);
+
+  const grid = useRef<HTMLDivElement>(null);
+  const retry = (m: MoveReview) => {
+    setPly(m.ply); pv.stop(); setThreat(false); sb.startRetry(m);
+    requestAnimationFrame(() => scrollBelowHeader(grid.current));
+  };
+  const startGuided = () => { setGuided(true); setPly(keyMode && keyPlies.length ? keyPlies[0]! : 1); };
+  const guidedLast = keyMode && keyPlies.length ? !keyPlies.some((k) => k > ply) : ply >= total;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -127,6 +138,29 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
   const icon = sbs ? (sb.verdict && sMove ? { square: sMove.to, category: sb.verdict.category } : null) : !p && move && played ? { square: played.to, category: move.category } : null;
   const ev = sbs ? sandboxEval(sb) ?? (sbs.mode === 'retry' && !sbs.moves.length ? evals?.[sbs.startPly] ?? null : null) : !p && evals ? evals[ply] ?? null : null;
   const opp = opponent(game);
+  const summary = review && (
+    <>
+      <PlayersPanel game={game} review={review} viewpoint={viewpoint} onJump={(c, cat) => {
+        const t = review.moves.find((m) => m.color === c && m.category === cat && m.ply > ply) ?? review.moves.find((m) => m.color === c && m.category === cat);
+        if (t) setPly(t.ply);
+      }} action={!guided && total > 0 ? (
+        <button type="button" className="btn btn-primary recap-start" onClick={startGuided}>
+          {keyMode ? 'Commencer la revue des coups clés' : 'Commencer la revue'}
+        </button>) : null} />
+      <KeyMoments moves={review.moves} color={viewpoint} name={(viewpoint === 'w' ? game.white : game.black).username}
+        notation={n} ply={ply} onGo={setPly} onRetry={retry} />
+    </>
+  );
+  const summaryTop = !guided && !sbs && ply === 0;
+  const explCard = move && expl && !sbs ? (
+    <ExplanationCard move={move} explanation={expl} active={p?.kind ?? (threat ? 'threat' : null)}
+      onBest={() => pv.start('best', 'Meilleure ligne', move.fenBefore, playSan(move.fenBefore, move.facts.bestLine.length ? move.facts.bestLine : [move.bestSan ?? '']))}
+      onThreat={() => { pv.stop(); setThreat(!threat); }}
+      onRefutation={() => pv.start('refutation', 'Réfutation', move.fenAfter, playSan(move.fenAfter, move.facts.refutation))}
+      sourceNote={llmNote(llm)}
+      extra={RETRY_CATEGORIES.includes(move.category) && move.bestUci
+        ? <button type="button" className="btn" onClick={() => retry(move)}>Réessayer</button> : null} />
+  ) : null;
   const boardLabel = `Échiquier, ${sbs ? `${sbs.mode === 'retry' ? 'réessayer' : 'exploration libre'}${sMove ? `, après ${fmtSan(sMove.san, n)}` : ''}` : p ? `${p.label}, coup ${p.idx} sur ${p.moves.length}` : ply === 0 ? 'position initiale' : `après ${fmtSan(played!.san, n)}${move ? ` (${CATEGORY_LABEL[move.category]})` : ''}`}`;
 
   return (
@@ -144,7 +178,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
       </header>
       <AnalysisStatusBar game={game} analysis={analysis} />
 
-      <div className="review-grid">
+      <div ref={grid} className="review-grid">
         <div className="review-board"
           onTouchStart={(e) => { const t = e.touches[0]!; touch.current = { x: t.clientX, y: t.clientY }; }}
           onTouchEnd={(e) => {
@@ -159,6 +193,12 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
 
         <div className="review-side">
           {sbs && <SandboxPanel sb={sb} notation={n} />}
+          {guided && !sbs && (
+            <GuidedBar ply={ply} total={total} keyOnly={keyMode && keyPlies.length > 0} last={guidedLast}
+              onPrev={() => next(-1)} onNext={() => next(1)} onQuit={() => setGuided(false)} onFinish={() => { setGuided(false); setPly(0); }} />
+          )}
+          {guided && explCard}
+          {summaryTop && summary}
           {p && (
             <div className="card preview-bar" role="status">
               <span><strong>{p.label}</strong> <span className="num dim">{p.idx}/{p.moves.length}</span></span>
@@ -192,20 +232,9 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
               title="Jouer d'autres coups depuis cette position, avec l'évaluation en direct">Explorer</button>
           </div>
 
-          {move && expl && !sbs && (
-            <ExplanationCard move={move} explanation={expl} active={p?.kind ?? (threat ? 'threat' : null)}
-              onBest={() => pv.start('best', 'Meilleure ligne', move.fenBefore, playSan(move.fenBefore, move.facts.bestLine.length ? move.facts.bestLine : [move.bestSan ?? '']))}
-              onThreat={() => { pv.stop(); setThreat(!threat); }}
-              onRefutation={() => pv.start('refutation', 'Réfutation', move.fenAfter, playSan(move.fenAfter, move.facts.refutation))}
-              sourceNote={llmNote(llm)}
-              extra={RETRY_CATEGORIES.includes(move.category) && move.bestUci
-                ? <button type="button" className="btn" onClick={() => { pv.stop(); setThreat(false); sb.startRetry(move); }}>Réessayer</button> : null} />
-          )}
+          {!guided && explCard}
           {threat && move && <p className="small" role="status">Menace : l'adversaire répondrait <span className="mono">{fmtSan(move.facts.refutation[0] ?? '', n)}</span> (flèche rouge).</p>}
-          {review && <PlayersPanel game={game} review={review} viewpoint={viewpoint} onJump={(c, cat) => {
-            const t = review.moves.find((m) => m.color === c && m.category === cat && m.ply > ply) ?? review.moves.find((m) => m.color === c && m.category === cat);
-            if (t) setPly(t.ply);
-          }} />}
+          {!summaryTop && summary}
           <div className="card movelist-card">
             <MoveList sans={game.sanMoves} reviews={review?.moves ?? null} ply={ply} onSelect={setPly} notation={n} clocks={game.clocksMs} />
           </div>

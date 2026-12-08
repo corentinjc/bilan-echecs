@@ -27,7 +27,7 @@ describe('revue de partie (lignes synthétiques)', () => {
     const m = r.moves[3]!;
     expect(m.facts.hanging.some((h) => h.piece === 'q')).toBe(true);
     const e = explainMove(m, 'fr');
-    expect(e.title).toBe('2... Dg5 — Gaffe');
+    expect(e.title).toBe('2... Dg5?? — Gaffe');
     expect(e.short).toMatch(/dame en prise en g5/);
     const miss = explainMove(r.moves[4]!, 'fr');
     expect(miss.short).toMatch(/Fxg5/);
