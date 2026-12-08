@@ -1,4 +1,4 @@
-// Moments clés d'un joueur : gaffes, erreurs et occasions manquées, avec accès direct au coup et à « Réessayer ».
+// Moments clés d'un joueur : gaffes, erreurs et manqués, avec accès direct au coup et à « Réessayer ».
 import type { MoveReview, Color } from '../../../lib/types';
 import { fmtSan, type Notation } from '../../../lib/notation';
 import { CATEGORY_LABEL, CATEGORY_NAG } from '../../../lib/explain/labels';
@@ -18,7 +18,7 @@ export function KeyMoments({ moves, color, name, notation, ply, onGo, onRetry }:
     <section className="card moments" aria-labelledby="moments-title">
       <h2 id="moments-title" className="moments-title">Moments clés de {name} <span className="num dim">({list.length})</span></h2>
       {list.length === 0
-        ? <p className="small dim">Aucune gaffe, erreur ni occasion manquée.</p>
+        ? <p className="small dim">Aucune gaffe, erreur ni manqué.</p>
         : (
           <ol className="moments-list">
             {list.map((m) => {

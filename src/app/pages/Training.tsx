@@ -1,4 +1,4 @@
-// Entraînement : mes positions à problème (erreurs, occasions manquées, gaffes des parties analysées), servies par
+// Entraînement : mes positions à problème (erreurs, manqués, gaffes des parties analysées), servies par
 // répétition espacée. Un essai est jugé comme « Réessayer » : coup du moteur, ou analyse de la position obtenue.
 import { useEffect, useMemo, useState } from 'react';
 import { Chess, type Move } from 'chess.js';
@@ -109,7 +109,7 @@ export function Training() {
       <header className="stack-xs">
         <h1 className="h2">Entraînement</h1>
         <p className="small dim">
-          Positions de vos parties analysées où vous avez commis une erreur, manqué une occasion ou gaffé.
+          Positions de vos parties analysées où vous avez commis une erreur, une gaffe ou un manqué.
           Une position réussie revient dans 1 jour, puis 3, puis à intervalles croissants ; une position manquée revient dans 10 minutes.
         </p>
         <p className="small num" role="status">
@@ -121,7 +121,7 @@ export function Training() {
       {!card && (
         <section className="card pad stack-s">
           {cards.length === 0
-            ? <p>Aucune position pour l'instant : analysez des parties depuis l'<a href="#/">accueil</a>. Chaque erreur, occasion manquée ou gaffe de votre part devient une position à retravailler.</p>
+            ? <p>Aucune position pour l'instant : analysez des parties depuis l'<a href="#/">accueil</a>. Chaque erreur, manqué ou gaffe de votre part devient une position à retravailler.</p>
             : <p>Rien à revoir pour le moment. Prochaine position le <span className="num">{dateFmt.format(new Date(nextDue!))}</span>.</p>}
         </section>
       )}

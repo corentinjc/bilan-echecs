@@ -58,7 +58,7 @@ Dernière mise à jour : 2026-12-08.
 
 - **Noms des catégories** (ce commit) : mêmes noms que l'interface française de Chess.com, pour comparer les
   décomptes : « Excellent » (!, ex-« Très bon »), « Très bien » (ex-« Excellent »), « Théorique » (ex-« Théorie »),
-  « Manqué » (ex-« Occasion manquée »). Seuils et règles inchangés (`CLASSIFICATION_CONFIG.version` reste 1).
+  « Manqué » (ex-« Occasion manquée », y compris dans les phrases : « Aucune gaffe, erreur ni manqué »). Seuils et règles inchangés (`CLASSIFICATION_CONFIG.version` reste 1).
   Diagnostic de la partie contre adversaire_7 (2 brillants chez Chess.com, 0 ici) : 29…Dg3+ et 31…h3 sont des
   sacrifices de dame joués à 97,5 % de gain, et la règle publiée par Chess.com exclut les positions déjà
   gagnées ; Chess.com juge « gagné » selon le classement, avec une courbe non publiée. Règle laissée telle quelle.

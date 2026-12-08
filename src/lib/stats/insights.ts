@@ -73,7 +73,7 @@ export function gameInsights(all: Game[], p: InsightParams, gaps: Map<string, nu
 
 const PHASE_LABEL = { opening: "l'ouverture", middlegame: 'le milieu de partie', endgame: 'la finale' } as const;
 
-/** Taux d'erreurs (erreurs, gaffes, occasions manquées) par coup, comparé au taux sur tous mes coups analysés. */
+/** Taux d'erreurs (erreurs, gaffes, manqués) par coup, comparé au taux sur tous mes coups analysés. */
 export function analysedInsights(s: AnalysedStats, p: InsightParams): Insight[] {
   const out: Insight[] = [];
   const t = s.time;

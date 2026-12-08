@@ -1,5 +1,5 @@
 // Entraînement sur mes positions à problème : une carte par (position, meilleur coup) où j'ai commis une erreur,
-// une occasion manquée ou une gaffe, d'après la dernière analyse de chaque partie. Répétition espacée : SM-2 simplifié.
+// un manqué ou une gaffe, d'après la dernière analyse de chaque partie. Répétition espacée : SM-2 simplifié.
 import { latestAnalyses, type BilanDb, type TrainingCard } from './db';
 import { isError, normFen } from './stats/analysed';
 import type { MoveReview } from './types';

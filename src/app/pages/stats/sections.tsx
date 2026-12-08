@@ -55,7 +55,7 @@ export function AccuracySection({ a }: P) {
 export function PhaseSection({ a, onOpen }: P) {
   return (
     <Section id="s-phase" title="Erreurs par phase" level={<Level kind="analysed" n={a.games} />}
-      note="Taux = erreurs, gaffes et occasions manquées ÷ vos coups joués dans la phase.">
+      note="Taux = erreurs, gaffes et manqués ÷ vos coups joués dans la phase.">
       <div className="table-scroll">
         <table className="data stats-table">
           <thead><tr><th scope="col">Phase</th><th scope="col" className="r">Coups</th><th scope="col" className="r">Erreurs</th><th scope="col" className="r">Taux</th><th scope="col" className="r">Imprécisions</th></tr></thead>
