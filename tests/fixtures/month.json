@@ -1,0 +1,232 @@
+{
+  "games": [
+    {
+      "url": "https://www.chess.com/game/live/exemple-01",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.10.03\"]\n[Round \"-\"]\n[White \"joueur_test\"]\n[Black \"adversaire_1\"]\n[Result \"1-0\"]\n[CurrentPosition \"r3r2k/ppp3pp/4bB2/8/8/1PQ4P/P2PBPP1/RN2K2n b Q - 0 18\"]\n[Timezone \"UTC\"]\n[ECO \"C42\"]\n[ECOUrl \"https://www.chess.com/openings/Petrovs-Defense\"]\n[UTCDate \"2026.10.03\"]\n[UTCTime \"09:00:00\"]\n[WhiteElo \"450\"]\n[BlackElo \"587\"]\n[TimeControl \"600\"]\n[Termination \"joueur_test won by resignation\"]\n[StartTime \"09:00:00\"]\n[EndDate \"2026.10.03\"]\n[EndTime \"09:02:40\"]\n[Link \"https://www.chess.com/game/live/exemple-01\"]\n\n1. e4 {[%clk 0:10:00]} 1... e5 {[%clk 0:10:00]} 2. Nf3 {[%clk 0:09:59]} 2... Nf6 {[%clk 0:09:59]} 3. Qe2 {[%clk 0:09:51]} 3... Bc5 {[%clk 0:09:55]} 4. h3 {[%clk 0:09:46]} 4... O-O {[%clk 0:09:54]} 5. Nxe5 {[%clk 0:09:41]} 5... Re8 {[%clk 0:09:50]} 6. Nxf7 {[%clk 0:09:21]} 6... Kxf7 {[%clk 0:09:37]} 7. Qc4+ {[%clk 0:09:19]} 7... d5 {[%clk 0:09:28]} 8. Qxc5 {[%clk 0:09:08]} 8... Nxe4 {[%clk 0:09:13]} 9. Qb4 {[%clk 0:08:21]} 9... Ng3+ {[%clk 0:09:04]} 10. Be2 {[%clk 0:08:12]} 10... Nxh1 {[%clk 0:09:01]} 11. b3 {[%clk 0:08:09]} 11... Nc6 {[%clk 0:08:40]} 12. Qf4+ {[%clk 0:08:05]} 12... Kg8 {[%clk 0:08:08]} 13. c4 {[%clk 0:07:51]} 13... dxc4 {[%clk 0:07:24]} 14. Qxc4+ {[%clk 0:07:43]} 14... Kh8 {[%clk 0:07:16]} 15. Bb2 {[%clk 0:07:39]} 15... Nd4 {[%clk 0:07:12]} 16. Bxd4 {[%clk 0:07:33]} 16... Be6 {[%clk 0:07:06]} 17. Qc3 {[%clk 0:07:16]} 17... Qf6 {[%clk 0:06:49]} 18. Bxf6 {[%clk 0:07:11]} 1-0\n",
+      "time_control": "600",
+      "end_time": 1791018160,
+      "rated": true,
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "r3r2k/ppp3pp/4bB2/8/8/1PQ4P/P2PBPP1/RN2K2n b Q - 0 18",
+      "time_class": "rapid",
+      "rules": "chess",
+      "white": {
+        "rating": 450,
+        "result": "win",
+        "@id": "https://api.chess.com/pub/player/joueur_test",
+        "username": "joueur_test",
+        "uuid": "00000000-0000-4000-9000-000000000000"
+      },
+      "black": {
+        "rating": 587,
+        "result": "resigned",
+        "@id": "https://api.chess.com/pub/player/adversaire_1",
+        "username": "adversaire_1",
+        "uuid": "00000000-0000-4000-9000-000000000001"
+      },
+      "eco": "https://www.chess.com/openings/Petrovs-Defense"
+    },
+    {
+      "url": "https://www.chess.com/game/live/exemple-02",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.10.04\"]\n[Round \"-\"]\n[White \"joueur_test\"]\n[Black \"adversaire_2\"]\n[Result \"0-1\"]\n[CurrentPosition \"7k/5B2/4pn1p/8/1p1Pb3/2n1PNP1/5PP1/2q1K3 w - - 0 31\"]\n[Timezone \"UTC\"]\n[ECO \"D00\"]\n[ECOUrl \"https://www.chess.com/openings/Queens-Pawn-Game-Accelerated-London-System\"]\n[UTCDate \"2026.10.04\"]\n[UTCTime \"10:05:00\"]\n[WhiteElo \"724\"]\n[BlackElo \"461\"]\n[TimeControl \"600\"]\n[Termination \"adversaire_2 won by checkmate\"]\n[StartTime \"10:05:00\"]\n[EndDate \"2026.10.04\"]\n[EndTime \"10:09:20\"]\n[Link \"https://www.chess.com/game/live/exemple-02\"]\n\n1. d4 {[%clk 0:10:00]} 1... d5 {[%clk 0:10:00]} 2. Bf4 {[%clk 0:09:59]} 2... e6 {[%clk 0:09:58]} 3. e3 {[%clk 0:09:59]} 3... c5 {[%clk 0:09:57]} 4. Nf3 {[%clk 0:09:58]} 4... a6 {[%clk 0:09:56]} 5. c3 {[%clk 0:09:57]} 5... b5 {[%clk 0:09:55]} 6. Nbd2 {[%clk 0:09:57]} 6... Bb7 {[%clk 0:09:49]} 7. a4 {[%clk 0:09:50]} 7... Qb6 {[%clk 0:09:46]} 8. axb5 {[%clk 0:09:49]} 8... axb5 {[%clk 0:09:45]} 9. Rxa8 {[%clk 0:09:47]} 9... Bxa8 {[%clk 0:09:44]} 10. Be2 {[%clk 0:09:39]} 10... Bd6 {[%clk 0:09:38]} 11. Bg3 {[%clk 0:09:33]} 11... c4 {[%clk 0:09:30]} 12. b3 {[%clk 0:09:27]} 12... Nf6 {[%clk 0:09:26]} 13. bxc4 {[%clk 0:09:25]} 13... dxc4 {[%clk 0:09:25]} 14. Qb1 {[%clk 0:09:19]} 14... Bc6 {[%clk 0:09:18]} 15. Bxc4 {[%clk 0:09:10]} 15... Bxg3 {[%clk 0:09:09]} 16. hxg3 {[%clk 0:09:07]} 16... O-O {[%clk 0:09:08]} 17. Ng5 {[%clk 0:08:47]} 17... h6 {[%clk 0:09:05]} 18. Ngf3 {[%clk 0:08:36]} 18... Nbd7 {[%clk 0:08:54]} 19. Bd3 {[%clk 0:08:08]} 19... Nd5 {[%clk 0:08:47]} 20. Bh7+ {[%clk 0:08:00]} 20... Kh8 {[%clk 0:08:45]} 21. Ng5 {[%clk 0:07:55]} 21... Nxc3 {[%clk 0:08:39]} 22. Qc2 {[%clk 0:07:44]} 22... b4 {[%clk 0:08:33]} 23. Bg8 {[%clk 0:07:39]} 23... Nf6 {[%clk 0:08:26]} 24. Nxf7+ {[%clk 0:07:11]} 24... Rxf7 {[%clk 0:08:14]} 25. Bxf7 {[%clk 0:07:09]} 25... Qb5 {[%clk 0:08:13]} 26. Nf3 {[%clk 0:06:32]} 26... Be4 {[%clk 0:08:00]} 27. Qb2 {[%clk 0:06:13]} 27... Qd3 {[%clk 0:07:47]} 28. Rxh6+ {[%clk 0:05:30]} 28... gxh6 {[%clk 0:07:39]} 29. Qd2 {[%clk 0:04:50]} 29... Qb1+ {[%clk 0:07:36]} 30. Qc1 {[%clk 0:04:44]} 30... Qxc1# {[%clk 0:07:35]} 0-1\n",
+      "time_control": "600",
+      "end_time": 1791108560,
+      "rated": true,
+      "accuracies": {
+        "white": 41.2,
+        "black": 63.8
+      },
+      "uuid": "00000000-0000-4000-8000-000000000002",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "7k/5B2/4pn1p/8/1p1Pb3/2n1PNP1/5PP1/2q1K3 w - - 0 31",
+      "time_class": "rapid",
+      "rules": "chess",
+      "white": {
+        "rating": 724,
+        "result": "checkmated",
+        "@id": "https://api.chess.com/pub/player/joueur_test",
+        "username": "joueur_test",
+        "uuid": "00000000-0000-4000-9000-000000000000"
+      },
+      "black": {
+        "rating": 461,
+        "result": "win",
+        "@id": "https://api.chess.com/pub/player/adversaire_2",
+        "username": "adversaire_2",
+        "uuid": "00000000-0000-4000-9000-000000000002"
+      },
+      "eco": "https://www.chess.com/openings/Queens-Pawn-Game-Accelerated-London-System"
+    },
+    {
+      "url": "https://www.chess.com/game/live/exemple-03",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.10.05\"]\n[Round \"-\"]\n[White \"joueur_test\"]\n[Black \"adversaire_3\"]\n[Result \"0-1\"]\n[CurrentPosition \"1k4r1/1p1qbp1p/Q1n1b1r1/P2pPp2/3P3p/2N1BN2/5PP1/1R3RK1 w - - 3 23\"]\n[Timezone \"UTC\"]\n[ECO \"C02\"]\n[ECOUrl \"https://www.chess.com/openings/French-Defense-Advance-Variation-Paulsen-Attack\"]\n[UTCDate \"2026.10.05\"]\n[UTCTime \"11:10:00\"]\n[WhiteElo \"598\"]\n[BlackElo \"735\"]\n[TimeControl \"60\"]\n[Termination \"adversaire_3 won by time\"]\n[StartTime \"11:10:00\"]\n[EndDate \"2026.10.05\"]\n[EndTime \"11:13:16\"]\n[Link \"https://www.chess.com/game/live/exemple-03\"]\n\n1. e4 {[%clk 0:01:00]} 1... e6 {[%clk 0:01:00]} 2. d4 {[%clk 0:00:59]} 2... d5 {[%clk 0:01:00]} 3. e5 {[%clk 0:00:58]} 3... c5 {[%clk 0:00:59]} 4. c3 {[%clk 0:00:57]} 4... Nc6 {[%clk 0:00:59]} 5. Nf3 {[%clk 0:00:56]} 5... Nge7 {[%clk 0:00:58]} 6. Bd3 {[%clk 0:00:55]} 6... Nf5 {[%clk 0:00:58]} 7. Bxf5 {[%clk 0:00:54]} 7... exf5 {[%clk 0:00:58]} 8. O-O {[%clk 0:00:53]} 8... g6 {[%clk 0:00:56]} 9. Bg5 {[%clk 0:00:50]} 9... Be7 {[%clk 0:00:55]} 10. Bh6 {[%clk 0:00:49]} 10... Be6 {[%clk 0:00:53]} 11. Bg7 {[%clk 0:00:47]} 11... Rg8 {[%clk 0:00:51]} 12. Bh6 {[%clk 0:00:47]} 12... Qd7 {[%clk 0:00:50]} 13. a4 {[%clk 0:00:44]} 13... O-O-O {[%clk 0:00:50]} 14. a5 {[%clk 0:00:43]} 14... a6 {[%clk 0:00:49]} 15. b4 {[%clk 0:00:39]} 15... cxb4 {[%clk 0:00:48]} 16. cxb4 {[%clk 0:00:39]} 16... Nxb4 {[%clk 0:00:47]} 17. Nc3 {[%clk 0:00:36]} 17... Kb8 {[%clk 0:00:44]} 18. Rb1 {[%clk 0:00:35]} 18... Nc6 {[%clk 0:00:40]} 19. Qe2 {[%clk 0:00:33]} 19... g5 {[%clk 0:00:39]} 20. h4 {[%clk 0:00:21]} 20... gxh4 {[%clk 0:00:30]} 21. Qxa6 {[%clk 0:00:18]} 21... Rg6 {[%clk 0:00:26]} 22. Be3 {[%clk 0:00:14]} 22... Rdg8 {[%clk 0:00:22]} 0-1\n",
+      "time_control": "60",
+      "end_time": 1791198796,
+      "rated": true,
+      "uuid": "00000000-0000-4000-8000-000000000003",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "1k4r1/1p1qbp1p/Q1n1b1r1/P2pPp2/3P3p/2N1BN2/5PP1/1R3RK1 w - - 3 23",
+      "time_class": "bullet",
+      "rules": "chess",
+      "white": {
+        "rating": 598,
+        "result": "timeout",
+        "@id": "https://api.chess.com/pub/player/joueur_test",
+        "username": "joueur_test",
+        "uuid": "00000000-0000-4000-9000-000000000000"
+      },
+      "black": {
+        "rating": 735,
+        "result": "win",
+        "@id": "https://api.chess.com/pub/player/adversaire_3",
+        "username": "adversaire_3",
+        "uuid": "00000000-0000-4000-9000-000000000003"
+      },
+      "eco": "https://www.chess.com/openings/French-Defense-Advance-Variation-Paulsen-Attack"
+    },
+    {
+      "url": "https://www.chess.com/game/live/exemple-04",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.10.06\"]\n[Round \"-\"]\n[White \"joueur_test\"]\n[Black \"adversaire_4\"]\n[Result \"1/2-1/2\"]\n[CurrentPosition \"k7/8/1Q6/2Q5/8/8/8/4K3 b - - 10 64\"]\n[Timezone \"UTC\"]\n[ECO \"C44\"]\n[ECOUrl \"https://www.chess.com/openings/Scotch-Game-Lolli-Variation\"]\n[UTCDate \"2026.10.06\"]\n[UTCTime \"12:15:00\"]\n[WhiteElo \"472\"]\n[BlackElo \"609\"]\n[TimeControl \"600\"]\n[Termination \"Game drawn by stalemate\"]\n[StartTime \"12:15:00\"]\n[EndDate \"2026.10.06\"]\n[EndTime \"12:23:48\"]\n[Link \"https://www.chess.com/game/live/exemple-04\"]\n\n1. e4 {[%clk 0:10:00]} 1... e5 {[%clk 0:10:00]} 2. Nf3 {[%clk 0:09:59]} 2... Nc6 {[%clk 0:09:58]} 3. d4 {[%clk 0:09:59]} 3... exd4 {[%clk 0:09:55]} 4. Nxd4 {[%clk 0:09:57]} 4... Nxd4 {[%clk 0:09:53]} 5. Qxd4 {[%clk 0:09:57]} 5... Qe7 {[%clk 0:09:50]} 6. g3 {[%clk 0:09:26]} 6... Qb4+ {[%clk 0:09:46]} 7. Qxb4 {[%clk 0:09:16]} 7... Bxb4+ {[%clk 0:09:44]} 8. Nc3 {[%clk 0:09:10]} 8... d6 {[%clk 0:09:40]} 9. a3 {[%clk 0:09:08]} 9... Bxc3+ {[%clk 0:09:34]} 10. bxc3 {[%clk 0:09:07]} 10... Nf6 {[%clk 0:09:31]} 11. Bb5+ {[%clk 0:09:01]} 11... c6 {[%clk 0:09:29]} 12. Bd3 {[%clk 0:08:56]} 12... O-O {[%clk 0:09:23]} 13. f3 {[%clk 0:08:52]} 13... Re8 {[%clk 0:09:21]} 14. Bf4 {[%clk 0:08:39]} 14... Nh5 {[%clk 0:08:49]} 15. Bxd6 {[%clk 0:08:30]} 15... Bh3 {[%clk 0:08:15]} 16. g4 {[%clk 0:08:03]} 16... Nf6 {[%clk 0:08:05]} 17. O-O-O {[%clk 0:07:33]} 17... Bg2 {[%clk 0:07:58]} 18. Rhg1 {[%clk 0:06:59]} 18... Bxf3 {[%clk 0:07:55]} 19. g5 {[%clk 0:06:46]} 19... Nd7 {[%clk 0:07:47]} 20. Rdf1 {[%clk 0:06:38]} 20... Bh5 {[%clk 0:07:38]} 21. e5 {[%clk 0:06:33]} 21... Rf8 {[%clk 0:06:59]} 22. Bxf8 {[%clk 0:06:31]} 22... Nxf8 {[%clk 0:06:54]} 23. g6 {[%clk 0:06:27]} 23... hxg6 {[%clk 0:06:47]} 24. Rg5 {[%clk 0:06:11]} 24... Re8 {[%clk 0:06:43]} 25. Re1 {[%clk 0:05:55]} 25... Ne6 {[%clk 0:06:41]} 26. Rg3 {[%clk 0:05:41]} 26... b5 {[%clk 0:06:19]} 27. c4 {[%clk 0:05:36]} 27... b4 {[%clk 0:06:14]} 28. axb4 {[%clk 0:05:34]} 28... Rb8 {[%clk 0:06:12]} 29. b5 {[%clk 0:05:31]} 29... cxb5 {[%clk 0:06:08]} 30. cxb5 {[%clk 0:05:30]} 30... a5 {[%clk 0:05:09]} 31. bxa6 {[%clk 0:05:27]} 31... Ra8 {[%clk 0:04:57]} 32. Bb5 {[%clk 0:05:04]} 32... Nc7 {[%clk 0:04:50]} 33. c4 {[%clk 0:05:01]} 33... Ne6 {[%clk 0:04:11]} 34. Bd7 {[%clk 0:04:32]} 34... Nc5 {[%clk 0:03:57]} 35. e6 {[%clk 0:04:05]} 35... fxe6 {[%clk 0:03:42]} 36. Bxe6+ {[%clk 0:04:02]} 36... Kh7 {[%clk 0:03:40]} 37. Rh3 {[%clk 0:03:29]} 37... Rxa6 {[%clk 0:03:37]} 38. Bc8 {[%clk 0:02:29]} 38... Ra1+ {[%clk 0:03:33]} 39. Kd2 {[%clk 0:02:28]} 39... Nb3+ {[%clk 0:03:29]} 40. Rxb3 {[%clk 0:02:21]} 40... Rxe1 {[%clk 0:03:11]} 41. Kxe1 {[%clk 0:02:19]} 41... g5 {[%clk 0:03:04]} 42. Rh3 {[%clk 0:02:15]} 42... Kh6 {[%clk 0:03:03]} 43. Bg4 {[%clk 0:02:08]} 43... g6 {[%clk 0:03:00]} 44. c5 {[%clk 0:01:59]} 44... Kg7 {[%clk 0:02:58]} 45. c6 {[%clk 0:01:58]} 45... Bxg4 {[%clk 0:02:44]} 46. Rg3 {[%clk 0:01:49]} 46... Bf5 {[%clk 0:02:34]} 47. Rxg5 {[%clk 0:01:47]} 47... Kf6 {[%clk 0:02:30]} 48. Rxf5+ {[%clk 0:01:40]} 48... gxf5 {[%clk 0:02:28]} 49. c7 {[%clk 0:01:40]} 49... f4 {[%clk 0:02:27]} 50. c8=Q {[%clk 0:01:38]} 50... f3 {[%clk 0:02:25]} 51. Qc3+ {[%clk 0:01:36]} 51... Kf5 {[%clk 0:02:24]} 52. Qxf3+ {[%clk 0:01:35]} 52... Ke5 {[%clk 0:02:22]} 53. h4 {[%clk 0:01:32]} 53... Ke6 {[%clk 0:02:19]} 54. Qh5 {[%clk 0:01:32]} 54... Kf6 {[%clk 0:02:18]} 55. Qg5+ {[%clk 0:01:31]} 55... Ke6 {[%clk 0:02:16]} 56. h5 {[%clk 0:01:31]} 56... Kd6 {[%clk 0:02:14]} 57. h6 {[%clk 0:01:31]} 57... Kc6 {[%clk 0:02:11]} 58. h7 {[%clk 0:01:31]} 58... Kd6 {[%clk 0:02:10]} 59. h8=Q {[%clk 0:01:31]} 59... Kc6 {[%clk 0:02:08]} 60. Qhf6+ {[%clk 0:01:31]} 60... Kd7 {[%clk 0:02:07]} 61. Qge5 {[%clk 0:01:31]} 61... Kc8 {[%clk 0:02:05]} 62. Qfd6 {[%clk 0:01:31]} 62... Kb7 {[%clk 0:02:02]} 63. Qec5 {[%clk 0:01:31]} 63... Ka8 {[%clk 0:02:00]} 64. Qdb6 {[%clk 0:01:31]} 1/2-1/2\n",
+      "time_control": "600",
+      "end_time": 1791289428,
+      "rated": true,
+      "accuracies": {
+        "white": 70.4,
+        "black": 61.9
+      },
+      "uuid": "00000000-0000-4000-8000-000000000004",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "k7/8/1Q6/2Q5/8/8/8/4K3 b - - 10 64",
+      "time_class": "rapid",
+      "rules": "chess",
+      "white": {
+        "rating": 472,
+        "result": "stalemate",
+        "@id": "https://api.chess.com/pub/player/joueur_test",
+        "username": "joueur_test",
+        "uuid": "00000000-0000-4000-9000-000000000000"
+      },
+      "black": {
+        "rating": 609,
+        "result": "stalemate",
+        "@id": "https://api.chess.com/pub/player/adversaire_4",
+        "username": "adversaire_4",
+        "uuid": "00000000-0000-4000-9000-000000000004"
+      },
+      "eco": "https://www.chess.com/openings/Scotch-Game-Lolli-Variation"
+    },
+    {
+      "url": "https://www.chess.com/game/live/exemple-05",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.10.07\"]\n[Round \"-\"]\n[White \"adversaire_5\"]\n[Black \"joueur_test\"]\n[Result \"1-0\"]\n[CurrentPosition \"r1bq3k/pppp1Bpp/2n5/2b1p3/4n3/1QP5/PP1P1PPP/RNB1K2R w KQ - 1 9\"]\n[Timezone \"UTC\"]\n[ECO \"C54\"]\n[ECOUrl \"https://www.chess.com/openings/Italian-Game-Classical-Variation\"]\n[UTCDate \"2026.10.07\"]\n[UTCTime \"13:20:00\"]\n[WhiteElo \"746\"]\n[BlackElo \"483\"]\n[TimeControl \"600\"]\n[Termination \"adversaire_5 won by game abandoned\"]\n[StartTime \"13:20:00\"]\n[EndDate \"2026.10.07\"]\n[EndTime \"13:21:24\"]\n[Link \"https://www.chess.com/game/live/exemple-05\"]\n\n1. e4 {[%clk 0:10:00]} 1... e5 {[%clk 0:10:00]} 2. c3 {[%clk 0:09:59]} 2... Nc6 {[%clk 0:09:59]} 3. Nf3 {[%clk 0:09:58]} 3... Nf6 {[%clk 0:09:58]} 4. Bc4 {[%clk 0:09:56]} 4... Bc5 {[%clk 0:09:56]} 5. Qb3 {[%clk 0:09:54]} 5... O-O {[%clk 0:09:55]} 6. Ng5 {[%clk 0:09:52]} 6... Nxe4 {[%clk 0:09:47]} 7. Nxf7 {[%clk 0:09:37]} 7... Rxf7 {[%clk 0:09:45]} 8. Bxf7+ {[%clk 0:09:35]} 8... Kh8 {[%clk 0:09:41]} 1-0\n",
+      "time_control": "600",
+      "end_time": 1791379284,
+      "rated": true,
+      "uuid": "00000000-0000-4000-8000-000000000005",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "r1bq3k/pppp1Bpp/2n5/2b1p3/4n3/1QP5/PP1P1PPP/RNB1K2R w KQ - 1 9",
+      "time_class": "rapid",
+      "rules": "chess",
+      "white": {
+        "rating": 746,
+        "result": "win",
+        "@id": "https://api.chess.com/pub/player/adversaire_5",
+        "username": "adversaire_5",
+        "uuid": "00000000-0000-4000-9000-000000000005"
+      },
+      "black": {
+        "rating": 483,
+        "result": "abandoned",
+        "@id": "https://api.chess.com/pub/player/joueur_test",
+        "username": "joueur_test",
+        "uuid": "00000000-0000-4000-9000-000000000000"
+      },
+      "eco": "https://www.chess.com/openings/Italian-Game-Classical-Variation"
+    },
+    {
+      "url": "https://www.chess.com/game/live/exemple-06",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.10.08\"]\n[Round \"-\"]\n[White \"adversaire_6\"]\n[Black \"joueur_test\"]\n[Result \"*\"]\n[CurrentPosition \"r2qkb1r/ppp3p1/2npNnQp/4p3/4PP2/8/PPPP2PP/RNB1K2R b KQ - 3 9\"]\n[Timezone \"UTC\"]\n[ECO \"C30\"]\n[ECOUrl \"https://www.chess.com/openings/Kings-Gambit-Declined-Queens-Knight-Defense\"]\n[UTCDate \"2026.10.08\"]\n[UTCTime \"14:25:00\"]\n[WhiteElo \"620\"]\n[BlackElo \"757\"]\n[TimeControl \"600\"]\n[Termination \"Game aborted\"]\n[StartTime \"14:25:00\"]\n[EndDate \"2026.10.08\"]\n[EndTime \"14:26:28\"]\n[Link \"https://www.chess.com/game/live/exemple-06\"]\n\n1. e4 {[%clk 0:10:00]} 1... e5 {[%clk 0:10:00]} 2. f4 {[%clk 0:09:59]} 2... Nc6 {[%clk 0:09:58]} 3. Nf3 {[%clk 0:09:58]} 3... d6 {[%clk 0:09:56]} 4. Bc4 {[%clk 0:09:57]} 4... Bg4 {[%clk 0:09:54]} 5. Bxf7+ {[%clk 0:09:48]} 5... Kxf7 {[%clk 0:09:52]} 6. Ng5+ {[%clk 0:09:47]} 6... Ke8 {[%clk 0:09:40]} 7. Qxg4 {[%clk 0:09:45]} 7... h6 {[%clk 0:09:36]} 8. Ne6 {[%clk 0:09:42]} 8... Nf6 {[%clk 0:09:28]} 9. Qg6+ {[%clk 0:09:32]} *\n",
+      "time_control": "600",
+      "end_time": 1791469588,
+      "rated": true,
+      "uuid": "00000000-0000-4000-8000-000000000006",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "r2qkb1r/ppp3p1/2npNnQp/4p3/4PP2/8/PPPP2PP/RNB1K2R b KQ - 3 9",
+      "time_class": "rapid",
+      "rules": "chess",
+      "white": {
+        "rating": 620,
+        "result": "aborted",
+        "@id": "https://api.chess.com/pub/player/adversaire_6",
+        "username": "adversaire_6",
+        "uuid": "00000000-0000-4000-9000-000000000006"
+      },
+      "black": {
+        "rating": 757,
+        "result": "aborted",
+        "@id": "https://api.chess.com/pub/player/joueur_test",
+        "username": "joueur_test",
+        "uuid": "00000000-0000-4000-9000-000000000000"
+      },
+      "eco": "https://www.chess.com/openings/Kings-Gambit-Declined-Queens-Knight-Defense"
+    },
+    {
+      "url": "https://www.chess.com/game/live/exemple-07",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.10.09\"]\n[Round \"-\"]\n[White \"adversaire_7\"]\n[Black \"joueur_test\"]\n[Result \"0-1\"]\n[CurrentPosition \"6k1/5p1p/6p1/P3b3/r7/1r1K4/5PPP/8 w - - 1 41\"]\n[Timezone \"UTC\"]\n[ECO \"A45\"]\n[ECOUrl \"https://www.chess.com/openings/Indian-Defense-Pawn-Push-Variation\"]\n[UTCDate \"2026.10.09\"]\n[UTCTime \"15:30:00\"]\n[WhiteElo \"494\"]\n[BlackElo \"631\"]\n[TimeControl \"600\"]\n[Termination \"joueur_test won by time\"]\n[StartTime \"15:30:00\"]\n[EndDate \"2026.10.09\"]\n[EndTime \"15:35:40\"]\n[Link \"https://www.chess.com/game/live/exemple-07\"]\n\n1. d4 {[%clk 0:10:00]} 1... Nf6 {[%clk 0:10:00]} 2. d5 {[%clk 0:09:42]} 2... g6 {[%clk 0:09:54]} 3. Nc3 {[%clk 0:09:37]} 3... Bg7 {[%clk 0:09:53]} 4. e4 {[%clk 0:09:34]} 4... O-O {[%clk 0:09:53]} 5. Bg5 {[%clk 0:09:22]} 5... Re8 {[%clk 0:09:49]} 6. Bxf6 {[%clk 0:09:20]} 6... exf6 {[%clk 0:09:48]} 7. Qd3 {[%clk 0:09:09]} 7... d6 {[%clk 0:09:44]} 8. O-O-O {[%clk 0:09:08]} 8... Bh6+ {[%clk 0:09:40]} 9. Kb1 {[%clk 0:09:05]} 9... Nd7 {[%clk 0:09:15]} 10. Qh3 {[%clk 0:08:57]} 10... Bg7 {[%clk 0:09:07]} 11. Nf3 {[%clk 0:08:45]} 11... Nc5 {[%clk 0:09:05]} 12. Qh4 {[%clk 0:08:29]} 12... f5 {[%clk 0:08:57]} 13. Bb5 {[%clk 0:08:20]} 13... Rf8 {[%clk 0:08:34]} 14. exf5 {[%clk 0:08:03]} 14... Bxf5 {[%clk 0:08:32]} 15. Qxd8 {[%clk 0:07:58]} 15... Raxd8 {[%clk 0:08:28]} 16. Nd4 {[%clk 0:07:33]} 16... Bg4 {[%clk 0:08:20]} 17. Nf3 {[%clk 0:07:21]} 17... c6 {[%clk 0:08:08]} 18. dxc6 {[%clk 0:07:18]} 18... bxc6 {[%clk 0:08:07]} 19. Bxc6 {[%clk 0:07:17]} 19... Bf5 {[%clk 0:06:23]} 20. Nb5 {[%clk 0:06:45]} 20... Rc8 {[%clk 0:06:03]} 21. Nxa7 {[%clk 0:06:26]} 21... Rb8 {[%clk 0:05:58]} 22. Nb5 {[%clk 0:06:15]} 22... Na4 {[%clk 0:05:54]} 23. Rxd6 {[%clk 0:06:01]} 23... Nxb2 {[%clk 0:05:47]} 24. Nbd4 {[%clk 0:05:22]} 24... Nc4+ {[%clk 0:05:45]} 25. Kc1 {[%clk 0:05:11]} 25... Nxd6 {[%clk 0:05:30]} 26. Nxf5 {[%clk 0:05:05]} 26... Nxf5 {[%clk 0:05:29]} 27. a4 {[%clk 0:04:52]} 27... Rfc8 {[%clk 0:05:20]} 28. Bd7 {[%clk 0:04:48]} 28... Rc3 {[%clk 0:05:12]} 29. Kd2 {[%clk 0:04:41]} 29... Rd8 {[%clk 0:05:06]} 30. Ne5 {[%clk 0:04:36]} 30... Bxe5 {[%clk 0:05:03]} 31. Ra1 {[%clk 0:04:27]} 31... Rxd7+ {[%clk 0:05:01]} 32. Kc1 {[%clk 0:04:23]} 32... Nd4 {[%clk 0:04:46]} 33. a5 {[%clk 0:04:19]} 33... Nxc2 {[%clk 0:04:44]} 34. Ra4 {[%clk 0:04:14]} 34... Nb4+ {[%clk 0:04:27]} 35. Kb2 {[%clk 0:04:08]} 35... Nd3+ {[%clk 0:04:19]} 36. Ka2 {[%clk 0:04:04]} 36... Rc2+ {[%clk 0:04:12]} 37. Kb3 {[%clk 0:04:01]} 37... Rb2+ {[%clk 0:04:03]} 38. Kc4 {[%clk 0:03:57]} 38... Rd4+ {[%clk 0:03:45]} 39. Kc3 {[%clk 0:03:53]} 39... Rxa4+ {[%clk 0:03:36]} 40. Kxd3 {[%clk 0:03:52]} 40... Rb3+ {[%clk 0:03:32]} 0-1\n",
+      "time_control": "600",
+      "end_time": 1791560140,
+      "rated": false,
+      "uuid": "00000000-0000-4000-8000-000000000007",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "6k1/5p1p/6p1/P3b3/r7/1r1K4/5PPP/8 w - - 1 41",
+      "time_class": "rapid",
+      "rules": "chess",
+      "white": {
+        "rating": 494,
+        "result": "timeout",
+        "@id": "https://api.chess.com/pub/player/adversaire_7",
+        "username": "adversaire_7",
+        "uuid": "00000000-0000-4000-9000-000000000007"
+      },
+      "black": {
+        "rating": 631,
+        "result": "win",
+        "@id": "https://api.chess.com/pub/player/joueur_test",
+        "username": "joueur_test",
+        "uuid": "00000000-0000-4000-9000-000000000000"
+      },
+      "eco": "https://www.chess.com/openings/Indian-Defense-Pawn-Push-Variation"
+    },
+    {
+      "url": "https://www.chess.com/game/live/exemple-08",
+      "pgn": "[Event \"Live Chess\"]\n[Site \"Chess.com\"]\n[Date \"2026.10.10\"]\n[Round \"-\"]\n[White \"joueur_test\"]\n[Black \"adversaire_8\"]\n[Result \"0-1\"]\n[CurrentPosition \"5rk1/Rp3ppp/8/4p3/2B1P3/5nNq/PPPr1P2/R5K1 w - - 2 27\"]\n[Timezone \"UTC\"]\n[ECO \"C47\"]\n[ECOUrl \"https://www.chess.com/openings/Four-Knights-Game-Italian-Variation\"]\n[UTCDate \"2026.10.10\"]\n[UTCTime \"16:35:00\"]\n[WhiteElo \"768\"]\n[BlackElo \"505\"]\n[TimeControl \"600\"]\n[Termination \"adversaire_8 won by checkmate\"]\n[StartTime \"16:35:00\"]\n[EndDate \"2026.10.10\"]\n[EndTime \"16:38:48\"]\n[Link \"https://www.chess.com/game/live/exemple-08\"]\n\n1. e4 {[%clk 0:10:00]} 1... Nf6 {[%clk 0:10:00]} 2. Nc3 {[%clk 0:09:58]} 2... e5 {[%clk 0:09:50]} 3. Nf3 {[%clk 0:09:57]} 3... Nc6 {[%clk 0:09:44]} 4. Bc4 {[%clk 0:09:56]} 4... d6 {[%clk 0:09:35]} 5. d3 {[%clk 0:09:55]} 5... Bg4 {[%clk 0:09:26]} 6. h3 {[%clk 0:09:53]} 6... Bxf3 {[%clk 0:09:24]} 7. gxf3 {[%clk 0:09:51]} 7... Nd4 {[%clk 0:09:15]} 8. Bg5 {[%clk 0:09:49]} 8... Be7 {[%clk 0:09:04]} 9. Bxf6 {[%clk 0:09:47]} 9... Bxf6 {[%clk 0:09:02]} 10. O-O {[%clk 0:09:42]} 10... Bh4 {[%clk 0:08:57]} 11. Ne2 {[%clk 0:09:36]} 11... Qg5+ {[%clk 0:08:53]} 12. Kh2 {[%clk 0:09:27]} 12... Nxf3+ {[%clk 0:08:32]} 13. Kh1 {[%clk 0:09:21]} 13... O-O {[%clk 0:07:51]} 14. Ng3 {[%clk 0:09:16]} 14... Nd2 {[%clk 0:07:20]} 15. Qg4 {[%clk 0:09:12]} 15... Qf6 {[%clk 0:06:40]} 16. Qxh4 {[%clk 0:09:05]} 16... Qxh4 {[%clk 0:06:38]} 17. Rfd1 {[%clk 0:08:50]} 17... Nf3 {[%clk 0:06:32]} 18. Kg2 {[%clk 0:08:40]} 18... Ng5 {[%clk 0:06:17]} 19. d4 {[%clk 0:08:36]} 19... Rae8 {[%clk 0:06:11]} 20. Be2 {[%clk 0:08:36]} 20... c5 {[%clk 0:06:07]} 21. dxc5 {[%clk 0:08:35]} 21... dxc5 {[%clk 0:06:04]} 22. Rd3 {[%clk 0:08:34]} 22... c4 {[%clk 0:05:59]} 23. Ra3 {[%clk 0:08:31]} 23... Rd8 {[%clk 0:05:52]} 24. Rxa7 {[%clk 0:08:29]} 24... Rd2 {[%clk 0:05:45]} 25. Bxc4 {[%clk 0:08:27]} 25... Qxh3+ {[%clk 0:05:41]} 26. Kg1 {[%clk 0:08:17]} 26... Nf3# {[%clk 0:05:36]} 0-1\n",
+      "time_control": "600",
+      "end_time": 1791650328,
+      "rated": true,
+      "accuracies": {
+        "white": 58.7,
+        "black": 69.3
+      },
+      "uuid": "00000000-0000-4000-8000-000000000008",
+      "initial_setup": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "fen": "5rk1/Rp3ppp/8/4p3/2B1P3/5nNq/PPPr1P2/R5K1 w - - 2 27",
+      "time_class": "rapid",
+      "rules": "chess",
+      "white": {
+        "rating": 768,
+        "result": "checkmated",
+        "@id": "https://api.chess.com/pub/player/joueur_test",
+        "username": "joueur_test",
+        "uuid": "00000000-0000-4000-9000-000000000000"
+      },
+      "black": {
+        "rating": 505,
+        "result": "win",
+        "@id": "https://api.chess.com/pub/player/adversaire_8",
+        "username": "adversaire_8",
+        "uuid": "00000000-0000-4000-9000-000000000008"
+      },
+      "eco": "https://www.chess.com/openings/Four-Knights-Game-Italian-Variation"
+    }
+  ]
+}

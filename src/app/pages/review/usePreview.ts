@@ -1,0 +1,22 @@
+// Lecture animée d'une ligne (meilleure ligne, réfutation) au-dessus de la partie.
+import { useEffect, useState } from 'react';
+import type { Move } from 'chess.js';
+
+export type Preview = { kind: 'best' | 'refutation'; label: string; startFen: string; moves: Move[]; idx: number; playing: boolean };
+
+export function usePreview() {
+  const [p, setP] = useState<Preview | null>(null);
+  useEffect(() => {
+    if (!p?.playing) return;
+    if (p.idx >= p.moves.length) { setP({ ...p, playing: false }); return; }
+    const t = setTimeout(() => setP({ ...p, idx: p.idx + 1 }), p.idx === 0 ? 900 : 800);
+    return () => clearTimeout(t);
+  }, [p]);
+  return {
+    preview: p,
+    start: (kind: Preview['kind'], label: string, startFen: string, moves: Move[]) => setP({ kind, label, startFen, moves, idx: 0, playing: true }),
+    step: (d: number) => p && setP({ ...p, playing: false, idx: Math.max(0, Math.min(p.moves.length, p.idx + d)) }),
+    replay: () => p && setP({ ...p, idx: 0, playing: true }),
+    stop: () => setP(null),
+  };
+}

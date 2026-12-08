@@ -1,0 +1,12 @@
+node_modules/
+dist/
+public/engine/
+graphify-out/
+.env
+.env.*
+!.env.example
+.vercel/
+coverage/
+*.log
+.DS_Store
+scripts/bench/results_*.jsonl

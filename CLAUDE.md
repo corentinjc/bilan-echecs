@@ -1,0 +1,39 @@
+# Bilan de partie — règles du projet
+
+Reprise à froid : lire `PROGRESS.md` (état, prochaine étape), puis `PROPOSITION.md` (décisions validées) et
+`docs/CLASSIFICATION.md` (formules et seuils).
+
+## Données et propriété intellectuelle
+- Seule source de données : l'API publique Chess.com (`https://api.chess.com/pub/...`). Pas de scraping, pas
+  d'endpoint non officiel, aucune connexion au compte Chess.com de l'utilisateur.
+- Un mois révolu déjà téléchargé n'est jamais redemandé ; une analyse aux mêmes réglages n'est jamais refaite.
+- Rien de Chess.com : ni logo, ni « Game Review », ni icônes, ni coach, ni palette, ni pièces, ni échiquier. Ne
+  jamais écrire « CAPS ». Ne jamais présenter la précision Chess.com comme la nôtre (toujours étiquetée à part).
+- Mention visible partout : « Site indépendant, non affilié à Chess.com. Données issues de l'API publique de
+  Chess.com. » et attributions de licences (page À propos, README).
+- Aucune spéculation : formats, formules et licences sont vérifiés et sourcés (`npm view <paquet> license`).
+
+## Option Claude (explications)
+- Clé `ANTHROPIC_API_KEY` uniquement dans les variables d'environnement Vercel, jamais dans le bundle
+  (`scripts/check-bundle.mjs` le vérifie à chaque build).
+- Le modèle ne reçoit que les faits, la FEN et les lignes moteur. Toute réponse citant un coup, une case ou une
+  pièce absents des données est rejetée et remplacée par le gabarit.
+
+## Classification
+- Tous les seuils vivent dans `CLASSIFICATION_CONFIG` (`src/lib/analysis/classify.ts`). Toute modification
+  incrémente `version` et met à jour `docs/CLASSIFICATION.md`.
+
+## Interface
+- Polices : Bricolage Grotesque (texte) et IBM Plex Mono (chiffres tabulaires). Interdits : Inter, Roboto, Arial,
+  Space Grotesk.
+- Couleurs par variables CSS ; thème sombre par défaut, thème clair disponible.
+- Contraste AA, navigation complète au clavier, textes alternatifs, icônes dont la forme porte le sens.
+- Notation française par défaut (R D T F C).
+
+## Travail
+- Fichiers de moins de 500 lignes ; pas de fichier de travail à la racine.
+- Avant chaque commit : `npm test`, `npm run build` (inclut `tsc -b` et la vérification du bundle). Les tests
+  moteur (`npm run test:engine`) sont à relancer après toute modification de la classification.
+- Pas de ligne `Co-Authored-By` dans les commits.
+- Un commit par incrément (P0, P1, P2) ; `PROGRESS.md` mis à jour dans le même commit.
+- Déploiement : Vercel **preview** uniquement, jamais production sans demande explicite.

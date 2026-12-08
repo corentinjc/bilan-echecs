@@ -1,0 +1,34 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banc moteur</title><style>body{font:15px system-ui;margin:16px;background:#111;color:#eee}button,select{font-size:16px;padding:8px;margin:4px}pre{white-space:pre-wrap;font:13px ui-monospace,monospace}</style></head>
+<body><h1>Banc Stockfish WASM</h1>
+<div>Moteur <select id="fl"><option value="stockfish-19-lite-single.js">lite mono-thread</option><option value="stockfish-19-lite.js">lite multi-thread</option></select>
+Profondeur <select id="d"><option>10</option><option selected>12</option><option>14</option><option>16</option></select>
+Threads <select id="t"><option>1</option><option>2</option><option selected>4</option></select>
+Partie <select id="g"><option value="0">rapide 80 demi-coups</option><option value="1">blitz 118</option><option value="2">bullet 57</option></select>
+<button id="go">Lancer</button></div>
+<pre id="out"></pre>
+<script>
+const out=document.getElementById('out'); const log=s=>{out.textContent+=s+'\n';};
+log(`UA: ${navigator.userAgent}\ncœurs: ${navigator.hardwareConcurrency}  crossOriginIsolated: ${self.crossOriginIsolated}`);
+let games; fetch('games.json').then(r=>r.json()).then(j=>games=j);
+document.getElementById('go').onclick=async()=>{
+  const fl=fl_.value, depth=+d.value, threads=+t.value, g=games[+document.getElementById('g').value];
+  const w=new Worker(fl); let res=null, buf=[]; w.onmessage=e=>{const l=String(e.data); buf.push(l); if(res&&res.re.test(l)){const r=res;res=null;const o=buf;buf=[];r.ok(o);}};
+  const cmd=(c,re)=>new Promise(ok=>{if(re)res={re,ok};w.postMessage(c);if(!re)ok();});
+  const t0=performance.now(); await cmd('uci',/^uciok/); await cmd('setoption name Threads value '+threads); await cmd('setoption name Hash value 64'); await cmd('setoption name MultiPV value 3'); await cmd('isready',/^readyok/);
+  log(`--- ${fl} depth ${depth} threads ${threads} partie ${g.tc} (${g.fens.length} positions) ; chargement ${Math.round(performance.now()-t0)} ms`);
+  let max=0, uiLag=0, last=performance.now(); const iv=setInterval(()=>{const n=performance.now(); uiLag=Math.max(uiLag,n-last-50); last=n;},50);
+  const t1=performance.now();
+  for(let i=0;i<g.fens.length;i++){ const t=performance.now(); await cmd('position fen '+g.fens[i]); await cmd('go depth '+depth,/^bestmove/); max=Math.max(max,performance.now()-t); if(i%10==0) out.lastChild && (document.title=`${i}/${g.fens.length}`); }
+  clearInterval(iv); const tot=performance.now()-t1;
+  log(`total ${(tot/1000).toFixed(1)} s | ${Math.round(tot/g.fens.length)} ms/position | max ${Math.round(max)} ms | retard max du fil principal ${Math.round(uiLag)} ms`);
+  w.terminate(); window.__last={fl,depth,threads,tc:g.tc,total_s:+(tot/1000).toFixed(1),per_pos:Math.round(tot/g.fens.length),max:Math.round(max),uiLag:Math.round(uiLag)};
+};
+const fl_=document.getElementById('fl');
+const S1='stockfish-19-lite-single.js'; const plan=new URLSearchParams(location.search).get('plan')||(location.search.includes('tel')?JSON.stringify([[S1,12,1,0],[S1,14,1,0],[S1,16,1,0]]):null);
+if(plan){(async()=>{while(!games) await new Promise(r=>setTimeout(r,100)); if(![...t.options].some(o=>o.value==='8')){const o=document.createElement('option');o.textContent='8';t.appendChild(o);}
+ for(const [f,dep,th,gi] of JSON.parse(plan)){window.__last=null; fl_.value=f; d.value=String(dep); t.value=String(th); document.getElementById('g').value=String(gi); document.getElementById('go').click();
+  while(!window.__last) await new Promise(r=>setTimeout(r,300));
+  await fetch('/result',{method:'POST',body:JSON.stringify({...window.__last,game:gi,coi:self.crossOriginIsolated,cores:navigator.hardwareConcurrency,ua:navigator.userAgent})});}
+ await fetch('/result',{method:'POST',body:JSON.stringify({done:true})}); log('FINI');})();}
+</script></body></html>

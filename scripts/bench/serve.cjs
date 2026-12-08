@@ -1,0 +1,4 @@
+const http=require('http'),fs=require('fs'),path=require('path');const root=path.join(__dirname,'web');
+const types={'.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.json':'application/json'};
+http.createServer((q,s)=>{if(q.method==='POST'&&q.url==='/result'){let b='';q.on('data',c=>b+=c);q.on('end',()=>{fs.appendFileSync(path.join(__dirname,'results_browser.jsonl'),b+'\n');s.writeHead(204);s.end();});return;}const p=path.join(root,decodeURIComponent(q.url.split('?')[0]==='/'?'/index.html':q.url.split('?')[0]));if(!p.startsWith(root)||!fs.existsSync(p)){s.writeHead(404);return s.end();}
+s.writeHead(200,{'Content-Type':types[path.extname(p)]||'application/octet-stream','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'});fs.createReadStream(p).pipe(s);}).listen(8765,'0.0.0.0',()=>console.log('http://localhost:8765'));
