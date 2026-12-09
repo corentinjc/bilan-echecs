@@ -218,6 +218,10 @@ Dernière mise à jour : 2026-12-09.
   règles du projet) et `SECURITY.md` en anglais ; modèles d'issues (bug, classification, idée ; failles renvoyées
   au signalement privé) et de pull request ; workflow `ci.yml` (`npm test`, `npm run build`, actions épinglées par
   SHA, droits en lecture) ; Dependabot mensuel groupé (npm, actions).
+- **Vitrine GitHub** : en-tête des deux README refait (logo, accroche, lien « Essayer », badges moteur et PWA,
+  capture de la revue, « Pourquoi », « Comment ça marche », galerie) ; captures dans `docs/images/` faites sur
+  les données de test (joueurs fictifs, parties Lichess CC0), aucune donnée réelle ; `social-preview.png`
+  (1280 × 640) à téléverser à la main dans Settings › Social preview. Description et sujets du dépôt mis à jour.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

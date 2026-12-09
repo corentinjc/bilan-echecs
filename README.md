@@ -1,21 +1,65 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="88" height="88" alt="Bilan de partie logo: a white queen on a green square">
+
 # Bilan de partie
+
+**Review your Chess.com games with Stockfish 19, right in your browser.**<br>
+No account, no login, no server: enter a username and every move gets classified and explained.
+
+[**Try it now →**](https://bilan-echecs-nine.vercel.app) · [Features](#features) · [Run it locally](#getting-started) ·
+[Français](README.fr.md)
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 [![CI](https://github.com/corentinjc/bilan-echecs/actions/workflows/ci.yml/badge.svg)](https://github.com/corentinjc/bilan-echecs/actions/workflows/ci.yml)
 [![gitleaks](https://github.com/corentinjc/bilan-echecs/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/corentinjc/bilan-echecs/actions/workflows/gitleaks.yml)
+![Engine: Stockfish 19 (WebAssembly)](https://img.shields.io/badge/engine-Stockfish%2019%20WASM-81b64c)
+![PWA: works offline](https://img.shields.io/badge/PWA-works%20offline-4a8229)
 
-**English** · [Français](README.fr.md)
+<img src="docs/images/review.png" alt="Review screen: the board after the move 24… Rxf7 marked Brilliant, the evaluation graph, the explanation « Sacrifice correct » and the classified move list">
 
-Review your Chess.com games in the browser with Stockfish 19 compiled to WebAssembly. Every move is classified,
-each player gets an accuracy score, key moments are explained, and your statistics turn into training exercises.
-The data comes only from the public Chess.com API: you don't need an account and you never log in.
+</div>
 
 > Site indépendant, non affilié à Chess.com. Données issues de l'API publique de Chess.com.
 >
 > *(Independent site, not affiliated with Chess.com. Data from the public Chess.com API.)*
 
-**Live site:** <https://bilan-echecs-nine.vercel.app>. The interface is in French and uses French piece notation
-(R D T F C) by default. English notation can be selected in Settings.
+## Why Bilan de partie?
+
+- **Free, with no quota.** The engine runs on your own machine, so you can review every game you've played.
+- **No account, no login.** A Chess.com username is all it takes. Games come from the public Chess.com API.
+- **Private.** Games, analyses and training stay in your browser. No backend, no analytics.
+- **Works offline.** Install it as an app: reviews already computed open without a network, engine included.
+- **Transparent.** Every formula and threshold is documented with its source in
+  [`docs/CLASSIFICATION.md`](docs/CLASSIFICATION.md), and versioned.
+- **Learn from your own games.** Your mistakes come back as puzzles, with spaced repetition.
+- **Open source.** GPL-3.0-or-later, like Stockfish.
+
+## How it works
+
+1. **Enter a Chess.com username.** Monthly archives come from the public API. A finished month is downloaded once.
+2. **Pick the games to analyse.** Stockfish 19 runs in a Web Worker: about 6 s for an 80-ply game in fast mode on a
+   laptop, 84 s in deep mode (see [Performance](#performance)).
+3. **Walk through the review.** Classified moves, accuracy for both sides, an evaluation graph and the key
+   moments, each with an explanation. Then open your statistics and train on your own mistakes.
+
+The interface is in French and uses French piece notation (R D T F C) by default. English notation can be
+selected in Settings.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/stats.png" alt="Statistics page: results by time control and the share of each move category"></td>
+    <td width="50%"><img src="docs/images/training.png" alt="Training page: a position from one of your games with the question « White to play: best move? »"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/levels.png" alt="By rating page: opening statistics by rating band, labelled as open Lichess data"></td>
+    <td width="50%" align="center"><img src="docs/images/mobile.png" width="220" alt="The review screen on a phone: board, evaluation and move list stacked vertically"></td>
+  </tr>
+</table>
+
+<sub>Screenshots use the test fixture: fictitious players, games from the open Lichess database (CC0).</sub>
 
 ## Features
 

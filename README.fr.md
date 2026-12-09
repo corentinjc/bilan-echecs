@@ -1,18 +1,64 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="88" height="88" alt="Logo de Bilan de partie : une dame blanche sur un carré vert">
+
 # Bilan de partie
+
+**Analysez vos parties Chess.com avec Stockfish 19, directement dans votre navigateur.**<br>
+Ni compte, ni connexion, ni serveur : un pseudo suffit pour que chaque coup soit classé et expliqué.
+
+[**Essayer maintenant →**](https://bilan-echecs-nine.vercel.app) · [Fonctionnalités](#fonctionnalités) ·
+[Installation](#installation-et-développement) · [English](README.md)
 
 [![Licence : GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 [![CI](https://github.com/corentinjc/bilan-echecs/actions/workflows/ci.yml/badge.svg)](https://github.com/corentinjc/bilan-echecs/actions/workflows/ci.yml)
 [![gitleaks](https://github.com/corentinjc/bilan-echecs/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/corentinjc/bilan-echecs/actions/workflows/gitleaks.yml)
+![Moteur : Stockfish 19 (WebAssembly)](https://img.shields.io/badge/moteur-Stockfish%2019%20WASM-81b64c)
+![PWA : fonctionne hors ligne](https://img.shields.io/badge/PWA-hors%20ligne-4a8229)
 
-[English](README.md) · **Français**
+<img src="docs/images/review.png" alt="Écran de revue : l'échiquier après 24… Txf7 classé Brillant, le graphique d'évaluation, l'explication « Sacrifice correct » et la liste des coups classés">
 
-Analyse de vos parties Chess.com directement dans le navigateur, avec Stockfish 19 en WebAssembly. Les données
-viennent uniquement de l'API publique de Chess.com : aucun compte ni aucune connexion ne sont nécessaires.
+</div>
 
 > Site indépendant, non affilié à Chess.com. Données issues de l'API publique de Chess.com.
 
-**Site :** <https://bilan-echecs-nine.vercel.app>. Notation française (R D T F C) par défaut, notation anglaise au
-choix dans Réglages.
+## Pourquoi Bilan de partie ?
+
+- **Gratuit, sans quota.** Le moteur tourne sur votre machine : vous pouvez analyser toutes vos parties.
+- **Ni compte ni connexion.** Un pseudo Chess.com suffit. Les parties viennent de l'API publique de Chess.com.
+- **Privé.** Parties, analyses et entraînement restent dans votre navigateur. Ni serveur, ni mesure d'audience.
+- **Hors ligne.** Installez-le comme une application : les analyses déjà faites s'ouvrent sans réseau, moteur
+  compris.
+- **Transparent.** Chaque formule et chaque seuil sont documentés avec leur source dans
+  [`docs/CLASSIFICATION.md`](docs/CLASSIFICATION.md), et versionnés.
+- **Apprendre de ses propres parties.** Vos erreurs reviennent sous forme d'exercices, en répétition espacée.
+- **Libre.** GPL-3.0-or-later, comme Stockfish.
+
+## Comment ça marche
+
+1. **Saisissez un pseudo Chess.com.** Les archives mensuelles viennent de l'API publique. Un mois révolu n'est
+   téléchargé qu'une fois.
+2. **Choisissez les parties à analyser.** Stockfish 19 tourne dans un Web Worker : environ 6 s pour une partie de
+   80 demi-coups en mode rapide sur un ordinateur portable, 84 s en mode approfondi (voir [Performance](#performance)).
+3. **Parcourez la revue.** Coups classés, précision des deux camps, graphique d'évaluation et moments clés, chacun
+   avec son explication. Ouvrez ensuite vos statistiques et entraînez-vous sur vos propres erreurs.
+
+Notation française (R D T F C) par défaut, notation anglaise au choix dans Réglages.
+
+## Captures d'écran
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/stats.png" alt="Page Statistiques : résultats par cadence et part de chaque catégorie de coups"></td>
+    <td width="50%"><img src="docs/images/training.png" alt="Page Entraînement : une position tirée de vos parties avec la question « Trait aux Blancs : meilleur coup ? »"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/levels.png" alt="Page Par niveau : statistiques d'ouvertures par tranche de classement, présentées comme des données Lichess"></td>
+    <td width="50%" align="center"><img src="docs/images/mobile.png" width="220" alt="L'écran de revue sur téléphone : échiquier, évaluation et liste des coups empilés"></td>
+  </tr>
+</table>
+
+<sub>Captures faites avec les données de test : joueurs fictifs, parties de la base ouverte Lichess (CC0).</sub>
 
 ## Fonctionnalités
 
