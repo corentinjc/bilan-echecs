@@ -1,4 +1,4 @@
-// Réglages : profondeur d'analyse, notation, thème, option Claude, seuils des enseignements, sauvegarde, aide.
+// Réglages : profondeur d'analyse, notation, thème, explications par IA (clé de l'utilisateur), seuils des enseignements, sauvegarde, aide.
 import { useState, type ChangeEvent, type ReactNode } from 'react';
 import { DEFAULT_SETTINGS, useApp, type Settings } from '../store';
 import { MODES, engineSettings, type Mode } from '../../lib/engine/settings';
@@ -7,6 +7,7 @@ import { db } from '../../lib/db';
 import { exportAll, importAll } from '../../lib/backup';
 import { PageTitle } from '../components/NavIcon';
 import { Help } from './settings/Help';
+import { AiSettings } from './settings/AiSettings';
 
 type NumKey = 'insightMinN' | 'insightMinGap' | 'pressureRatio' | 'winningThreshold';
 const NUMS: { key: NumKey; label: string; min: number; max: number; step: number; help: string }[] = [
@@ -100,14 +101,7 @@ export function SettingsPage({ extra }: { extra?: ReactNode }) {
           <label key={v} className="radio"><input type="radio" name="theme" checked={settings.theme === v} onChange={() => void update({ theme: v })} /><span>{l}</span></label>
         ))}
       </fieldset>
-      <fieldset className="card pad stack-s">
-        <legend className="h3">Explications par Claude (option)</legend>
-        <label className="radio">
-          <input type="checkbox" checked={settings.llm} onChange={(e) => void update({ llm: e.target.checked })} />
-          <span>Reformuler les explications des coups clés avec Claude</span>
-        </label>
-        <p className="small dim">Données envoyées et coût : voir l'aide.</p>
-      </fieldset>
+      <AiSettings />
       <fieldset className="card pad stack-s">
         <legend className="h3">Seuils des enseignements</legend>
         <div className="grid-2">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ExplainInputSchema, buildUserMessage, checkExplanation, costOf, type ExplainInput } from '../../src/lib/explain/llm';
+import { ExplainInputSchema, buildUserMessage, checkExplanation, parseModelJson, type ExplainInput } from '../../src/lib/explain/llm';
 
 // 1. e4 e5 2. Cf3 Cc6 3. Fc4, puis 3… Cd4 ?
 const FEN = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3';
@@ -77,7 +77,7 @@ describe('checkExplanation', () => {
   });
 });
 
-describe('entrée et coût', () => {
+describe('entrée et lecture de la réponse', () => {
   it('valide la FEN et le coup', () => {
     expect(ExplainInputSchema.safeParse(input()).success).toBe(true);
     expect(ExplainInputSchema.safeParse(input({ fen: 'pas une fen du tout' })).success).toBe(false);
@@ -89,8 +89,10 @@ describe('entrée et coût', () => {
     expect(Object.keys(msg).sort()).toEqual(['categorie', 'chances_de_gain_apres', 'chances_de_gain_avant', 'coup_joue', 'faits', 'faits_en_phrases', 'fen_avant_le_coup', 'ligne_du_moteur', 'notation', 'phase', 'refutation_du_coup_joue']);
   });
 
-  it('calcule le coût en dollars', () => {
-    expect(costOf({ input_tokens: 1000, output_tokens: 500 })).toBeCloseTo(0.014, 6);
-    expect(costOf({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 10_000 })).toBeCloseTo(0.004, 6);
+  it('lit le JSON d\'une réponse en texte libre', () => {
+    expect(parseModelJson('```json\n{"short":"a","why":["b"]}\n```')).toEqual({ short: 'a', why: ['b'] });
+    expect(parseModelJson('Voici : {"short":"a","why":[]} Bonne partie !')).toEqual({ short: 'a', why: [] });
+    expect(parseModelJson('pas de JSON')).toBeNull();
+    expect(parseModelJson('{cassé')).toBeNull();
   });
 });

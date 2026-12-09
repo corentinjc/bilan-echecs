@@ -11,7 +11,7 @@ export type Explanation = {
   bestMove: string | null; // le meilleur coup seul (« Cf3 »), comme le montre le bouton « Meilleur coup »
   best: string | null; // suite du meilleur coup (ligne du moteur), dans « Plus de détails »
   refutation: string | null; // ligne de réfutation
-  source: 'template' | 'claude';
+  source: 'template' | 'ai';
 };
 
 const pts = (n: number) => `${n} point${Math.abs(n) > 1 ? 's' : ''}`;

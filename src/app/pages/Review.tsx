@@ -6,7 +6,8 @@ import { useReviewData } from './review/data';
 import { usePreview } from './review/usePreview';
 import { useSandbox } from './review/useSandbox';
 import { SandboxPanel, sandboxEval } from './review/SandboxPanel';
-import { useGameLlmCost, useLlmExplanation, type LlmState } from './review/useLlmExplanation';
+import { useAiExplanation } from './review/useAiExplanation';
+import { AiButton, aiNote } from './review/AiExplain';
 import { Board, type BoardArrow } from '../components/Board';
 import { ResultIcon } from '../components/ResultIcon';
 import { boardEnding } from '../../lib/chess/ending';
@@ -30,17 +31,6 @@ import { fmtDate, fmtEval, fmtTimeControl, OUTCOME_LABEL, END_REASON_LABEL, oppo
 import type { Category, Color, MoveReview } from '../../lib/types';
 
 const RETRY_CATEGORIES: Category[] = ['inaccuracy', 'mistake', 'miss', 'blunder'];
-const fmtUsd = (x: number) => `${x.toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} $`;
-
-function llmNote(l: LlmState): string | undefined {
-  switch (l.status) {
-    case 'ok': return `Reformulé par Claude (${fmtUsd(l.costUsd)}), vérifié.`;
-    case 'loading': return 'Reformulation par Claude…';
-    case 'rejected': return `Reformulation rejetée (${l.reason}) : texte par règles.`;
-    case 'error': return `Claude indisponible (${l.message}) : texte par règles.`;
-    default: return undefined;
-  }
-}
 
 export function Review({ uuid, initialPly }: { uuid: string; initialPly: number | null }) {
   const { settings } = useApp();
@@ -112,10 +102,9 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
 
   const touch = useRef<{ x: number; y: number } | null>(null);
   const move = ply > 0 ? review?.moves[ply - 1] ?? null : null;
-  const llm = useLlmExplanation(move, n, settings.llm);
-  const llmCost = useGameLlmCost(review?.moves, n);
+  const ai = useAiExplanation(move, n);
   const base = useMemo(() => (move ? explainMove(move, n) : null), [move, n]);
-  const expl = base && llm.status === 'ok' ? { ...base, short: llm.short, why: llm.why, source: 'claude' as const } : base;
+  const expl = base && ai.status === 'ok' ? { ...base, short: ai.short, why: ai.why, source: 'ai' as const } : base;
 
   if (loading) return <p className="dim">Chargement…</p>;
   if (!game || !replayed) return <div className="card"><p>Partie introuvable dans les données locales.</p><a className="btn" href="#/">Retour à la liste</a></div>;
@@ -173,9 +162,11 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
       onLine={() => { setThreat(false); if (p?.kind === 'line') pv.stop(); else pv.start('line', 'Suite du meilleur coup', move.fenBefore, playSan(move.fenBefore, move.facts.bestLine.length ? move.facts.bestLine : [move.bestSan ?? ''])); }}
       onThreat={() => { pv.stop(); setThreat(!threat); }}
       onRefutation={() => p?.kind === 'refutation' ? pv.stop() : pv.start('refutation', 'Réfutation', move.fenAfter, playSan(move.fenAfter, move.facts.refutation))}
-      sourceNote={llmNote(llm)}
-      extra={RETRY_CATEGORIES.includes(move.category) && move.bestUci
-        ? <button type="button" className="btn" onClick={() => retry(move)}>Réessayer</button> : null} />
+      sourceNote={aiNote(ai)}
+      extra={(RETRY_CATEGORIES.includes(move.category) && move.bestUci) || (ai.status !== 'off' && ai.status !== 'ok') ? <>
+        {RETRY_CATEGORIES.includes(move.category) && move.bestUci && <button type="button" className="btn" onClick={() => retry(move)}>Réessayer</button>}
+        <AiButton ai={ai} />
+      </> : null} />
   ) : null;
   // Dernière position de la partie : mat ou pat annoncé dans le panneau, comme l'écran de fin de Chess.com.
   const end = !sbs && !p && total > 0 && ply === total ? boardEnding(fen) : null;
@@ -196,7 +187,6 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
           {fmtDate(game.endTime)} · {fmtTimeControl(game)} · {OUTCOME_LABEL[game.outcome]} ({END_REASON_LABEL[game.endReason] ?? game.endReason})
           {review?.opening ? ` · ${review.opening.eco} ${review.opening.name}` : game.openingName ? ` · ${game.openingName}` : ''}
           {' · '}<a href={game.url} target="_blank" rel="noreferrer noopener">Voir sur Chess.com</a>
-          {(settings.llm || llmCost > 0) && <> · Claude : <span className="num">{fmtUsd(llmCost)}</span></>}
         </p>
         <h1 className="sr-only">{game.white.username} ({game.white.rating}) contre {game.black.username} ({game.black.rating})</h1>
       </header>

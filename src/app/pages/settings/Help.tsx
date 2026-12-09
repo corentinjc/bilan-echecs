@@ -1,7 +1,6 @@
 // Aide des Réglages : mode d'emploi, définitions des statistiques et limites, regroupés ici pour alléger les pages.
 import type { ReactNode } from 'react';
 import type { Settings } from '../../store';
-import { LLM_MODEL, LLM_PRICE } from '../../../lib/explain/llm';
 
 function Topic({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -78,11 +77,22 @@ export function Help({ settings: s }: { settings: Settings }) {
           <p>Chaque erreur, gaffe ou manqué d'une partie analysée devient une position à rejouer. Réussie, elle revient dans 1 jour, puis 3, puis à intervalles croissants ; manquée, dans 10 minutes. Une réussite avec la solution affichée compte comme un échec.</p>
         </Topic>
 
-        <Topic title="Explications par Claude">
+        <Topic title="Explications par IA">
           <p>
-            Option désactivée par défaut. Seuls les faits calculés, la position (FEN) et les lignes du moteur sont envoyés au modèle <span className="mono">{LLM_MODEL}</span>
-            {' '}({LLM_PRICE.inputPerM} $ par million de jetons en entrée, {LLM_PRICE.outputPerM} $ en sortie). Un texte qui cite un coup, une case ou une pièce absents
-            de ces données est rejeté et remplacé par le texte généré par règles. Chaque explication est gardée dans ce navigateur ; le coût s'affiche sur la partie.
+            Facultatif. Choisissez un fournisseur dans Réglages (Anthropic, OpenAI, Gemini, Mistral, OpenRouter, Groq, un
+            modèle local avec Ollama ou LM Studio, ou tout service compatible OpenAI), collez votre clé, puis touchez
+            « Expliquer avec l'IA » sur un coup. Chaque demande est facturée par votre fournisseur, sur votre compte.
+          </p>
+          <p>
+            La clé reste dans ce navigateur et la demande part directement chez le fournisseur : le site ne la voit
+            jamais et ne l'exporte pas. Seuls la position (FEN), le coup, les faits calculés et les lignes du moteur sont
+            envoyés ; ni pseudo, ni historique. Un texte qui cite un coup, une case ou une pièce absents de ces données
+            est rejeté et remplacé par le texte par règles. Les réponses acceptées sont gardées dans ce navigateur.
+          </p>
+          <p>
+            Modèle local : autorisez l'origine du site (Ollama : variable <span className="mono">OLLAMA_ORIGINS</span> ;
+            LM Studio : option CORS du serveur). Certains services refusent les appels depuis un navigateur : un message
+            l'indique.
           </p>
         </Topic>
 
@@ -91,7 +101,7 @@ export function Help({ settings: s }: { settings: Settings }) {
             <li>Profondeur limitée (12 à 16) : sur des positions très tactiques, un coup peut être mal classé.</li>
             <li>« Brillant » et « Excellent » reposent sur des règles approximatives et restent rares.</li>
             <li>Les variantes (Chess960…) ne sont pas analysées ; les parties annulées sont exclues des statistiques.</li>
-            <li>Vider les données du site efface les analyses. Hors ligne, les analyses restent consultables ; la synchronisation et l'option Claude demandent une connexion.</li>
+            <li>Vider les données du site efface les analyses. Hors ligne, les analyses restent consultables ; la synchronisation et les explications par IA (sauf modèle local) demandent une connexion.</li>
             <li>Les chances de gain ne tiennent pas compte du classement des joueurs : aucune source publiée et réutilisable n'a été trouvée pour cela.</li>
           </ul>
         </Topic>

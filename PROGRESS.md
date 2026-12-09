@@ -176,6 +176,14 @@ Dernière mise à jour : 2026-12-09.
   clic revient au coup joué. En tête : pastille, coup, catégorie et évaluation ; puis la phrase courte et un encadré
   « Meilleur coup : Cf3 » avec son évaluation. « Plus de détails » (état mémorisé) déplie les chances de gain et les
   faits, la suite du meilleur coup (« Voir la suite »), la réfutation et la menace.
+- **Explications par IA avec la clé de l'utilisateur** (remplace l'option Claude côté serveur) : fonction
+  `/api/explain` et dépendance `@anthropic-ai/sdk` supprimées. Réglages › « Explications par IA » : fournisseur
+  (Anthropic, OpenAI, Gemini, Mistral, OpenRouter, Groq, Ollama, LM Studio, tout service compatible OpenAI),
+  clé, modèle (« Lister les modèles »), « Tester », « Oublier la clé ». La clé reste dans `sessionStorage` (ou
+  `localStorage` si « garder »), jamais dans Dexie ni l'export ; le navigateur appelle le fournisseur directement
+  (CSP `connect-src https:` + localhost). Sur la revue : « Expliquer avec l'IA » à la demande, ou un lien
+  « Connectez votre clé API ». Validateur et repli sur le gabarit inchangés ; seules les réponses acceptées sont
+  gardées.
 - **Synchronisation automatique à l'ouverture** : dès que le pseudo est connu, le mois en cours est retéléchargé
   (les mois révolus déjà présents ne sont pas redemandés), sans passer par « Synchroniser ». L'état de la
   synchronisation est partagé par toute l'appli : le bouton de l'accueil reprend la synchronisation en cours au lieu
@@ -203,8 +211,9 @@ Dernière mise à jour : 2026-12-09.
 
 ## Reste à faire
 - Calibrer les catégories sur Chess.com : il faut les décomptes de 5 à 10 bilans Chess.com (l'API ne les fournit
-  pas). Avant d'ajouter `ANTHROPIC_API_KEY` : règle de limitation du pare-feu Vercel
-  et plafond de dépense Anthropic.
+  pas).
+- Vérifier « Expliquer avec l'IA » avec une vraie clé chez chaque fournisseur (appels depuis le navigateur non
+  testés faute de clé).
 
 ## Vérifications
 - `npm test` : 15 fichiers, 116 tests réussis ; `npm run test:engine` : 16 positions sur 16.

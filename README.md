@@ -28,8 +28,7 @@ La documentation se répartit ainsi :
 
 ## Déploiement sur Vercel
 
-Le site est statique, construit par Vite dans `dist/`. Il comporte une seule fonction, `/api/explain`, pour
-l'option Claude.
+Le site est statique, construit par Vite dans `dist/`, sans fonction serveur.
 
 ```sh
 npx vercel            # déploiement de preview
@@ -41,18 +40,12 @@ npx vercel            # déploiement de preview
   - un cache long sur les fichiers versionnés (`/assets`, `/engine`) ;
   - `Content-Type: application/wasm` pour le moteur ;
   - quelques en-têtes de sécurité.
-- **Option Claude.** Elle est désactivée par défaut. Pour l'activer :
-  1. Définir `ANTHROPIC_API_KEY` dans les variables d'environnement du projet Vercel (Settings → Environment
-     Variables). La clé n'existe que côté serveur : elle n'est jamais dans le bundle, et le build échoue si une
-     chaîne de la forme `sk-ant-` apparaît dans `dist/`.
-  2. Activer « Explications par Claude » dans les Réglages du site.
-
-  Sans clé, la fonction répond 503 et le site affiche les explications par gabarits.
-
-  La fonction n'accepte que les appels du site lui-même (en-tête `Origin` de même hôte) et limite les appels à 20
-  par adresse IP sur 10 minutes et 200 par instance sur une heure (429 au-delà). Ces compteurs vivent en mémoire,
-  par instance : ils ne remplacent pas une règle de limitation du pare-feu Vercel ni un plafond de dépense
-  mensuel dans la console Anthropic, à définir avant d'ajouter la clé.
+- **Explications par IA.** Facultatives, avec la clé de l'utilisateur, chez le fournisseur de son choix
+  (Anthropic, OpenAI, Gemini, Mistral, OpenRouter, Groq, Ollama, LM Studio ou tout service compatible OpenAI).
+  La clé est saisie dans Réglages et gardée dans `sessionStorage`, ou dans `localStorage` si l'utilisateur coche
+  « garder la clé ». Elle n'entre jamais dans la base Dexie, donc jamais dans l'export. La requête part du
+  navigateur vers le fournisseur : le site n'a ni clé ni serveur intermédiaire. Pour cela, la CSP autorise
+  `connect-src https:` et `http://localhost:*` / `http://127.0.0.1:*` (modèles locaux).
 
 ## Licences et attributions
 
@@ -68,13 +61,11 @@ Le code est sous **GPL-3.0-or-later** (voir `COPYING`), parce que le site distri
 | Précision | — | Formule propre, paramètres ajustés sur les précisions de l'API Chess.com (`docs/CLASSIFICATION.md` § 4) |
 | chess.js | BSD-2-Clause | Règles, SAN, FEN |
 | Dexie | Apache-2.0 | IndexedDB |
-| @anthropic-ai/sdk | Apache-2.0 | Fonction `/api/explain` (côté serveur) |
 | React, react-chessboard, Recharts, Zod, Vite, Tailwind CSS | MIT | Interface et outillage |
 | vite-plugin-pwa, Workbox (Google) | MIT | Service worker : installation et mode hors ligne |
 | Nunito, IBM Plex Mono (@fontsource) | OFL-1.1 | Polices |
 
-Les licences ont été vérifiées avec `npm view <paquet> license` le 2026-12-08. `PROPOSITION.md` indiquait MIT pour
-`@anthropic-ai/sdk` ; la licence est en réalité Apache-2.0.
+Les licences ont été vérifiées avec `npm view <paquet> license` le 2026-12-08.
 
 Le seuil des catégories de base vient de l'article d'aide Chess.com 8572705. Seules les valeurs numériques sont
 reprises ; aucun élément visuel ou nominal de Chess.com n'est utilisé.
@@ -130,13 +121,15 @@ le mode rapide passe automatiquement à la profondeur 10.
 
 **Hors ligne**
 - Une fois le site chargé, il s'installe (PWA) et les analyses déjà faites se consultent sans réseau, moteur
-  compris. La synchronisation et l'option Claude demandent une connexion.
+  compris. La synchronisation et les explications par IA (sauf modèle local) demandent une connexion.
 
-**Option Claude**
+**Explications par IA**
 - Le texte est rejeté s'il cite un coup, une case ou une pièce absents des faits. En revanche, le
   raisonnement stratégique général n'est pas vérifiable automatiquement : une phrase plausible mais fausse reste
   possible.
-- L'option demande une connexion, une clé API et un coût par explication, affiché à chaque fois.
+- Chaque demande est facturée par le fournisseur sur le compte de l'utilisateur ; le site n'affiche pas ce coût.
+- Une clé gardée dans le navigateur reste lisible par une extension ou un script malveillant de ce navigateur :
+  une clé dédiée avec un plafond de dépense est conseillée.
 
 **Statistiques avec peu de parties**
 - Chaque statistique affiche son effectif n.

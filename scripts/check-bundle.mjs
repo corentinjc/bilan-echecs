@@ -1,4 +1,4 @@
-// Vérifie qu'aucune clé API ne s'est glissée dans le bundle client.
+// Vérifie qu'aucune clé API ne s'est glissée dans le bundle client (le site n'en a aucune : chaque utilisateur saisit la sienne).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 

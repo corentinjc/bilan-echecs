@@ -1,13 +1,7 @@
-// Option Claude : schémas d'entrée et de sortie, construction du message, validation de la réponse et coût.
-// Module pur, partagé par la fonction serveur (`api/explain.ts`) et le client (double vérification).
-// Aucun import relatif : la fonction Vercel l'importe tel quel.
+// Explications par IA : schémas d'entrée et de sortie, construction du message, lecture et validation de la réponse.
+// Module pur : l'appel au fournisseur vit dans `providers.ts`.
 import { Chess } from 'chess.js';
 import { z } from 'zod';
-
-export const LLM_MODEL = 'claude-opus-5-5';
-/** Tarifs vérifiés le 2026-12-08 (platform.claude.com/docs/en/about-claude/pricing), en dollars par million de jetons. */
-export const LLM_PRICE = { inputPerM: 4, outputPerM: 20 };
-export const LLM_MAX_TOKENS = 4000;
 
 const San = z.string().regex(/^(?:O-O(?:-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?)[+#]?$/);
 const Square = z.string().regex(/^[a-h][1-8]$/);
@@ -50,10 +44,6 @@ export type ExplainInput = z.infer<typeof ExplainInputSchema>;
 export const ExplainOutputSchema = z.object({ short: z.string(), why: z.array(z.string()) });
 export type ExplainOutput = z.infer<typeof ExplainOutputSchema>;
 
-export type ExplainResponse =
-  | { status: 'ok'; model: string; short: string; why: string[]; costUsd: number }
-  | { status: 'rejected'; model: string; reason: string; costUsd: number };
-
 export const SYSTEM_PROMPT = [
   "Tu rédiges l'explication d'un coup d'échecs pour un joueur de club, en français, sur un ton direct et concret.",
   'Tu reçois uniquement des faits calculés par un programme, la position (FEN) et les lignes du moteur.',
@@ -64,6 +54,7 @@ export const SYSTEM_PROMPT = [
   '- ne donne aucun chiffre qui ne figure pas dans les faits ;',
   '- « short » : une phrase de 25 mots au plus qui dit ce que le coup change ;',
   '- « why » : deux à cinq phrases courtes qui expliquent la raison, du fait le plus important au moins important.',
+  'Réponds uniquement par un objet JSON de la forme {"short": "…", "why": ["…", "…"]}, sans aucun autre texte.',
 ].join('\n');
 
 export function buildUserMessage(i: ExplainInput): string {
@@ -75,9 +66,12 @@ export function buildUserMessage(i: ExplainInput): string {
   });
 }
 
-export function costOf(usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null }): number {
-  const input = usage.input_tokens + (usage.cache_creation_input_tokens ?? 0) * 1.25 + (usage.cache_read_input_tokens ?? 0) * 0.1;
-  return (input * LLM_PRICE.inputPerM + usage.output_tokens * LLM_PRICE.outputPerM) / 1e6;
+/** Lit l'objet JSON d'une réponse en texte libre (bloc ```json accepté). Rien de lisible : null. */
+export function parseModelJson(text: string): unknown {
+  const t = text.replace(/```(?:json)?/gi, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(t.slice(a, b + 1)) as unknown; } catch { return null; }
 }
 
 // --- Validation : chaque coup, case et pièce cités doivent figurer dans les données. ---

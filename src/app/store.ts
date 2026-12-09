@@ -11,7 +11,6 @@ export type Settings = {
   mode: Mode;
   notation: Notation;
   theme: 'dark' | 'light';
-  llm: boolean;
   insightMinN: number; // effectif minimal d'un enseignement
   insightMinGap: number; // écart minimal, en points de pourcentage
   pressureRatio: number; // pendule sous ce ratio du temps initial = « sous pression »
@@ -19,7 +18,7 @@ export type Settings = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
-  username: '', mode: 'standard', notation: 'fr', theme: 'dark', llm: false,
+  username: '', mode: 'standard', notation: 'fr', theme: 'dark',
   insightMinN: 20, insightMinGap: 8, pressureRatio: 0.1, winningThreshold: 75,
 };
 

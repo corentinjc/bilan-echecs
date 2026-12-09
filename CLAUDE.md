@@ -19,9 +19,11 @@ Reprise à froid : lire `PROGRESS.md` (état, prochaine étape), puis `PROPOSITI
   Chess.com. » et attributions de licences (page À propos, README).
 - Aucune spéculation : formats, formules et licences sont vérifiés et sourcés (`npm view <paquet> license`).
 
-## Option Claude (explications)
-- Clé `ANTHROPIC_API_KEY` uniquement dans les variables d'environnement Vercel, jamais dans le bundle
-  (`scripts/check-bundle.mjs` le vérifie à chaque build).
+## Explications par IA (clé de l'utilisateur, décision du 2026-12-09)
+- Plus de fonction serveur ni de clé côté site. L'utilisateur connecte sa propre clé (n'importe quel fournisseur,
+  `src/lib/explain/providers.ts`) ; le navigateur appelle le fournisseur directement.
+- La clé vit dans `sessionStorage` (ou `localStorage` si « garder ») via `src/app/aiConfig.ts` : jamais dans Dexie,
+  jamais dans l'export, jamais envoyée au site. `scripts/check-bundle.mjs` vérifie qu'aucune clé n'est dans le bundle.
 - Le modèle ne reçoit que les faits, la FEN et les lignes moteur. Toute réponse citant un coup, une case ou une
   pièce absents des données est rejetée et remplacée par le gabarit.
 

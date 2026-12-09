@@ -420,6 +420,10 @@ Lecture :
 
 ## 6. Couche LLM (option, désactivée par défaut)
 
+> Remplacée le 2026-12-09 à la demande de l'utilisateur : plus de fonction `/api/explain` ni de clé côté site.
+> L'utilisateur connecte sa propre clé, chez le fournisseur de son choix, et le navigateur l'appelle directement
+> (voir `CLAUDE.md`). Le validateur et le repli sur le gabarit sont conservés.
+
 Tarifs vérifiés le 2026-12-08 sur <https://platform.claude.com/docs/en/about-claude/pricing>, par million de jetons :
 
 | Modèle | Entrée | Sortie | Coût estimé par partie* |

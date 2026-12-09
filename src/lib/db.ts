@@ -20,7 +20,7 @@ export type PositionRow = PositionEval & { gameUuid: string; settingsHash: strin
 export type MoveRow = MoveReview & { gameUuid: string; settingsHash: string };
 
 export type ExplanationRow = {
-  fen: string; uci: string; source: string; // 'template' | 'llm:<modèle>'
+  fen: string; uci: string; source: string; // 'template' | 'ai:<fournisseur>:<modèle>:<notation>' (anciennes lignes : 'llm:…')
   short: string; why: string[]; createdAt: number; costUsd?: number;
   rejected?: string; // raison du rejet par le validateur (le gabarit s'affiche à la place)
 };

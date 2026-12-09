@@ -13,7 +13,7 @@ type Props = {
   move: MoveReview; explanation: Explanation; active: ExplainActive;
   evalPlayed: string | null; evalBest: string | null; // évaluations affichables (point de vue des Blancs)
   onBest: () => void; onLine: () => void; onThreat: () => void; onRefutation: () => void;
-  extra?: ReactNode; // Réessayer
+  extra?: ReactNode; // Réessayer, Expliquer avec l'IA
   sourceNote?: ReactNode;
 };
 
