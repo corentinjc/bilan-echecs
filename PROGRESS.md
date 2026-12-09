@@ -222,6 +222,9 @@ Dernière mise à jour : 2026-12-09.
   capture de la revue, « Pourquoi », « Comment ça marche », galerie) ; captures dans `docs/images/` faites sur
   les données de test (joueurs fictifs, parties Lichess CC0), aucune donnée réelle ; `social-preview.png`
   (1280 × 640) à téléverser à la main dans Settings › Social preview. Description et sujets du dépôt mis à jour.
+- **Dépôt renommé `corentinjc/chess-game-review`** (2026-12-09, l'ancienne URL redirige) : liens des README, du
+  modèle d'issue et de la page À propos, nom du paquet, nom du fichier d'export. Gardés exprès : nom de la base
+  IndexedDB et format de sauvegarde `bilan-echecs/1` (données existantes), projet et adresse Vercel, dossier local.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

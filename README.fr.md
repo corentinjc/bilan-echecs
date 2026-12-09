@@ -11,8 +11,8 @@ Ni compte, ni connexion, ni serveur : un pseudo suffit pour que chaque coup soit
 [Installation](#installation-et-développement) · [English](README.md)
 
 [![Licence : GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
-[![CI](https://github.com/corentinjc/bilan-echecs/actions/workflows/ci.yml/badge.svg)](https://github.com/corentinjc/bilan-echecs/actions/workflows/ci.yml)
-[![gitleaks](https://github.com/corentinjc/bilan-echecs/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/corentinjc/bilan-echecs/actions/workflows/gitleaks.yml)
+[![CI](https://github.com/corentinjc/chess-game-review/actions/workflows/ci.yml/badge.svg)](https://github.com/corentinjc/chess-game-review/actions/workflows/ci.yml)
+[![gitleaks](https://github.com/corentinjc/chess-game-review/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/corentinjc/chess-game-review/actions/workflows/gitleaks.yml)
 ![Moteur : Stockfish 19 (WebAssembly)](https://img.shields.io/badge/moteur-Stockfish%2019%20WASM-81b64c)
 ![PWA : fonctionne hors ligne](https://img.shields.io/badge/PWA-hors%20ligne-4a8229)
 

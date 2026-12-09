@@ -41,7 +41,7 @@ function Backup() {
       const blob = new Blob([await exportAll(db)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `bilan-echecs-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `chess-game-review-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       setMsg({ ok: true, text: 'Export prêt.' });

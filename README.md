@@ -11,8 +11,8 @@ No account, no login, no server: enter a username and every move gets classified
 [Français](README.fr.md)
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
-[![CI](https://github.com/corentinjc/bilan-echecs/actions/workflows/ci.yml/badge.svg)](https://github.com/corentinjc/bilan-echecs/actions/workflows/ci.yml)
-[![gitleaks](https://github.com/corentinjc/bilan-echecs/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/corentinjc/bilan-echecs/actions/workflows/gitleaks.yml)
+[![CI](https://github.com/corentinjc/chess-game-review/actions/workflows/ci.yml/badge.svg)](https://github.com/corentinjc/chess-game-review/actions/workflows/ci.yml)
+[![gitleaks](https://github.com/corentinjc/chess-game-review/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/corentinjc/chess-game-review/actions/workflows/gitleaks.yml)
 ![Engine: Stockfish 19 (WebAssembly)](https://img.shields.io/badge/engine-Stockfish%2019%20WASM-81b64c)
 ![PWA: works offline](https://img.shields.io/badge/PWA-works%20offline-4a8229)
 
