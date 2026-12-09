@@ -157,12 +157,20 @@ Dernière mise à jour : 2026-12-09.
   l'aperçu). Parties, Par niveau, Entraînement, revue, file d'analyse : intros et statuts raccourcis. À propos :
   mention d'indépendance et licences, méthode et limites déplacées dans l'Aide. Mention Lichess, précision
   Chess.com étiquetée à part et pied de page conservés. Production déployée à la demande de l'utilisateur.
-- **Revue, Par niveau et Réglages simplifiés** (ce commit) : revue sans note « aucune IA » (note seulement
+- **Revue, Par niveau et Réglages simplifiés** (be54722) : revue sans note « aucune IA » (note seulement
   quand Claude intervient), Réessayer et ses verdicts en une ligne, exploration sans intro, menace, fin de
   partie et bouton de départ raccourcis. Par niveau : notes du tri par taux et de la carte retirées. Aide :
   rubrique « Revue d'une partie » (flèches, coups clés, point de vue, Réessayer, Explorer, raccourcis) et
   définitions Popularité / Score des Blancs dans « Par niveau ». Production déployée à la demande de
   l'utilisateur.
+- **Précision recalibrée sur Chess.com** (`CLASSIFICATION_CONFIG.version` 2, les analyses existantes passent en
+  « anciens réglages ») : les 168 parties de joueur_test dont l'API fournit `accuracies` (336 précisions) ont été
+  analysées comme sur le site (lite, profondeur 14). L'ancienne formule (lila) s'écartait de 8,9 points en moyenne
+  (18 % des parties à 3 points près) : une seule gaffe effondrait la précision. Nouvelle formule :
+  `100 − 15,2 × (moyenne des pertes de Win% plafonnées à 15)^0,84`, Win% avec une pente de 0,0015 ; écart moyen
+  4,25 (4,39 en validation croisée), biais +0,3, 44 % des parties à 3 points près. Le moteur complet à la
+  profondeur 16 ne rapproche pas de Chess.com (écart 4,8 sur 83 parties). Détails : `docs/CLASSIFICATION.md` § 4.
+  Classification inchangée.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
@@ -185,11 +193,12 @@ Dernière mise à jour : 2026-12-09.
   - temps restant périmé ignoré après la fin d'une partie.
 
 ## Reste à faire
-- Rien pour le périmètre demandé. Avant d'ajouter `ANTHROPIC_API_KEY` : règle de limitation du pare-feu Vercel
+- Calibrer les catégories sur Chess.com : il faut les décomptes de 5 à 10 bilans Chess.com (l'API ne les fournit
+  pas). Avant d'ajouter `ANTHROPIC_API_KEY` : règle de limitation du pare-feu Vercel
   et plafond de dépense Anthropic.
 
 ## Vérifications
-- `npm test` : 15 fichiers, 112 tests réussis ; `npm run test:engine` : 16 positions sur 16.
+- `npm test` : 15 fichiers, 116 tests réussis ; `npm run test:engine` : 16 positions sur 16.
 - `npm run build` : OK, et `check-bundle` ne trouve aucune clé dans `dist/`.
 - Mobile (Playwright WebKit, iPhone 15 en 393 × 852 avec zones sûres simulées, et 852 × 393 en paysage) :
   aucun débordement horizontal sur Parties, Stats, Niveaux, Exercices, Réglages et Revue ; échiquier, deux

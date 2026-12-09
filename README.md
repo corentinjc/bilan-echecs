@@ -65,7 +65,7 @@ Le code est sous **GPL-3.0-or-later** (voir `COPYING`), parce que le site distri
 | lichess-org/chess-openings | CC0-1.0 | Noms d'ouvertures, coups de théorie |
 | Base ouverte Lichess (database.lichess.org), parties du 1er novembre 2026 | CC0 | Page « Par niveau » (`public/data/openings-elo.json`) |
 | scalachess (Lichess) : Win%, découpage en phases | MIT | Formules portées |
-| lila (Lichess) : précision | AGPL-3.0 | Formule réimplémentée, sans copie de code |
+| Précision | — | Formule propre, paramètres ajustés sur les précisions de l'API Chess.com (`docs/CLASSIFICATION.md` § 4) |
 | chess.js | BSD-2-Clause | Règles, SAN, FEN |
 | Dexie | Apache-2.0 | IndexedDB |
 | @anthropic-ai/sdk | Apache-2.0 | Fonction `/api/explain` (côté serveur) |
@@ -103,8 +103,10 @@ le mode rapide passe automatiquement à la profondeur 10.
 - Les deux sites utilisent des moteurs, des profondeurs et des modèles d'« expected points » différents. Chess.com
   ne publie pas ses règles pour Brillant, Excellent et Manqué : les nôtres sont documentées dans
   `docs/CLASSIFICATION.md`.
-- Il faut donc s'attendre à des catégories différentes sur les coups proches d'un seuil, et à des précisions qui
-  diffèrent de quelques points.
+- Il faut donc s'attendre à des catégories différentes sur les coups proches d'un seuil.
+- La précision est ajustée sur les 336 précisions que l'API Chess.com fournit pour nos parties : à la profondeur 14,
+  l'écart moyen est de 4,3 points (44 % des parties à 3 points près). Il est un peu plus grand aux profondeurs 12 et
+  16, et pour des joueurs bien plus forts que ceux de l'échantillon (100 à 950).
 
 **Profondeur limitée (12 à 16)**
 - Sur les positions très tactiques, un coup peut être mal classé.

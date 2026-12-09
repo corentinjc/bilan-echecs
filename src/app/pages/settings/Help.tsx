@@ -40,10 +40,10 @@ export function Help({ settings: s }: { settings: Settings }) {
         <Topic title="Analyse et précision">
           <ul>
             <li>Chaque position est évaluée par Stockfish 19 (WebAssembly, un fil) avec les trois meilleures lignes (MultiPV 3), à profondeur fixe.</li>
-            <li>L'évaluation devient une probabilité de gain (formule publiée par Lichess, scalachess) ; la perte causée par un coup donne sa catégorie. La précision suit la formule documentée de Lichess (lila), réimplémentée.</li>
+            <li>L'évaluation devient une probabilité de gain (formule publiée par Lichess, scalachess) ; la perte causée par un coup donne sa catégorie. La précision vient de la perte moyenne par coup, avec une formule ajustée pour s'approcher des chiffres de Chess.com (écart moyen d'environ 4 points).</li>
             <li>Les explications sont produites par des règles à partir de faits calculés (matériel, menaces, motifs tactiques, lignes moteur).</li>
             <li>Changer de profondeur ne recalcule rien : les parties déjà analysées sont marquées « anciens réglages » et se relancent une à une ou par lot.</li>
-            <li>La précision publiée par Chess.com, quand l'API la fournit, est affichée à part : autre méthode, non comparable directement.</li>
+            <li>La précision publiée par Chess.com, quand l'API la fournit, est affichée à part : ce n'est pas la nôtre.</li>
           </ul>
         </Topic>
 

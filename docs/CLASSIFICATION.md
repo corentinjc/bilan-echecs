@@ -12,13 +12,15 @@ camp concerné.
 
 - Source : `scalachess`, `core/src/main/scala/eval.scala` (licence MIT), fonction `toWinPercent`.
 - Code : `winPctFromCp` dans `src/lib/analysis/winpct.ts`.
+- Cette pente (0,00368208) sert à la classification et à l'affichage. La précision (§ 4) utilise la même forme avec
+  une pente calibrée plus faible, `accuracy.winK` = 0,0015.
 
 Les mats sont traités selon deux conventions :
 
 | Usage | Mat pour soi | Mat contre soi | Raison |
 |---|---|---|---|
 | Classification | 100 | 0 | Rater un mat forcé doit coûter le maximum. |
-| Précision | Win%(+1000 cp) ≈ 97,5 | Win%(−1000 cp) ≈ 2,5 | Même convention que lila, pour rester comparable à Lichess. |
+| Précision | Win%(+1000 cp) ≈ 81,8 | Win%(−1000 cp) ≈ 18,2 | Mat → ±1000 cp (convention de lila), avec la pente `accuracy.winK`. |
 
 ### Point d'extension : points attendus selon le classement (non implémenté)
 
@@ -90,24 +92,43 @@ publiée qui fixe des seuils par niveau, donc rien n'est implémenté (P2 § 16)
 
 ## 4. Précision
 
-C'est une réimplémentation, d'après sa description, de lila `modules/analyse/src/main/AccuracyPercent.scala`
-(AGPL-3.0). Aucun code n'est copié. Code : `src/lib/analysis/accuracy.ts`.
+Code : `src/lib/analysis/accuracy.ts`. Paramètres : `CLASSIFICATION_CONFIG.accuracy` (version 2 de la configuration).
 
-**Par coup**, avec ΔWin% = Win% avant − Win% après, du point de vue du joueur :
+**Formule.** Pour chaque coup non forcé du joueur, ΔWin% = Win% avant − Win% après, de son point de vue, avec la
+convention précision du § 1 (pente `winK` = 0,0015, mat → ±1000 cp). La perte retenue est
+`min(max(0, ΔWin%), maxLoss)`, avec `maxLoss` = 15.
 
-`clamp(103,1668100711649 × exp(−0,04354415386753951 × ΔWin%) − 3,166924740191411 + 1, 0, 100)`
+`Précision = clamp(100 − scale × (moyenne des pertes retenues)^power, 0, 100)`, avec `scale` = 15,2 et `power` = 0,84.
 
-Si la position ne se dégrade pas, la précision du coup vaut 100.
+Une partie sans perte vaut 100. Une gaffe isolée coûte au plus 15 points de perte, divisés par le nombre de coups
+du joueur. La précision d'un coup (`MoveReview.accuracy`) est la même formule appliquée à sa seule perte. Les coups
+forcés sont exclus.
 
-**Par joueur :**
-1. Taille de fenêtre = `clamp(⌊(n − 1) / 10⌋, 2, 8)`, où n est le nombre de positions.
-2. On fait glisser ces fenêtres sur la suite des Win% (point de vue des Blancs). Les premières fenêtres sont
-   complétées par la fenêtre initiale, comme dans lila.
-3. Chaque coup est pondéré par l'écart-type de sa fenêtre, borné à [0,5 ; 12].
-4. Résultat = (moyenne pondérée + moyenne harmonique) / 2.
+**Origine des paramètres.** Chess.com ne publie pas sa formule. L'API publique fournit en revanche, pour certaines
+parties, le champ `accuracies` (précision de chaque camp). Les paramètres ont été ajustés pour s'en approcher :
+- échantillon : les 168 parties de joueur_test (bullet, blitz, rapide ; classements 100 à 941, médiane 509) qui ont ce
+  champ, soit 336 précisions ;
+- moteur : Stockfish 19 `lite-single`, profondeur 14, MultiPV 3 (le mode « standard » du site) ;
+- méthode : recherche de `winK` et `maxLoss` sur une grille, puis `scale` et `power` par minimisation de l'écart
+  absolu moyen ; validation croisée sur deux moitiés (parties alternées).
 
-Les coups forcés sont exclus. Le chiffre s'appelle « Précision » ; ce n'est pas la mesure propriétaire de
-Chess.com, et le site ne présente jamais les chiffres de Chess.com comme les siens.
+| Formule | Écart absolu moyen | Écart en validation croisée | Biais | Écart ≤ 3 points |
+|---|---|---|---|---|
+| Version 1 : lila (moyenne pondérée + harmonique, pente 0,00368208) | 8,91 | — | +2,47 | 18 % |
+| Version 2 : formule ci-dessus | 4,25 | 4,39 | +0,30 | 44 % |
+
+La version 1 effondrait la précision dès qu'un seul coup perdait beaucoup (mat raté en zeitnot, par exemple) : la
+moyenne harmonique et la pente forte de Lichess donnent un poids énorme à ce coup. Chess.com est bien plus indulgent.
+Une pente plus faible est cohérente avec des points attendus qui dépendent du niveau : entre joueurs de ce
+classement, un même avantage se convertit moins souvent.
+
+**Limites.**
+- Calibré à la profondeur 14. Sur 83 de ces parties analysées par le moteur complet à la profondeur 16, l'écart
+  moyen monte à 4,8 : les profondeurs 12 et 16 du site s'écartent donc un peu plus de Chess.com.
+- Calibré sur des joueurs de 100 à 950 environ. Pour des joueurs bien plus forts, la pente devrait être plus forte ;
+  rien n'est extrapolé.
+- Le chiffre s'appelle « Précision ». Il est calculé par ce site ; ce n'est pas celui de Chess.com, qui reste
+  affiché à part et étiqueté comme tel.
 
 ## 5. Échange statique (SEE), sacrifice, pièces en prise
 

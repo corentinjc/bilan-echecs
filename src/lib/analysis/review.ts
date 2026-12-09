@@ -6,7 +6,7 @@ import { classify, lossOf } from './classify';
 import { gameAccuracy, moveAccuracy } from './accuracy';
 import { divide, phaseAt, type Division } from './divider';
 import { bookInfo, type OpeningDb } from './openings';
-import { winPctForAccuracy, winPctForClassification, winPctFromCp, CP_CEILING } from './winpct';
+import { winPctForAccuracy, winPctForClassification } from './winpct';
 import { buildFacts } from './facts';
 import { boardFromFen } from '../chess/board';
 import { development } from './facts/structure';
@@ -49,7 +49,7 @@ function sideWinAcc(fen: string, ev: PositionEval | undefined): number | null {
   const l = ev?.lines[0];
   if (l) return winPctForAccuracy(l);
   const c = new Chess(fen);
-  if (c.isCheckmate()) return winPctFromCp(-CP_CEILING);
+  if (c.isCheckmate()) return winPctForAccuracy({ cp: null, mate: -1 });
   if (c.isDraw() || c.isStalemate()) return 50;
   return null;
 }

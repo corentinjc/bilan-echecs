@@ -13,8 +13,13 @@ export const CLASSIFICATION_CONFIG = {
   miss: { prevCategories: ['mistake', 'blunder'] as Category[] },
   /** Point d'extension : courbe dépendante du classement (aucune source publiée, non implémentée). */
   ratingCurve: null as null | ((rating: number, loss: number) => number),
+  /**
+   * Précision (§ 4) : 100 − scale × (moyenne des pertes de Win% plafonnées à maxLoss)^power, Win% calculé avec la
+   * pente winK. Calibré sur 336 précisions publiées par l'API Chess.com (moteur lite, profondeur 14).
+   */
+  accuracy: { winK: 0.0015, maxLoss: 15, scale: 15.2, power: 0.84 },
   /** Incrémenter à chaque changement de règle : invalide le cache d'analyses. */
-  version: 1,
+  version: 2,
 } as const;
 
 export type ClassifyInput = {

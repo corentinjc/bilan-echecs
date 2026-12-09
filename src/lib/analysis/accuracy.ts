@@ -1,19 +1,24 @@
-// Précision — formule de lila `AccuracyPercent.scala` (AGPL), réimplémentée d'après sa description :
-// précision par coup depuis la baisse de Win%, puis moyenne (pondérée par la volatilité) et harmonique.
+// Précision — formule calibrée sur les précisions que publie l'API Chess.com (docs/CLASSIFICATION.md § 4) :
+// 100 − scale × (moyenne des pertes de Win% plafonnées)^power, bornée à [0, 100].
 import type { Color } from '../types';
-
-export function moveAccuracy(winBefore: number, winAfter: number): number {
-  if (winAfter >= winBefore) return 100;
-  const d = winBefore - winAfter;
-  const raw = 103.1668100711649 * Math.exp(-0.04354415386753951 * d) - 3.166924740191411 + 1;
-  return Math.max(0, Math.min(100, raw));
-}
+import { CLASSIFICATION_CONFIG } from './classify';
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
-function stdDev(xs: number[]): number {
-  const m = xs.reduce((a, b) => a + b, 0) / xs.length;
-  return Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / xs.length);
+/** Perte de Win% d'un coup (convention précision), du point de vue du joueur, plafonnée à `maxLoss`. */
+export function cappedLoss(winBefore: number, winAfter: number): number {
+  return Math.min(CLASSIFICATION_CONFIG.accuracy.maxLoss, Math.max(0, winBefore - winAfter));
+}
+
+/** Précision (0–100) correspondant à une perte moyenne plafonnée. */
+export function accuracyFromLoss(meanLoss: number): number {
+  const { scale, power } = CLASSIFICATION_CONFIG.accuracy;
+  return clamp(100 - scale * Math.max(0, meanLoss) ** power, 0, 100);
+}
+
+/** Précision d'un coup isolé : la même formule appliquée à sa seule perte. */
+export function moveAccuracy(winBefore: number, winAfter: number): number {
+  return accuracyFromLoss(cappedLoss(winBefore, winAfter));
 }
 
 /**
@@ -22,29 +27,14 @@ function stdDev(xs: number[]): number {
  * @param skip demi-coups (1 = premier coup) exclus de la moyenne, par exemple les coups forcés.
  */
 export function gameAccuracy(whiteWin: number[], startColor: Color = 'w', skip: Set<number> = new Set()): Record<Color, number | null> {
-  const n = whiteWin.length;
-  if (n < 2) return { w: null, b: null };
-  const ws = clamp(Math.floor((n - 1) / 10), 2, 8);
-  const first = whiteWin.slice(0, Math.min(ws, n));
-  const windows: number[][] = [];
-  for (let i = 0; i < Math.min(ws, n) - 2; i++) windows.push(first);
-  for (let i = 0; i + ws <= n; i++) windows.push(whiteWin.slice(i, i + ws));
-  if (n < ws) windows.push(first);
-  const weights = windows.map((w) => clamp(stdDev(w), 0.5, 12));
-  const acc: Record<Color, { a: number; w: number }[]> = { w: [], b: [] };
-  for (let i = 0; i < n - 1; i++) {
-    const color: Color = (i % 2 === 0) === (startColor === 'w') ? 'w' : 'b';
+  const losses: Record<Color, number[]> = { w: [], b: [] };
+  for (let i = 0; i < whiteWin.length - 1; i++) {
     if (skip.has(i + 1)) continue;
+    const color: Color = (i % 2 === 0) === (startColor === 'w') ? 'w' : 'b';
     const prev = whiteWin[i]!, next = whiteWin[i + 1]!;
-    const a = color === 'w' ? moveAccuracy(prev, next) : moveAccuracy(100 - prev, 100 - next);
-    acc[color].push({ a, w: weights[i] ?? 0.5 });
+    losses[color].push(color === 'w' ? cappedLoss(prev, next) : cappedLoss(100 - prev, 100 - next));
   }
-  const result = (xs: { a: number; w: number }[]): number | null => {
-    if (!xs.length) return null;
-    const sw = xs.reduce((s, x) => s + x.w, 0);
-    const weighted = xs.reduce((s, x) => s + x.a * x.w, 0) / sw;
-    const harmonic = xs.length / xs.reduce((s, x) => s + 1 / Math.max(1, x.a), 0);
-    return (weighted + harmonic) / 2;
-  };
-  return { w: result(acc.w), b: result(acc.b) };
+  const result = (xs: number[]): number | null =>
+    xs.length ? accuracyFromLoss(xs.reduce((s, x) => s + x, 0) / xs.length) : null;
+  return { w: result(losses.w), b: result(losses.b) };
 }
