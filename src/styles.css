@@ -126,8 +126,10 @@ table.data tbody tr:hover { background: var(--surface-2); }
 .nav-short { display: none; }
 .nav-icon { position: relative; display: inline-flex; }
 .tab-badge { display: none; }
-html { -webkit-text-size-adjust: 100%; }
-body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+/* Application figée : ni rebond, ni zoom (pincement, double tape), ni glissement horizontal de la page. */
+html, body { overscroll-behavior: none; overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }
+body { -webkit-tap-highlight-color: transparent; }
 button, a, select, input, label { touch-action: manipulation; }
 @media (max-width: 900px) {
   /* Mobile : barre d'onglets fixée en bas, contenu sur toute la largeur. */
@@ -163,6 +165,9 @@ button, a, select, input, label { touch-action: manipulation; }
   /* Revue : la barre d'onglets cède la place aux commandes de navigation dans la partie. */
   .shell[data-route="review"] .sidebar { display: none; }
   .shell[data-route="review"] { --tabbar-h: 0px; }
+  /* Comme une application : pas de sélection ni de menu d'appui long, sauf dans les champs et la notation. */
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, .mono, .prose { -webkit-user-select: text; user-select: text; }
 }
 
 .stack { display: flex; flex-direction: column; gap: 1rem; }
@@ -431,7 +436,27 @@ caption.left { text-align: left; padding: .3rem 0; }
 .heat td, .heat th { padding: .35rem .5rem; white-space: nowrap; }
 .heat td { border: 1px solid var(--border); min-width: 4.2rem; background: color-mix(in srgb, var(--accent) calc(var(--v, 0) * 1%), transparent); }
 .heat tbody th[scope="row"] { font-weight: 700; text-align: left; }
+/* Mobile : tout tient dans la largeur de l'écran, aucun défilement horizontal. */
+@media (max-width: 900px) {
+  .tabs, .subtabs { flex-wrap: wrap; overflow: visible; gap: .4rem; }
+  .tabs { border-bottom: 0; }
+  .tabs a { padding: .35rem .8rem; margin: 0; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); font-size: .9rem; }
+  .tabs a[aria-current="page"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); }
+}
 @media (max-width: 720px) {
+  table.data th, table.data td { padding: .4rem .3rem; }
+  table.data th { white-space: normal; }
+  .score-cell { min-width: 0; padding-right: .3rem; }
+  .score-btn { flex-direction: column; align-items: flex-start; gap: 0; }
+  .score-btn > span, .score-big { white-space: nowrap; }
+  .score-big { font-size: 1.1rem; }
+  /* Carte de chaleur : une ligne par ouverture, son nom au-dessus de ses cases (une par tranche d'Elo). */
+  .heat, .heat thead, .heat tbody { display: block; width: 100%; }
+  .heat tr { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: 3px; }
+  .heat thead th { font-size: .66rem; line-height: 1.2; }
+  .heat thead th:first-child { display: none; }
+  .heat th, .heat td { white-space: normal; padding: .3rem .1rem; text-align: center; font-size: .72rem; min-width: 0; }
+  .heat tbody th[scope="row"] { grid-column: 1 / -1; padding: .55rem 0 .2rem; font-size: .85rem; }
   .explorer { flex-direction: column; }
   .mini-board { width: min(320px, 100%); align-self: center; }
 }

@@ -7,6 +7,9 @@ import './styles.css';
 import { AppProvider } from './app/context';
 import { App } from './app/App';
 
+// Application figée comme une application native : iOS ignore `user-scalable=no`, on bloque donc le pincement ici.
+for (const t of ['gesturestart', 'gesturechange'] as const) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppProvider><App /></AppProvider>

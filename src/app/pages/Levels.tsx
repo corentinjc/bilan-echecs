@@ -157,17 +157,18 @@ export function Levels() {
           {' '}Case vide : hors des plus jouées de la tranche.
         </p>
         <div className="table-scroll">
-          <table className="data heat">
-            <thead><tr><th scope="col">{mxView === 'first' ? 'Coup' : 'Ouverture'}</th>{data.brackets.map((_, k) => <th key={k} scope="col" className="r num">{bl(k)}</th>)}</tr></thead>
-            <tbody>
+          {/* Rôles explicites : sur mobile, la grille CSS remplace l'affichage en tableau. */}
+          <table className="data heat" role="table" style={{ ['--cols' as string]: data.brackets.length }}>
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{mxView === 'first' ? 'Coup' : 'Ouverture'}</th>{data.brackets.map((_, k) => <th key={k} scope="col" role="columnheader" className="r num">{bl(k)}</th>)}</tr></thead>
+            <tbody role="rowgroup">
               {mx.map((r) => (
-                <tr key={r.name}>
-                  <th scope="row" className={mxView === 'first' ? 'mono' : undefined}>{nameOf(r, mxView)}</th>
+                <tr key={r.name} role="row">
+                  <th scope="row" role="rowheader" className={mxView === 'first' ? 'mono' : undefined}>{nameOf(r, mxView)}</th>
                   {r.cells.map((c, k) => {
                     const share = c && cells[k] ? c.n / cells[k]!.n : null;
                     const v = metric === 'share' ? share : c ? whiteScore(c) : null;
                     return (
-                      <td key={k} className="num r" style={metric === 'share' && share !== null ? { ['--v' as string]: Math.min(45, share * 180) } : undefined}
+                      <td key={k} role="cell" className="num r" style={metric === 'share' && share !== null ? { ['--v' as string]: Math.min(45, share * 180) } : undefined}
                         title={c ? `${nf.format(c.n)} parties` : undefined}>
                         {v === null ? '' : pct(v)}
                       </td>

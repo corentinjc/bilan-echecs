@@ -105,13 +105,20 @@ Dernière mise à jour : 2026-12-09.
     (précision, erreurs par phase), Fins de partie (fins, conversion), Temps, Résultats (cadence × couleur,
     groupes), Enseignements.
   - Classements : valeurs de fin de partie fournies par l'API publique ; aucune donnée Chess.com supplémentaire.
-- **Mobile et écran d'accueil** (ce commit) : application installée en plein écran (`viewport-fit=cover`,
+- **Mobile et écran d'accueil** (ebc2832) : application installée en plein écran (`viewport-fit=cover`,
   `apple-mobile-web-app-capable`, barre d'état `black-translucent`, zones sûres `env(safe-area-inset-*)`),
   icônes PNG 180/192/512 et icône `maskable` (`public/icons/`, dessinées d'après le favicon), `theme-color`
   accordée au thème. Sous 900 px : barre d'onglets en bas (Parties, Stats, Niveaux, Exercices, Réglages ; « À
   propos » par le pied de page), pastille du nombre de parties en file ; liste des parties en cartes sous 720 px ;
   filtres sur deux colonnes, champs en 16 px (pas de zoom iOS). Revue : onglets masqués, lien « ‹ Parties »,
   échiquier bord à bord, commandes de navigation fixées en bas ; en paysage, l'échiquier prend la hauteur.
+- **Mobile : largeur de l'écran, application figée** (ce commit) : plus aucun défilement horizontal sous 900 px
+  (rubriques et vues des statistiques en pastilles sur plusieurs lignes, en-têtes de tableaux repliés, cases
+  du tableau cadence × couleur resserrées ; carte de chaleur « Par niveau » sous 720 px : nom de l'ouverture
+  au-dessus d'une rangée de cases, rôles ARIA de tableau explicites). Application figée : `overscroll-behavior:
+  none` (pas de rebond), `overflow-x: clip`, `touch-action: pan-x pan-y` et `maximum-scale=1, user-scalable=no`
+  (pas de zoom), pincement iOS bloqué (`gesturestart`), ni sélection ni menu d'appui long hors champs, notation
+  et textes. Vérifié en WebKit iPhone 15 (393 px) sur les 18 pages : aucun élément ne défile ni ne dépasse.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
