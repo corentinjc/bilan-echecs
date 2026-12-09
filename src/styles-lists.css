@@ -67,3 +67,30 @@ table.data.cc-stats tbody th[scope="row"] { color: var(--text); }
 .help-topic > div { padding: 0 .25rem 1rem; }
 .prose ol { padding-left: 1.2rem; list-style: decimal; display: flex; flex-direction: column; gap: .35rem; }
 @media (prefers-reduced-motion: reduce) { .help-topic > summary::after { transition: none; } }
+
+/* En-tête du bilan : retour, résultat en titre, cadence · date · ouverture, lien Chess.com. */
+.review-head { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.review-back { flex: none; gap: .25rem; margin-left: -.5rem; padding: 0 .6rem 0 .4rem; color: var(--text-dim); }
+.review-back:hover { color: var(--text); }
+.review-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
+.review-title { display: flex; align-items: center; gap: .55rem; margin: 0; font-size: 1.2rem; font-weight: 800; line-height: 1.25; }
+.review-title .ga-badge { flex: none; width: 1.35rem; height: 1.35rem; font-size: 1.05rem; }
+.review-title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-reason { font-weight: 700; }
+.review-opp { font-weight: 600; color: var(--text-dim); }
+.review-meta { display: flex; align-items: center; gap: .45rem; margin: 0; min-width: 0; font-size: .85rem; color: var(--text-dim); white-space: nowrap; }
+.review-meta > span { display: inline-flex; align-items: center; gap: .3rem; }
+.review-meta > span + span::before { content: "·"; margin-right: .15rem; }
+.review-meta .review-opening { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.review-meta .review-opening::before { margin-right: .45rem; }
+.review-ext { flex: none; gap: .4rem; }
+@media (max-width: 900px) {
+  .review-head { gap: .35rem; }
+  .review-back, .review-ext { min-width: 2.75rem; min-height: 2.75rem; padding: 0; justify-content: center; }
+  .review-btn-label { display: none; }
+  .review-ext { background: transparent; box-shadow: none; color: var(--text-dim); margin-right: -.5rem; }
+  .review-title { font-size: 1rem; gap: .45rem; }
+  .review-title .ga-badge { width: 1.15rem; height: 1.15rem; font-size: .9rem; }
+  .review-opp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+  .review-meta { font-size: .78rem; gap: .35rem; }
+}

@@ -19,6 +19,7 @@ import { PlayersPanel } from './review/PlayersPanel';
 import { PlayerBar } from './review/PlayerBar';
 import { flipOutcome, gameSummary } from '../../lib/explain/summary';
 import { AnalysisStatusBar } from './review/AnalysisStatusBar';
+import { ReviewHeader } from './review/ReviewHeader';
 import { GuidedBar } from './review/GuidedBar';
 import { KeyMoments } from './review/KeyMoments';
 import { KEY_CATEGORIES } from '../../lib/analysis/classify';
@@ -27,7 +28,7 @@ import { engineSettings } from '../../lib/engine/settings';
 import { explainMove } from '../../lib/explain/templates';
 import { fmtSan } from '../../lib/notation';
 import { CATEGORY_LABEL } from '../../lib/explain/labels';
-import { fmtDate, fmtEval, fmtTimeControl, OUTCOME_LABEL, END_REASON_LABEL, opponent, playSan } from '../format';
+import { fmtEval, opponent, playSan } from '../format';
 import type { Category, Color, MoveReview } from '../../lib/types';
 
 const RETRY_CATEGORIES: Category[] = ['inaccuracy', 'mistake', 'miss', 'blunder'];
@@ -181,15 +182,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
 
   return (
     <div className="review">
-      <header className="review-head">
-        <a href="#/" className="btn btn-ghost btn-s review-back">‹ Parties</a>
-        <p className="dim small">
-          {fmtDate(game.endTime)} · {fmtTimeControl(game)} · {OUTCOME_LABEL[game.outcome]} ({END_REASON_LABEL[game.endReason] ?? game.endReason})
-          {review?.opening ? ` · ${review.opening.eco} ${review.opening.name}` : game.openingName ? ` · ${game.openingName}` : ''}
-          {' · '}<a href={game.url} target="_blank" rel="noreferrer noopener">Voir sur Chess.com</a>
-        </p>
-        <h1 className="sr-only">{game.white.username} ({game.white.rating}) contre {game.black.username} ({game.black.rating})</h1>
-      </header>
+      <ReviewHeader game={game} opening={review?.opening ? `${review.opening.eco} ${review.opening.name}` : game.openingName} />
       <AnalysisStatusBar game={game} analysis={analysis} />
 
       <div ref={grid} className="review-grid">

@@ -381,12 +381,8 @@ table.data.stats-table tbody th[scope="row"] { font-weight: 400; color: var(--te
 .chart { width: 100%; min-height: 220px; }
 .fen { word-break: break-all; }
 
-.review-back { display: none; }
 @media (max-width: 900px) {
   .review { gap: .5rem; padding-bottom: calc(4.5rem + var(--safe-bottom)); }
-  .review-head { display: flex; align-items: center; gap: .5rem; }
-  .review-head p { margin: 0; flex: 1; min-width: 0; font-size: .8rem; line-height: 1.35; }
-  .review-back { display: inline-flex; flex: none; margin-left: -.4rem; box-shadow: none; }
   .review-grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
   .review-boardcol { position: static; gap: .3rem; }
   .bilan { position: static; max-height: none; }
