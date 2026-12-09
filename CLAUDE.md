@@ -6,6 +6,10 @@ Reprise à froid : lire `PROGRESS.md` (état, prochaine étape), puis `PROPOSITI
 ## Données et propriété intellectuelle
 - Seule source de données : l'API publique Chess.com (`https://api.chess.com/pub/...`). Pas de scraping, pas
   d'endpoint non officiel, aucune connexion au compte Chess.com de l'utilisateur.
+- Exception validée par l'utilisateur (2026-12-09) : la page « Par niveau » (`#/niveaux`) lit un fichier statique,
+  `public/data/openings-elo.json`, agrégé une fois par `scripts/build-elo-openings.mjs` à partir de la base ouverte
+  Lichess (https://database.lichess.org, CC0). Il est toujours présenté comme des données Lichess, jamais Chess.com,
+  sans conversion de classement.
 - Un mois révolu déjà téléchargé n'est jamais redemandé ; une analyse aux mêmes réglages n'est jamais refaite.
 - Apparence inspirée de l'écran « Bilan » de Chess.com (décision de l'utilisateur, 2026-12-09) : palette, mise en
   page, pastilles rondes et police arrondie sont permises. Aucun fichier de Chess.com en revanche : ni logo, ni

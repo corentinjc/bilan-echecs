@@ -29,6 +29,7 @@ export type StatsData = {
   byUuid: Map<string, Game>;
   g: GameStats;
   a: AnalysedStats;
+  analysed: AnalysedGame[]; // filtrées
   insights: Insight[];
 };
 
@@ -39,12 +40,13 @@ export function useStatsData(settings: Settings, filters: Filters): StatsData | 
     if (!raw) return null;
     const games = applyFilters(raw.games, filters);
     const keep = new Set(games.map((g) => g.uuid));
-    const a = analysedStats(raw.analysed.filter((x) => keep.has(x.game.uuid)), settings);
+    const analysed = raw.analysed.filter((x) => keep.has(x.game.uuid));
+    const a = analysedStats(analysed, settings);
     const p = { minN: settings.insightMinN, minGap: settings.insightMinGap, san: (x: string) => fmtSan(x, settings.notation) };
     const gaps = preGameGaps(raw.games); // sur toutes les parties : la partie précédente peut être hors filtre
     return {
       games, byUuid: new Map(raw.games.map((g) => [g.uuid, g])),
-      g: gameStats(games, gaps), a,
+      g: gameStats(games, gaps), a, analysed,
       insights: [...gameInsights(games, p, gaps), ...analysedInsights(a, p)],
     };
   }, [raw, filters, settings]);

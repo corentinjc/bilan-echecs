@@ -1,43 +1,19 @@
-// Tableau de bord : statistiques sur toutes les parties, puis sur le sous-ensemble analysé. Chaque section
-// indique son niveau et son effectif ; chaque nombre cliquable ouvre la liste des parties ou des coups.
+// Tableau de bord en trois onglets : Résumé (cadence × couleur, catégories de coups), Ouvertures (explorateur,
+// points faibles), Détails (toutes les autres sections). Chaque section indique son niveau et son effectif ;
+// chaque nombre cliquable ouvre la liste des parties ou des coups.
 import { useState } from 'react';
 import { useApp } from '../store';
 import { FilterBar, useFilters } from '../components/FilterBar';
 import { END_REASON_LABEL, TIME_CLASS_LABEL } from '../format';
-import { firstMoveLabel, type Group } from '../../lib/stats/games';
-import { fmtSan } from '../../lib/notation';
-import type { Insight } from '../../lib/stats/insights';
+import type { Group } from '../../lib/stats/games';
+import { STATS_TABS, statsHref, type StatsTab } from '../hooks';
 import { useStatsData } from './stats/useStatsData';
-import { DrillDialog, GroupTable, Level, Section, WdlBar, pct, type Drill } from './stats/parts';
-import { RatingChart } from './stats/charts';
+import { DrillDialog, GroupTable, Level, Section, pct, type Drill } from './stats/parts';
+import { SummaryTab } from './stats/SummaryTab';
+import { OpeningsTab } from './stats/OpeningsTab';
 import { AccuracySection, ConversionSection, MotifSection, PhaseSection, ProblemSection, TimeSection } from './stats/sections';
 
 const COLOR_LABEL: Record<string, string> = { w: 'Blancs', b: 'Noirs' };
-
-function Insights({ list, onOpen }: { list: Insight[]; onOpen: (d: Drill) => void }) {
-  return (
-    <section className="card pad stack-s" aria-labelledby="s-ins">
-      <h2 id="s-ins" className="h3">Enseignements</h2>
-      <p className="small dim">
-        Un enseignement n'apparaît que si l'effectif, l'écart et l'intervalle de confiance à 95 % (Wilson) le justifient.
-        Les seuils se règlent dans les Réglages.
-      </p>
-      {list.length === 0 ? <p className="small">Aucun écart assez net pour l'instant.</p> : (
-        <ul className="insights">
-          {list.slice(0, 12).map((i) => (
-            <li key={i.id} className="stack-s">
-              <Level kind={i.level} n={i.n} unit={i.level === 'analysed' ? 'coups' : 'parties'} />
-              <p>{i.text}</p>
-              <button type="button" className="link-btn left small" onClick={() => onOpen({ title: 'Parties concernées', uuids: i.uuids })}>
-                Voir les {i.uuids.length} parties
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
 
 function Reasons({ title, groups, onOpen }: { title: string; groups: Group[]; onOpen: (d: Drill) => void }) {
   const n = groups.reduce((s, g) => s + g.n, 0);
@@ -61,7 +37,17 @@ function Reasons({ title, groups, onOpen }: { title: string; groups: Group[]; on
   );
 }
 
-export function Stats() {
+function Tabs({ tab }: { tab: StatsTab }) {
+  return (
+    <nav aria-label="Onglets des statistiques" className="tabs">
+      {STATS_TABS.map((t) => (
+        <a key={t.tab} href={statsHref(t.tab)} aria-current={t.tab === tab ? 'page' : undefined}>{t.label}</a>
+      ))}
+    </nav>
+  );
+}
+
+export function Stats({ tab = 'summary' }: { tab?: StatsTab }) {
   const { settings } = useApp();
   const [filters, setFilters] = useFilters();
   const data = useStatsData(settings, filters);
@@ -87,26 +73,23 @@ export function Stats() {
           <Level kind="games" n={g.total.n} /> <Level kind="analysed" n={a.games} />
         </p>
       </div>
+      <Tabs tab={tab} />
       <FilterBar value={filters} onChange={setFilters} />
 
       {g.total.n === 0 ? (
         <div className="card pad"><p>Aucune partie ne correspond à ces filtres.</p></div>
       ) : (
         <>
-          <Insights list={data.insights} onOpen={open} />
-
+          {tab === 'summary' && <SummaryTab data={data} minN={minN} onOpen={open} />}
+          {tab === 'openings' && (
+            <OpeningsTab data={data} minN={minN} minGap={settings.insightMinGap} notation={settings.notation} onOpen={open} />
+          )}
+          {tab === 'details' && <>
           <Section id="s-res" title="Résultats" level={<Level kind="games" n={g.total.n} />}
-            note={`Score = (victoires + nulles ÷ 2) ÷ parties. Les groupes de moins de ${minN} parties sont marqués « faible n ». L'API fournit les classements après la partie : l'écart d'avant est estimé à quelques points près, et la première partie classée de chaque cadence n'en a pas.`}>
-            <div className="row gap wrap">
-              <span className="num">{g.total.w} V · {g.total.d} N · {g.total.l} D · score {pct(g.total.score)}</span>
-              <span className="grow"><WdlBar v={g.total} label="Toutes les parties" /></span>
-            </div>
+            note={`Score = (victoires + nulles ÷ 2) ÷ parties. Les groupes de moins de ${minN} parties sont marqués « faible n ». L'API fournit les classements après la partie : l'écart d'avant est estimé à quelques points près, et la première partie classée de chaque cadence n'en a pas. Ouvertures et premiers coups : onglet Ouvertures.`}>
             <div className="stats-grid">
               {table(g.byColor, 'Couleur', (x) => COLOR_LABEL[x.key] ?? x.label)}
               {table(g.byTimeClass, 'Cadence', (x) => TIME_CLASS_LABEL[x.key] ?? x.label)}
-              {table(g.byFirstMove, 'Premier coup', (x) => firstMoveLabel(x.key, (m) => fmtSan(m, settings.notation)))}
-              {table(g.byFamily, 'Ouverture')}
-              {table(g.byEco, 'Code ECO')}
               {table(g.byRatingGap, 'Écart de classement avant la partie (adversaire − vous)')}
               {table(g.byLength, 'Longueur')}
               {table(g.byWeekday, 'Jour')}
@@ -120,11 +103,6 @@ export function Stats() {
               <Reasons title="Défaites" groups={g.lossReasons} onOpen={open} />
               <Reasons title="Nulles" groups={g.drawReasons} onOpen={open} />
             </div>
-          </Section>
-
-          <Section id="s-rating" title="Classement" level={<Level kind="games" n={Object.values(g.rating).reduce((s, x) => s + x.length, 0)} />}
-            note="Classement Chess.com après chaque partie classée, tel que fourni par l'API publique.">
-            <RatingChart rating={g.rating} />
           </Section>
 
           {a.games === 0 ? (
@@ -141,6 +119,7 @@ export function Stats() {
               <ProblemSection a={a} onOpen={open} notation={settings.notation} />
             </>
           )}
+          </>}
         </>
       )}
       <DrillDialog drill={drill} byUuid={data.byUuid} notation={settings.notation} onClose={() => setDrill(null)} />

@@ -29,6 +29,7 @@ export function About() {
         <li>Stockfish 19 — moteur, équipe Stockfish ; portage WebAssembly stockfish.js de Nathan Rugg — GPL-3.0.</li>
         <li>Pièces « cburnett » de Colin M.L. Burnett — GPL-2.0-or-later.</li>
         <li>Noms d'ouvertures : lichess-org/chess-openings — CC0-1.0.</li>
+        <li>Page « Par niveau » : échantillon de parties de la <a href="https://database.lichess.org/" target="_blank" rel="noreferrer noopener">base ouverte Lichess</a> — CC0. Ce sont des parties Lichess, pas des parties Chess.com.</li>
         <li>Formules Win % et découpage en phases : scalachess (Lichess) — MIT ; formule de précision : lila (Lichess, AGPL-3.0), réimplémentée sans copie de code.</li>
         <li>chess.js — BSD-2-Clause ; react-chessboard — MIT ; React, Vite, Tailwind CSS, Zod, Recharts — MIT ; vite-plugin-pwa et Workbox (service worker) — MIT ; Dexie — Apache-2.0 ; @anthropic-ai/sdk (côté serveur) — Apache-2.0.</li>
         <li>Polices Nunito et IBM Plex Mono — SIL Open Font License 1.1.</li>

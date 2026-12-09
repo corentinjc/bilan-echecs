@@ -12,10 +12,20 @@ export function useLive<T>(fn: () => Promise<T>, deps: unknown[], initial: T): T
   return v;
 }
 
+/** Onglets des statistiques et leur segment d'URL (#/stats, #/stats/ouvertures, #/stats/details). */
+export const STATS_TABS = [
+  { tab: 'summary', slug: '', label: 'Résumé' },
+  { tab: 'openings', slug: 'ouvertures', label: 'Ouvertures' },
+  { tab: 'details', slug: 'details', label: 'Détails' },
+] as const;
+export type StatsTab = (typeof STATS_TABS)[number]['tab'];
+export const statsHref = (tab: StatsTab) => { const slug = STATS_TABS.find((t) => t.tab === tab)!.slug; return slug ? `#/stats/${slug}` : '#/stats'; };
+
 export type Route =
   | { name: 'home' }
   | { name: 'review'; uuid: string; ply: number | null }
-  | { name: 'stats' }
+  | { name: 'stats'; tab: StatsTab }
+  | { name: 'levels' }
   | { name: 'training' }
   | { name: 'settings' }
   | { name: 'about' };
@@ -29,7 +39,8 @@ export function parseHash(h: string): Route {
       const ply = q.get('coup');
       return parts[1] ? { name: 'review', uuid: decodeURIComponent(parts[1]), ply: ply !== null && /^\d+$/.test(ply) ? Number(ply) : null } : { name: 'home' };
     }
-    case 'stats': return { name: 'stats' };
+    case 'stats': return { name: 'stats', tab: STATS_TABS.find((t) => t.slug && t.slug === parts[1])?.tab ?? 'summary' };
+    case 'niveaux': return { name: 'levels' };
     case 'entrainement': return { name: 'training' };
     case 'reglages': return { name: 'settings' };
     case 'apropos': return { name: 'about' };

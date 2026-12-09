@@ -1,5 +1,5 @@
 // Icônes du menu, dessinées pour ce projet : pleines, colorées, lisibles à 26 px.
-export type NavIconName = 'games' | 'stats' | 'training' | 'settings' | 'about';
+export type NavIconName = 'games' | 'stats' | 'levels' | 'training' | 'settings' | 'about';
 
 export function NavIcon({ name, size = 26 }: { name: NavIconName; size?: number }) {
   return (
@@ -13,6 +13,10 @@ export function NavIcon({ name, size = 26 }: { name: NavIconName; size?: number 
         <rect x="4" y="17" width="6" height="11" rx="1.5" fill="#749bbf" />
         <rect x="13" y="10" width="6" height="18" rx="1.5" fill="#81b64c" />
         <rect x="22" y="4" width="6" height="24" rx="1.5" fill="#f7c631" />
+      </>}
+      {name === 'levels' && <>
+        <path d="M3 28V21h8.5v-7H20V7h9v21z" fill="#a77bd0" />
+        <path d="M3 21h8.5v-7H20V7h9" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1.6" strokeLinejoin="round" />
       </>}
       {name === 'training' && <>
         <circle cx="16" cy="16" r="12" fill="#fa5a48" />

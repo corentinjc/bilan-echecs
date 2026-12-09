@@ -56,7 +56,7 @@ Dernière mise à jour : 2026-12-09.
   - défilement : la liste des coups ne fait défiler que son conteneur ; ouvrir la revue ou « Réessayer » place
     l'échiquier juste sous l'en-tête, y compris sur mobile.
 
-- **Noms des catégories** (ce commit) : mêmes noms que l'interface française de Chess.com, pour comparer les
+- **Noms des catégories** : mêmes noms que l'interface française de Chess.com, pour comparer les
   décomptes : « Excellent » (!, ex-« Très bon »), « Très bien » (ex-« Excellent »), « Théorique » (ex-« Théorie »),
   « Manqué » (ex-« Occasion manquée », y compris dans les phrases : « Aucune gaffe, erreur ni manqué »). Seuils et règles inchangés (`CLASSIFICATION_CONFIG.version` reste 1).
   Diagnostic de la partie contre adversaire_7 (2 brillants chez Chess.com, 0 ici) : 29…Dg3+ et 31…h3 sont des
@@ -73,6 +73,19 @@ Dernière mise à jour : 2026-12-09.
     phrase de synthèse (`src/lib/explain/summary.ts`), graphique, cases de précision blanche et noire, tableau
     des catégories, grand bouton « Démarrer le bilan » ;
   - aucun fichier de Chess.com : favicon, icônes et avatars (pion cburnett) sont les nôtres.
+
+- **Statistiques en onglets et page « Par niveau »** (ce commit) :
+  - `#/stats` (Résumé) : score par cadence et par couleur (Blancs, Noirs, ensemble ; un clic ouvre les parties),
+    nombre de coups par catégorie sur les parties analysées, enseignements, courbe de classement ;
+  - `#/stats/ouvertures` : explorateur des coups de mes parties par couleur (mini-échiquier, « à travailler »
+    aux seuils des Réglages), ouvertures à travailler, résultats par famille et code ECO, erreurs commises dans
+    la phase d'ouverture ;
+  - `#/stats/details` : tableaux restants (écart de classement, longueur, jour, heure, fins de partie, sections
+    analysées) ;
+  - `#/niveaux` : ouvertures les plus jouées et résultats (Blancs, nulles, Noirs) par cadence et tranche d'Elo
+    Lichess, matrice popularité ou score selon la tranche. Source : base ouverte Lichess (CC0), 2 472 816 parties
+    du 1er novembre 2026 lues dans les 800 premiers Mo de l'archive ; plus petite case : rapide ≥ 2500
+    (735 parties). Exception à la règle « seule source Chess.com » consignée dans `CLAUDE.md`.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

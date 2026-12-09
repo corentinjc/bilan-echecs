@@ -10,11 +10,13 @@ import { NavIcon, type NavIconName } from './components/NavIcon';
 // Pages lourdes (Recharts, échiquier, moteur en direct) chargées à la demande pour alléger l'écran d'accueil.
 const Stats = lazy(() => import('./pages/Stats').then((m) => ({ default: m.Stats })));
 const Review = lazy(() => import('./pages/Review').then((m) => ({ default: m.Review })));
+const Levels = lazy(() => import('./pages/Levels').then((m) => ({ default: m.Levels })));
 const Training = lazy(() => import('./pages/Training').then((m) => ({ default: m.Training })));
 
 const NAV: { name: Route['name']; href: string; label: string; icon: NavIconName }[] = [
   { name: 'home', href: '#/', label: 'Parties', icon: 'games' },
   { name: 'stats', href: '#/stats', label: 'Statistiques', icon: 'stats' },
+  { name: 'levels', href: '#/niveaux', label: 'Par niveau', icon: 'levels' },
   { name: 'training', href: '#/entrainement', label: 'Entraînement', icon: 'training' },
   { name: 'settings', href: '#/reglages', label: 'Réglages', icon: 'settings' },
   { name: 'about', href: '#/apropos', label: 'À propos', icon: 'about' },
@@ -26,7 +28,8 @@ export function App({ pages = {} }: { pages?: Partial<Record<Route['name'], () =
   useEffect(() => { window.scrollTo(0, 0); }, [route.name]);
   const page = pages[route.name]?.() ?? (
     route.name === 'review' ? <Review key={route.uuid} uuid={route.uuid} initialPly={route.ply} />
-      : route.name === 'stats' ? <Stats />
+      : route.name === 'stats' ? <Stats tab={route.tab} />
+      : route.name === 'levels' ? <Levels />
       : route.name === 'training' ? <Training />
       : route.name === 'settings' ? <SettingsPage />
       : route.name === 'about' ? <About />

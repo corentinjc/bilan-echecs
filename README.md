@@ -15,7 +15,11 @@ npm run dev          # copie le moteur dans public/engine, puis lance Vite sur h
 npm test             # tests unitaires (sans moteur)
 npm run test:engine  # 16 positions de référence classées par le vrai Stockfish (≈ 1 min)
 npm run build        # tsc, build Vite, puis vérification qu'aucune clé n'est dans dist/
+node scripts/build-elo-openings.mjs 2026-11 800   # régénère public/data/openings-elo.json (curl et zstd requis)
 ```
+
+La page « Par niveau » lit `public/data/openings-elo.json`. Le script le produit en lisant les premiers Mo
+(ici 800) de l'archive mensuelle de la base ouverte Lichess, sans jamais la stocker entière.
 
 La documentation se répartit ainsi :
 - `PROPOSITION.md` : décisions validées.
@@ -59,6 +63,7 @@ Le code est sous **GPL-3.0-or-later** (voir `COPYING`), parce que le site distri
 | Stockfish 19 (équipe Stockfish), portage `stockfish` npm de Nathan Rugg | GPL-3.0 | Moteur d'analyse |
 | Pièces « cburnett », Colin M.L. Burnett | GPL-2.0-or-later | Échiquier |
 | lichess-org/chess-openings | CC0-1.0 | Noms d'ouvertures, coups de théorie |
+| Base ouverte Lichess (database.lichess.org), parties du 1er novembre 2026 | CC0 | Page « Par niveau » (`public/data/openings-elo.json`) |
 | scalachess (Lichess) : Win%, découpage en phases | MIT | Formules portées |
 | lila (Lichess) : précision | AGPL-3.0 | Formule réimplémentée, sans copie de code |
 | chess.js | BSD-2-Clause | Règles, SAN, FEN |
