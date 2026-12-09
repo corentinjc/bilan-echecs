@@ -25,4 +25,13 @@ describe('sauvegarde JSON', () => {
     expect(r).toEqual({ ok: true, counts: { settings: 1 } });
     expect((await d.settings.get('insightMinN'))?.value).toBe(30);
   });
+
+  it('refuse une partie dont le lien ne mène pas à Chess.com', async () => {
+    const d = new BilanDb('t-backup-d');
+    const game = (url: string) => JSON.stringify({ format: 'bilan-echecs/1', exportedAt: 1,
+      tables: { games: [{ uuid: 'u1', username: 'joueur_test', endTime: 1, sanMoves: [], url }] } });
+    for (const url of ['javascript:alert(1)', 'https://chess.com.example.org/x', 'http://www.chess.com/game/live/1'])
+      expect((await importAll(d, game(url), DEFAULTS)).ok).toBe(false);
+    expect(await importAll(d, game('https://www.chess.com/game/live/exemple-01'), DEFAULTS)).toEqual({ ok: true, counts: { games: 1 } });
+  });
 });

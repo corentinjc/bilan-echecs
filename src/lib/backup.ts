@@ -3,6 +3,7 @@
 // La file d'analyse, état transitoire, n'est ni exportée ni importée.
 import { z } from 'zod';
 import type { BilanDb } from './db';
+import { CHESSCOM_URL_RE } from './chesscom/schema';
 
 export const BACKUP_FORMAT = 'bilan-echecs/1';
 const TABLES = ['games', 'archives', 'analyses', 'positions', 'moves', 'explanations', 'settings', 'training'] as const;
@@ -15,7 +16,7 @@ const ply = z.number().int().min(0).max(2000);
 
 /** Ce qui est exigé de chaque ligne : sa clé primaire bien typée. Le reste est conservé tel quel. */
 const ROW: Record<TableName, z.ZodType> = {
-  games: z.looseObject({ uuid: str, username: str, endTime: z.number(), sanMoves: z.array(z.string()) }),
+  games: z.looseObject({ uuid: str, username: str, endTime: z.number(), sanMoves: z.array(z.string()), url: z.string().max(300).regex(CHESSCOM_URL_RE) }),
   archives: z.looseObject({ key: str, username: str }),
   analyses: z.looseObject({ gameUuid: str, settingsHash }),
   positions: z.looseObject({ gameUuid: str, settingsHash, ply, fen: fenLike }),

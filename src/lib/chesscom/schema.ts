@@ -34,3 +34,6 @@ export const ArchivesSchema = z.object({ archives: z.array(z.string()) });
 export const MonthSchema = z.object({ games: z.array(z.unknown()) });
 
 export const USERNAME_RE = /^[A-Za-z0-9_-]{3,25}$/;
+
+/** Lien de partie affiché dans le bilan : uniquement https://www.chess.com/… (jamais javascript:, ni autre hôte). */
+export const CHESSCOM_URL_RE = /^https:\/\/www\.chess\.com\/[^\s]*$/;

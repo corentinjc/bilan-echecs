@@ -1,6 +1,7 @@
 // En-tête du bilan : retour aux parties, résultat en titre (pastille + « Défaite par mat contre X »),
 // puis cadence, date et ouverture ; lien vers la partie sur Chess.com à droite. Icônes dessinées pour ce projet.
 import type { Game } from '../../../lib/chesscom/parse';
+import { CHESSCOM_URL_RE } from '../../../lib/chesscom/schema';
 import { CadenceIcon } from '../../components/CadenceIcon';
 import { END_REASON_LABEL, fmtDate, fmtTimeControl, OUTCOME_LABEL, opponent } from '../../format';
 
@@ -29,10 +30,10 @@ export function ReviewHeader({ game, opening }: { game: Game; opening: string | 
           {opening && <span className="review-opening" title={opening}>{opening}</span>}
         </p>
       </div>
-      <a href={game.url} target="_blank" rel="noreferrer noopener" className="btn btn-s review-ext" aria-label="Voir la partie sur Chess.com (nouvel onglet)">
+      {CHESSCOM_URL_RE.test(game.url) && <a href={game.url} target="_blank" rel="noreferrer noopener" className="btn btn-s review-ext" aria-label="Voir la partie sur Chess.com (nouvel onglet)">
         <span className="review-btn-label">Chess.com</span>
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </a>
+      </a>}
     </header>
   );
 }

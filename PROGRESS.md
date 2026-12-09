@@ -205,6 +205,8 @@ Dernière mise à jour : 2026-12-09.
   la base ouverte Lichess (CC0, novembre 2026) ; joueurs, classements, dates et identifiants sont fictifs.
   `pick.mjs` choisit les parties du banc dans un extrait Lichess ; `rules.cjs` (lisait les archives privées)
   supprimé. Dernier pseudo d'adversaire et adresse IP locale retirés de la documentation.
+- **Import de sauvegarde** : le lien de chaque partie doit commencer par `https://www.chess.com/` (sinon le fichier
+  est refusé) ; le bouton « Chess.com » du bilan n.apparaît que pour un tel lien.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
@@ -233,7 +235,7 @@ Dernière mise à jour : 2026-12-09.
   testés faute de clé).
 
 ## Vérifications
-- `npm test` : 15 fichiers, 116 tests réussis ; `npm run test:engine` : 16 positions sur 16.
+- `npm test` : 15 fichiers, 117 tests réussis ; `npm run test:engine` : 16 positions sur 16.
 - `npm run build` : OK, et `check-bundle` ne trouve aucune clé dans `dist/`.
 - Mobile (Playwright WebKit, iPhone 15 en 393 × 852 avec zones sûres simulées, et 852 × 393 en paysage) :
   aucun débordement horizontal sur Parties, Stats, Niveaux, Exercices, Réglages et Revue ; échiquier, deux
