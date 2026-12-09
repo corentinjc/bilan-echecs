@@ -21,6 +21,17 @@ node scripts/build-elo-openings.mjs 2026-11 800   # régénère public/data/open
 La page « Par niveau » lit `public/data/openings-elo.json`. Le script le produit en lisant les premiers Mo
 (ici 800) de l'archive mensuelle de la base ouverte Lichess, sans jamais la stocker entière.
 
+## Configuration
+
+Aucune variable d'environnement n'est nécessaire, ni en développement ni sur Vercel. Le dépôt n'a donc pas de
+fichier `.env.example` : rien ne lit `.env`. N'y mettez pas de clé : une variable `VITE_*` finirait dans le
+bundle public. `npm run build` vérifie qu'aucune clé n'est dans `dist/` (`scripts/check-bundle.mjs`).
+
+La seule donnée secrète est la clé d'IA, facultative. Chaque utilisateur la saisit dans Réglages ›
+« Explications par IA », et elle reste dans son navigateur (voir « Déploiement sur Vercel »).
+
+Signaler une faille : voir `SECURITY.md`.
+
 La documentation se répartit ainsi :
 - `PROPOSITION.md` : décisions validées.
 - `docs/CLASSIFICATION.md` : formules et seuils.
@@ -49,7 +60,7 @@ npx vercel            # déploiement de preview
 
 ## Licences et attributions
 
-Le code est sous **GPL-3.0-or-later** (voir `COPYING`), parce que le site distribue Stockfish.
+Le code est sous **GPL-3.0-or-later** (voir `LICENSE`), parce que le site distribue Stockfish.
 
 | Composant | Licence | Rôle |
 |---|---|---|

@@ -10,3 +10,5 @@ coverage/
 *.log
 .DS_Store
 scripts/bench/results_*.jsonl
+.claude/settings.local.json
+audit/

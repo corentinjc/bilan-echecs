@@ -206,7 +206,10 @@ Dernière mise à jour : 2026-12-09.
   `pick.mjs` choisit les parties du banc dans un extrait Lichess ; `rules.cjs` (lisait les archives privées)
   supprimé. Dernier pseudo d'adversaire et adresse IP locale retirés de la documentation.
 - **Import de sauvegarde** : le lien de chaque partie doit commencer par `https://www.chess.com/` (sinon le fichier
-  est refusé) ; le bouton « Chess.com » du bilan n.apparaît que pour un tel lien.
+  est refusé) ; le bouton « Chess.com » du bilan n’apparaît que pour un tel lien.
+- **Fichiers du dépôt public** : `COPYING` renommé `LICENSE` (texte GPL-3.0 inchangé) ; `SECURITY.md` (signalement
+  privé GitHub) ; section « Configuration » du README (aucune variable d'environnement) ; `.gitignore` couvre
+  aussi `.claude/settings.local.json` et `audit/`.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

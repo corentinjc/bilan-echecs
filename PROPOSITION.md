@@ -207,7 +207,7 @@ de programmes séparés. Mais c'est le bundle du site qui charge et pilote le mo
 Le plus simple et le plus sûr :
 - **publier le dépôt sous GPL-3.0-or-later**. Toutes les autres dépendances (MIT, BSD-2, Apache-2.0, CC0, OFL,
   GPL-2.0+) sont compatibles avec GPL-3.0 ;
-- fournir le code source correspondant : lien vers le dépôt public dans le pied de page, `COPYING`, et page
+- fournir le code source correspondant : lien vers le dépôt public dans le pied de page, `LICENSE`, et page
   « Licences » listant chaque composant avec sa licence et son auteur.
 
 Le dépôt GitHub doit donc être **public** (ou le code fourni sur demande, mais le lien public est le plus simple).
