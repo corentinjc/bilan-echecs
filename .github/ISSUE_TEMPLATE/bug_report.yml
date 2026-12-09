@@ -1,0 +1,43 @@
+name: Bug report
+description: Something doesn't work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problem? Don't open a public issue: see SECURITY.md (Security tab → Report a vulnerability).
+        English or French are both fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game link (if a game is involved)
+      placeholder: https://www.chess.com/game/live/…
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 158, macOS / Safari, iPhone 15
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors (optional)
+      description: Remove any API key before pasting.
+      render: text

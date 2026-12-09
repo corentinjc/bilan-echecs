@@ -1,0 +1,43 @@
+name: Classification feedback
+description: A move is classified (or explained) differently from what you expect.
+labels: [classification]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Differences from Chess.com near a threshold are expected (README, "Known limitations").
+        A reproducible case is still useful. English or French are both fine.
+  - type: input
+    id: game
+    attributes:
+      label: Game link
+      placeholder: https://www.chess.com/game/live/…
+    validations:
+      required: true
+  - type: input
+    id: move
+    attributes:
+      label: Move
+      placeholder: 23. Qxf7+ (or 23. Dxf7+)
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Analysis mode
+      options: [Fast (depth 12), Standard (depth 14), Deep (depth 16), Not sure]
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: Category shown
+      placeholder: Mistake
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+    validations:
+      required: true

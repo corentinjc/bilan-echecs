@@ -213,6 +213,11 @@ Dernière mise à jour : 2026-12-09.
 - **Recherche de secrets** : workflow `gitleaks` sur tout l'historique (droits `contents: read`, action épinglée
   par SHA, binaire vérifié par SHA-256) ; hook `scripts/hooks/pre-commit` facultatif, vérifié sur un faux jeton
   (commit refusé) et sur un commit propre (accepté).
+- **Présentation GitHub** : `README.md` en anglais (badges, fonctionnalités, organisation du code, mention de
+  non-affiliation en français conservée), `README.fr.md` en français ; `CONTRIBUTING.md` (installation, contrôles,
+  règles du projet) et `SECURITY.md` en anglais ; modèles d'issues (bug, classification, idée ; failles renvoyées
+  au signalement privé) et de pull request ; workflow `ci.yml` (`npm test`, `npm run build`, actions épinglées par
+  SHA, droits en lecture) ; Dependabot mensuel groupé (npm, actions).
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

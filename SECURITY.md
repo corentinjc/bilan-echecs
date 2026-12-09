@@ -1,24 +1,24 @@
-# Sécurité
+# Security
 
-## Signaler une vulnérabilité
+## Reporting a vulnerability
 
-N'ouvrez pas d'issue publique. Utilisez le signalement privé de GitHub : onglet **Security** du dépôt, puis
-**Report a vulnerability**. Le rapport n'est visible que des mainteneurs.
+Please don't open a public issue. Use GitHub's private reporting: the repository's **Security** tab, then
+**Report a vulnerability**. Only the maintainers can see the report. Reports can be written in English or French.
 
-Indiquez si possible :
-- le commit ou l'URL de déploiement concernés ;
-- les étapes pour reproduire ;
-- l'impact (ce qu'un attaquant obtient).
+If you can, include:
+- the commit or deployment URL concerned;
+- the steps to reproduce;
+- the impact (what an attacker gains).
 
-C'est un projet personnel maintenu sur du temps libre : aucun délai de réponse n'est garanti, mais chaque rapport
-est lu. Le correctif est publié avant toute divulgation.
+This is a personal project maintained in spare time, so there is no guaranteed response time, but every report is
+read. The fix is published before any disclosure.
 
-## Périmètre
+## Scope
 
-Le site est statique : pas de serveur, pas de compte, pas de base de données distante. Les données restent dans le
-navigateur (IndexedDB) et la clé d'IA éventuelle dans `sessionStorage` ou `localStorage`.
+The site is static: no server, no account, no remote database. Data stays in the browser (IndexedDB), and the
+optional AI key stays in `sessionStorage` or `localStorage`.
 
-Sont concernés le code de ce dépôt et le site déployé à partir de lui. Ne le sont pas :
-- l'API publique de Chess.com ;
-- les fournisseurs d'IA appelés avec la clé de l'utilisateur ;
-- Stockfish et les autres dépendances : signalez-les à leurs projets.
+In scope: the code in this repository and the site deployed from it. Out of scope:
+- the public Chess.com API;
+- the AI providers called with the user's key;
+- Stockfish and the other dependencies: please report to their projects.

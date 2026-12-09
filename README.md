@@ -1,159 +1,199 @@
 # Bilan de partie
 
-Analyse de vos parties Chess.com directement dans le navigateur, avec Stockfish 19 en WebAssembly. Les données
-viennent uniquement de l'API publique de Chess.com : aucun compte ni aucune connexion ne sont nécessaires.
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![CI](https://github.com/corentinjc/bilan-echecs/actions/workflows/ci.yml/badge.svg)](https://github.com/corentinjc/bilan-echecs/actions/workflows/ci.yml)
+[![gitleaks](https://github.com/corentinjc/bilan-echecs/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/corentinjc/bilan-echecs/actions/workflows/gitleaks.yml)
+
+**English** · [Français](README.fr.md)
+
+Review your Chess.com games in the browser with Stockfish 19 compiled to WebAssembly. Every move is classified,
+each player gets an accuracy score, key moments are explained, and your statistics turn into training exercises.
+The data comes only from the public Chess.com API: you don't need an account and you never log in.
 
 > Site indépendant, non affilié à Chess.com. Données issues de l'API publique de Chess.com.
+>
+> *(Independent site, not affiliated with Chess.com. Data from the public Chess.com API.)*
 
-## Installation et développement
+**Live site:** <https://bilan-echecs-nine.vercel.app>. The interface is in French and uses French piece notation
+(R D T F C) by default. English notation can be selected in Settings.
 
-Prérequis : Node 20 ou plus récent.
+## Features
+
+- **Game review**: Stockfish runs in a Web Worker (no server). Moves are classified with documented thresholds,
+  each side gets an accuracy score, and the review walks through the key moments.
+- **Explanations**: templates built from engine facts (threats, missed captures, tactical motifs). AI
+  explanations are optional and use the user's own key with any provider. The site never sees the key.
+- **Statistics and training**: results by opening and time control, with sample sizes shown. Training replays
+  your own mistakes, misses and blunders with spaced repetition.
+- **By rating** (`#/niveaux`): opening statistics by rating band, from the open Lichess database (CC0). This page
+  is labelled as Lichess data and is never presented as Chess.com data.
+- **Offline**: installable PWA. Reviews already computed stay available without a network, engine included.
+- **Private by design**: everything stays in the browser (IndexedDB). A JSON export serves as a backup.
+
+## Getting started
+
+Requirements: Node 20 or newer.
 
 ```sh
 npm install
-npm run dev          # copie le moteur dans public/engine, puis lance Vite sur http://localhost:5173
-npm test             # tests unitaires (sans moteur)
-npm run test:engine  # 16 positions de référence classées par le vrai Stockfish (≈ 1 min)
-npm run build        # tsc, build Vite, puis vérification qu'aucune clé n'est dans dist/
-node scripts/build-elo-openings.mjs 2026-11 800   # régénère public/data/openings-elo.json (curl et zstd requis)
+npm run dev          # copies the engine into public/engine, then starts Vite on http://localhost:5173
+npm test             # unit tests (no engine)
+npm run test:engine  # 16 reference positions classified by the real Stockfish (≈ 1 min)
+npm run build        # tsc, Vite build, then a check that no key ended up in dist/
+node scripts/build-elo-openings.mjs 2026-11 800   # rebuilds public/data/openings-elo.json (needs curl and zstd)
 ```
 
-La page « Par niveau » lit `public/data/openings-elo.json`. Le script le produit en lisant les premiers Mo
-(ici 800) de l'archive mensuelle de la base ouverte Lichess, sans jamais la stocker entière.
+The "By rating" page reads `public/data/openings-elo.json`. The script builds it by streaming the first megabytes
+(800 here) of a monthly archive of the open Lichess database. The archive is never stored in full.
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `src/lib/analysis/` | Win%, move classification (`CLASSIFICATION_CONFIG`), accuracy, tactical facts |
+| `src/lib/engine/` | Stockfish Worker client, UCI parsing, engine settings |
+| `src/lib/services/` | Monthly archive sync and analysis queue |
+| `src/lib/chesscom/` | Public API client and Zod validation |
+| `src/lib/explain/` | Explanation templates, AI providers, answer validator |
+| `src/lib/stats/` | Statistics, Wilson intervals, lessons |
+| `src/app/` | React interface (pages, components, settings) |
+| `docs/CLASSIFICATION.md` | Every formula and threshold, with its source |
+| `scripts/` | Engine copy, bundle check, opening data builders, benchmark |
+
+The design notes are in French: `PROPOSITION.md` holds the validated decisions, `docs/CLASSIFICATION.md` the
+formulas and thresholds, and `PROGRESS.md` the progress log.
+
+## Contributing
+
+Contributions are welcome: bug reports, classification feedback (with the game link and the move), translations
+and code. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Issues and pull requests can be written in English or
+French.
 
 ## Configuration
 
-Aucune variable d'environnement n'est nécessaire, ni en développement ni sur Vercel. Le dépôt n'a donc pas de
-fichier `.env.example` : rien ne lit `.env`. N'y mettez pas de clé : une variable `VITE_*` finirait dans le
-bundle public. `npm run build` vérifie qu'aucune clé n'est dans `dist/` (`scripts/check-bundle.mjs`).
+No environment variable is needed, in development or on Vercel, so the repository has no `.env.example`: nothing
+reads `.env`. Don't put a key there, because a `VITE_*` variable would end up in the public bundle.
+`npm run build` checks that no key is in `dist/` (`scripts/check-bundle.mjs`).
 
-La seule donnée secrète est la clé d'IA, facultative. Chaque utilisateur la saisit dans Réglages ›
-« Explications par IA », et elle reste dans son navigateur (voir « Déploiement sur Vercel »).
+The only secret is the optional AI key. Each user enters it under Réglages › « Explications par IA », and it stays
+in their browser (see "Deploying to Vercel").
 
-Recherche de secrets : le workflow `.github/workflows/gitleaks.yml` passe tout l'historique au crible à chaque push
-et pull request, en lecture seule. En local, un hook facultatif refuse un commit qui contient un secret (gitleaks
-doit être installé) : `git config core.hooksPath scripts/hooks`.
+Secret scanning: the `.github/workflows/gitleaks.yml` workflow scans the whole history on every push and pull
+request, with read-only permissions. Locally, an optional hook rejects a commit that contains a secret (gitleaks
+must be installed): `git config core.hooksPath scripts/hooks`.
 
-Signaler une faille : voir `SECURITY.md`.
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-La documentation se répartit ainsi :
-- `PROPOSITION.md` : décisions validées.
-- `docs/CLASSIFICATION.md` : formules et seuils.
-- `PROGRESS.md` : avancement.
+## Deploying to Vercel
 
-## Déploiement sur Vercel
-
-Le site est statique, construit par Vite dans `dist/`, sans fonction serveur.
+The site is static, built by Vite into `dist/`, with no server function.
 
 ```sh
-npx vercel            # déploiement de preview
+npx vercel            # preview deployment
 ```
 
-- **En-têtes.** Le moteur retenu, `lite-single`, n'utilise pas `SharedArrayBuffer`. Les en-têtes
-  `Cross-Origin-Opener-Policy` et `Cross-Origin-Embedder-Policy` ne sont donc **pas** nécessaires. `vercel.json`
-  ajoute :
-  - un cache long sur les fichiers versionnés (`/assets`, `/engine`) ;
-  - `Content-Type: application/wasm` pour le moteur ;
-  - quelques en-têtes de sécurité.
-- **Explications par IA.** Facultatives, avec la clé de l'utilisateur, chez le fournisseur de son choix
-  (Anthropic, OpenAI, Gemini, Mistral, OpenRouter, Groq, Ollama, LM Studio ou tout service compatible OpenAI).
-  La clé est saisie dans Réglages et gardée dans `sessionStorage`, ou dans `localStorage` si l'utilisateur coche
-  « garder la clé ». Elle n'entre jamais dans la base Dexie, donc jamais dans l'export. La requête part du
-  navigateur vers le fournisseur : le site n'a ni clé ni serveur intermédiaire. Pour cela, la CSP autorise
-  `connect-src https:` et `http://localhost:*` / `http://127.0.0.1:*` (modèles locaux).
+- **Headers.** The `lite-single` engine build doesn't use `SharedArrayBuffer`, so the
+  `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers are **not** needed. `vercel.json` adds:
+  - long-lived caching for versioned files (`/assets`, `/engine`);
+  - `Content-Type: application/wasm` for the engine;
+  - a few security headers.
+- **AI explanations.** Optional. They use the user's key with the provider of their choice: Anthropic, OpenAI,
+  Gemini, Mistral, OpenRouter, Groq, Ollama, LM Studio or any OpenAI-compatible service. The key is entered in
+  Settings and kept in `sessionStorage`, or in `localStorage` if the user ticks "keep the key". It never enters the
+  Dexie database, so it is never exported. The request goes straight from the browser to the provider: the site
+  has no key and no proxy. For this, the CSP allows `connect-src https:` as well as `http://localhost:*` and
+  `http://127.0.0.1:*` (local models).
 
-## Licences et attributions
+## Licenses and attributions
 
-Le code est sous **GPL-3.0-or-later** (voir `LICENSE`), parce que le site distribue Stockfish.
+The code is licensed under **GPL-3.0-or-later** (see [LICENSE](LICENSE)), because the site distributes Stockfish.
 
-| Composant | Licence | Rôle |
+| Component | License | Role |
 |---|---|---|
-| Stockfish 19 (équipe Stockfish), portage `stockfish` npm de Nathan Rugg | GPL-3.0 | Moteur d'analyse |
-| Pièces « cburnett », Colin M.L. Burnett | GPL-2.0-or-later | Échiquier |
-| lichess-org/chess-openings | CC0-1.0 | Noms d'ouvertures, coups de théorie |
-| Base ouverte Lichess (database.lichess.org), parties du 1er novembre 2026 | CC0 | Page « Par niveau » (`public/data/openings-elo.json`) ; parties de test (`tests/fixtures/month.json`, joueurs, classements et dates fictifs) et du banc (`scripts/bench/games.json`) |
-| scalachess (Lichess) : Win%, découpage en phases | MIT | Formules portées |
-| Précision | — | Formule propre, paramètres ajustés sur les précisions de l'API Chess.com (`docs/CLASSIFICATION.md` § 4) |
-| chess.js | BSD-2-Clause | Règles, SAN, FEN |
+| Stockfish 19 (Stockfish team), `stockfish` npm port by Nathan Rugg | GPL-3.0 | Analysis engine |
+| "cburnett" pieces, Colin M.L. Burnett | GPL-2.0-or-later | Board |
+| lichess-org/chess-openings | CC0-1.0 | Opening names, theory moves |
+| Open Lichess database (database.lichess.org), games of 1 November 2026 | CC0 | "By rating" page (`public/data/openings-elo.json`); test games (`tests/fixtures/month.json`, with fictitious players, ratings and dates) and benchmark games (`scripts/bench/games.json`) |
+| scalachess (Lichess): Win%, game phase split | MIT | Ported formulas |
+| Accuracy | — | Own formula, parameters fitted on the accuracies returned by the Chess.com API (`docs/CLASSIFICATION.md` § 4) |
+| chess.js | BSD-2-Clause | Rules, SAN, FEN |
 | Dexie | Apache-2.0 | IndexedDB |
-| React, react-chessboard, Recharts, Zod, Vite, Tailwind CSS | MIT | Interface et outillage |
-| vite-plugin-pwa, Workbox (Google) | MIT | Service worker : installation et mode hors ligne |
-| Nunito, IBM Plex Mono (@fontsource) | OFL-1.1 | Polices |
+| React, react-chessboard, Recharts, Zod, Vite, Tailwind CSS | MIT | Interface and tooling |
+| vite-plugin-pwa, Workbox (Google) | MIT | Service worker: installation and offline mode |
+| Nunito, IBM Plex Mono (@fontsource) | OFL-1.1 | Fonts |
 
-Les licences ont été vérifiées avec `npm view <paquet> license` le 2026-12-08.
+Licenses were checked with `npm view <package> license` on 2026-12-08.
 
-Le seuil des catégories de base vient de l'article d'aide Chess.com 8572705. Seules les valeurs numériques sont
-reprises ; aucun élément visuel ou nominal de Chess.com n'est utilisé.
+The threshold for the basic categories comes from Chess.com help article 8572705. Only the numeric values are
+reused; no visual or naming element from Chess.com is used.
 
 ## Performance
 
-Les mesures se font avec le moteur `lite-single` (1 thread, MultiPV 3, Hash 64), en analysant chaque position d'une
-partie rapide de 80 demi-coups (une partie du compte de test, remplacée depuis dans le banc par une partie Lichess de
-même longueur). Le détail est dans `PROPOSITION.md` § 2.
+Timings use the `lite-single` engine (1 thread, MultiPV 3, Hash 64) and analyse every position of an 80-ply rapid
+game: one game from the test account, since replaced in the benchmark by a Lichess game of the same length. Details
+are in `PROPOSITION.md` § 2.
 
-| Mode | Profondeur | Ordinateur (MacBook Pro M3 Pro, Chrome 158) | Retard max. de l'interface |
+| Mode | Depth | Computer (MacBook Pro M3 Pro, Chrome 158) | Max. interface delay |
 |---|---|---|---|
-| Rapide | 12 | 5,5 s | 1 ms |
-| Standard | 14 | 24,9 s | 2 ms |
-| Approfondi | 16 | 84,0 s | 2 ms |
+| Fast | 12 | 5.5 s | 1 ms |
+| Standard | 14 | 24.9 s | 2 ms |
+| Deep | 16 | 84.0 s | 2 ms |
 
-Une partie de 60 coups (120 demi-coups) prend environ 1,5 fois ces durées. L'interface ne bloque pas : tout le
-calcul tourne dans un Worker.
+A 60-move game (120 plies) takes about 1.5 times as long. The interface doesn't block: all the work runs in a
+Worker.
 
-**Téléphone : pas mesuré.** Il faut un téléphone réel. Le banc est prêt (`scripts/bench`, `?tel`). Aucun chiffre
-n'est extrapolé. Sur un appareil tactile à 8 cœurs ou moins (`pointer: coarse` et `navigator.hardwareConcurrency` ≤ 8),
-le mode rapide passe automatiquement à la profondeur 10.
+**Phones: not measured yet.** A real phone is needed. The benchmark is ready (`scripts/bench`, `?tel`), and no
+figure is extrapolated. On a touch device with 8 cores or fewer (`pointer: coarse` and
+`navigator.hardwareConcurrency` ≤ 8), fast mode drops to depth 10.
 
-## Limites connues
+## Known limitations
 
-**Écarts attendus avec Chess.com**
-- Les deux sites utilisent des moteurs, des profondeurs et des modèles d'« expected points » différents. Chess.com
-  ne publie pas ses règles pour Brillant, Excellent et Manqué : les nôtres sont documentées dans
-  `docs/CLASSIFICATION.md`.
-- Il faut donc s'attendre à des catégories différentes sur les coups proches d'un seuil.
-- La précision est ajustée sur les 336 précisions que l'API Chess.com fournit pour nos parties : à la profondeur 14,
-  l'écart moyen est de 4,3 points (44 % des parties à 3 points près). Il est un peu plus grand aux profondeurs 12 et
-  16, et pour des joueurs bien plus forts que ceux de l'échantillon (100 à 950).
+**Expected differences from Chess.com**
+- The two sites use different engines, depths and expected-points models. Chess.com doesn't publish its rules for
+  Brilliant, Great and Miss. Ours are documented in `docs/CLASSIFICATION.md`.
+- Expect different categories for moves close to a threshold.
+- Accuracy is fitted on the 336 accuracies the Chess.com API returns for our games. At depth 14, the mean
+  difference is 4.3 points (44 % of games within 3 points). It is slightly larger at depths 12 and 16, and for
+  players much stronger than those in the sample (100 to 950).
 
-**Profondeur limitée (12 à 16)**
-- Sur les positions très tactiques, un coup peut être mal classé.
-- Le Win% du coup joué vient de la position suivante quand le coup n'est pas dans le MultiPV. Mesuré sur 35
-  imprécisions, 6 changent de catégorie par rapport à une recherche dédiée.
+**Limited depth (12 to 16)**
+- In very tactical positions, a move can be misclassified.
+- When the played move isn't in the MultiPV, its Win% comes from the next position. Measured on 35 inaccuracies,
+  6 change category compared with a dedicated search.
 
-**Motifs non reconnus**
-- Les motifs sont détectés de façon statique (SEE, rayons) sur les 3 premiers coups d'une ligne.
-- Ne sont pas reconnus :
-  - la déviation, l'attraction, l'interception, le zwischenzug, le blocage ;
-  - le pat comme ressource ;
-  - les finales théoriques (opposition, Lucena, Philidor) ;
-  - les mats autres que le mat du couloir ;
-  - les clouages relatifs subtils ;
-  - les sacrifices dont le gain arrive après 10 demi-coups.
-- La SEE ignore les clouages et les échecs.
+**Patterns not recognised**
+- Patterns are detected statically (SEE, rays) on the first 3 moves of a line.
+- Not recognised:
+  - deflection, decoy, interference, zwischenzug, blockade;
+  - stalemate as a resource;
+  - theoretical endgames (opposition, Lucena, Philidor);
+  - mates other than the back-rank mate;
+  - subtle relative pins;
+  - sacrifices whose gain comes after 10 plies.
+- SEE ignores pins and checks.
 
-**Points attendus selon le classement**
-- Win% ne dépend que de l'évaluation, pas du classement des joueurs : aucune source publiée avec des coefficients
-  réutilisables n'a été trouvée. Le point d'extension est décrit dans `docs/CLASSIFICATION.md`.
+**Expected points by rating**
+- Win% depends only on the evaluation, not on the players' ratings: no published source with reusable
+  coefficients was found. The extension point is described in `docs/CLASSIFICATION.md`.
 
-**Hors ligne**
-- Une fois le site chargé, il s'installe (PWA) et les analyses déjà faites se consultent sans réseau, moteur
-  compris. La synchronisation et les explications par IA (sauf modèle local) demandent une connexion.
+**Offline**
+- Once loaded, the site installs as a PWA, and reviews already computed open without a network, engine included.
+  Syncing and AI explanations (except with a local model) need a connection.
 
-**Explications par IA**
-- Le texte est rejeté s'il cite un coup, une case ou une pièce absents des faits. En revanche, le
-  raisonnement stratégique général n'est pas vérifiable automatiquement : une phrase plausible mais fausse reste
-  possible.
-- Chaque demande est facturée par le fournisseur sur le compte de l'utilisateur ; le site n'affiche pas ce coût.
-- Une clé gardée dans le navigateur reste lisible par une extension ou un script malveillant de ce navigateur :
-  une clé dédiée avec un plafond de dépense est conseillée.
+**AI explanations**
+- A text is rejected if it cites a move, square or piece absent from the facts. General strategic reasoning can't
+  be checked automatically, though, so a plausible but wrong sentence remains possible.
+- Each request is billed by the provider to the user's account, and the site doesn't show that cost.
+- A key kept in the browser can be read by a malicious extension or script in that browser. Use a dedicated key
+  with a spending cap.
 
-**Statistiques avec peu de parties**
-- Chaque statistique affiche son effectif n.
-- En dessous du seuil minimum (20 par défaut), aucune leçon n'est proposée. Un écart entre deux groupes n'est
-  présenté que si l'intervalle de Wilson le soutient.
-- Avec quelques dizaines de parties, les pourcentages par ouverture ou par cadence restent très bruités.
+**Statistics with few games**
+- Each statistic shows its sample size n.
+- Below the minimum threshold (20 by default), no lesson is offered. A difference between two groups is shown only
+  when the Wilson interval supports it.
+- With a few dozen games, percentages by opening or time control remain very noisy.
 
-**Divers**
-- Les variantes (Chess960, etc.) ne sont pas analysées.
-- Toutes les données restent dans le navigateur (IndexedDB) : vider les données du site les efface. L'export JSON
-  sert de sauvegarde.
+**Other**
+- Variants (Chess960, etc.) are not analysed.
+- All data stays in the browser (IndexedDB), so clearing the site's data erases it. The JSON export serves as a
+  backup.
