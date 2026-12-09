@@ -216,10 +216,6 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
           </header>
           <div className="bilan-body">
             {sbs && <SandboxPanel sb={sb} notation={n} />}
-            {guided && !sbs && (
-              <GuidedBar ply={ply} total={total} keyOnly={keyMode && keyPlies.length > 0} last={guidedLast}
-                onPrev={() => next(-1)} onNext={() => next(1)} onQuit={() => setGuided(false)} onFinish={() => { setGuided(false); setPly(0); }} />
-            )}
             {endCard}
             {guided && explCard}
             {summaryTop && summary}
@@ -261,6 +257,9 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
               <button type="button" className="btn btn-primary bilan-start" onClick={startGuided}>
                 {keyMode ? 'Bilan des coups clés' : 'Démarrer le bilan'}
               </button>
+            ) : guided && !sbs ? (
+              <GuidedBar ply={ply} total={total} keyOnly={keyMode && keyPlies.length > 0} last={guidedLast}
+                onPrev={() => next(-1)} onNext={() => next(1)} onQuit={() => setGuided(false)} onFinish={() => { setGuided(false); setPly(0); }} />
             ) : (
               <nav className="review-nav" aria-label="Navigation dans la partie">
                 <button type="button" className="btn nav-btn" onClick={() => setPly(0)} aria-label="Début (flèche haut)">⏮</button>

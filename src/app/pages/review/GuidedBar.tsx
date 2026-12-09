@@ -1,4 +1,5 @@
-// Revue pas à pas : la partie se déroule coup par coup, l'explication du coup s'affiche juste en dessous.
+// Revue pas à pas : la partie se déroule coup par coup. Ces commandes remplacent la barre de navigation du bas
+// (⏮ ◀ ▶ ⏭) tant que la revue dure : une seule barre pour avancer.
 import { useEffect, useRef } from 'react';
 import { scrollBelowHeader } from '../../hooks';
 
@@ -18,10 +19,10 @@ export function GuidedBar({ ply, total, keyOnly, last, onPrev, onNext, onQuit, o
     return () => cancelAnimationFrame(id);
   }, []);
   return (
-    <section ref={boxRef} className="card guided" aria-label="Revue pas à pas">
-      <div className="row-between">
+    <section ref={boxRef} className="guided" aria-label="Revue pas à pas">
+      <div className="row-between small">
         <p className="guided-title">Revue pas à pas{keyOnly ? ' · coups clés' : ''}</p>
-        <span className="num dim small" aria-live="polite">Coup {ply}/{total}</span>
+        <span className="num dim" aria-live="polite">Coup {ply}/{total}</span>
       </div>
       <div className="guided-progress" aria-hidden="true"><span style={{ width: `${total ? (ply / total) * 100 : 0}%` }} /></div>
       <div className="row gap">
