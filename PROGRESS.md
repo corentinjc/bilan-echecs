@@ -171,6 +171,11 @@ Dernière mise à jour : 2026-12-09.
   4,25 (4,39 en validation croisée), biais +0,3, 44 % des parties à 3 points près. Le moteur complet à la
   profondeur 16 ne rapproche pas de Chess.com (écart 4,8 sur 83 parties). Détails : `docs/CLASSIFICATION.md` § 4.
   Classification inchangée.
+- **Carte d'explication plus lisible** : « Meilleur coup » joue seulement le coup du moteur à la place du coup de la
+  partie (pastille « Meilleur » sur la case, évaluation de la position d'avant), sans dérouler la suite ; un second
+  clic revient au coup joué. En tête : pastille, coup, catégorie et évaluation ; puis la phrase courte et un encadré
+  « Meilleur coup : Cf3 » avec son évaluation. « Plus de détails » (état mémorisé) déplie les chances de gain et les
+  faits, la suite du meilleur coup (« Voir la suite »), la réfutation et la menace.
 - **Synchronisation automatique à l'ouverture** : dès que le pseudo est connu, le mois en cours est retéléchargé
   (les mois révolus déjà présents ne sont pas redemandés), sans passer par « Synchroniser ». L'état de la
   synchronisation est partagé par toute l'appli : le bouton de l'accueil reprend la synchronisation en cours au lieu

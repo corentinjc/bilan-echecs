@@ -28,10 +28,12 @@ describe('revue de partie (lignes synthétiques)', () => {
     expect(m.facts.hanging.some((h) => h.piece === 'q')).toBe(true);
     const e = explainMove(m, 'fr');
     expect(e.title).toBe('2... Dg5?? — Gaffe');
+    expect(e.head).toBe('2... Dg5??');
     expect(e.short).toMatch(/dame en prise en g5/);
     const miss = explainMove(r.moves[4]!, 'fr');
     expect(miss.short).toMatch(/Fxg5/);
     expect(miss.best).toMatch(/^3\. Fxg5/);
+    expect(miss.bestMove).toBe('Fxg5'); // le meilleur coup seul, sans la suite
   });
   it('calcule précision, comptes et temps', () => {
     expect(r.accuracy.w).not.toBeNull();

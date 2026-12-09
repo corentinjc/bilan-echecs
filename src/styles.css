@@ -287,13 +287,25 @@ table.games td { font-size: .92rem; }
 .evalgraph { display: block; width: 100%; height: 110px; cursor: pointer; }
 .evalgraph-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%); border: 1.5px solid var(--surface); pointer-events: none; }
 
-.explain { padding: .9rem 1rem; display: flex; flex-direction: column; gap: .55rem; }
+.explain { padding: .9rem 1rem; display: flex; flex-direction: column; gap: .65rem; }
 .explain-head { display: flex; gap: .65rem; align-items: center; }
-.explain-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
-.explain-short { margin: 0; }
+.explain-title { flex: 1; min-width: 0; font-size: 1.15rem; font-weight: 800; margin: 0; line-height: 1.25; }
+.explain-move { font-family: var(--font-mono); font-weight: 600; }
+.explain-short { margin: 0; font-size: 1.02rem; line-height: 1.45; }
+.explain-best { display: flex; align-items: center; gap: .55rem; padding: .5rem .65rem; border-radius: 8px; background: color-mix(in srgb, var(--c-best) 14%, transparent); }
+.explain-best > span:first-of-type { flex: 1; }
+.eval-chip { flex: none; font-size: .8rem; font-weight: 800; padding: .15rem .45rem; border-radius: 4px; background: var(--eval-white); color: #1b1f24; }
+.eval-chip.is-black { background: var(--eval-black); color: #f2f2ee; box-shadow: inset 0 0 0 1px var(--border); }
 .explain-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
-.explain-why { border-top: 1px solid var(--border); padding-top: .55rem; display: flex; flex-direction: column; gap: .35rem; }
-.explain-why ul { padding-left: 1.1rem; list-style: disc; margin: 0; }
+.explain-actions .btn { flex: 1 1 0; justify-content: center; }
+.explain-toggle { align-self: flex-start; background: none; border: 0; padding: .2rem 0; color: var(--text-dim); font: inherit; font-weight: 700; cursor: pointer; }
+.explain-toggle:hover { color: var(--text); }
+.explain-caret { display: inline-block; transition: transform .15s; }
+.explain-toggle[aria-expanded="true"] .explain-caret { transform: rotate(90deg); }
+.explain-why { border-top: 1px solid var(--border); padding-top: .6rem; display: flex; flex-direction: column; gap: .55rem; }
+.explain-why ul { padding-left: 1.1rem; list-style: disc; margin: 0; display: flex; flex-direction: column; gap: .2rem; }
+.explain-why p { margin: 0; }
+.explain-line { display: flex; flex-direction: column; gap: .35rem; }
 .explain-source { margin: 0; }
 
 /* Bandeaux des joueurs */

@@ -26,7 +26,7 @@ import { engineSettings } from '../../lib/engine/settings';
 import { explainMove } from '../../lib/explain/templates';
 import { fmtSan } from '../../lib/notation';
 import { CATEGORY_LABEL } from '../../lib/explain/labels';
-import { fmtDate, fmtTimeControl, OUTCOME_LABEL, END_REASON_LABEL, opponent, playSan } from '../format';
+import { fmtDate, fmtEval, fmtTimeControl, OUTCOME_LABEL, END_REASON_LABEL, opponent, playSan } from '../format';
 import type { Category, Color, MoveReview } from '../../lib/types';
 
 const RETRY_CATEGORIES: Category[] = ['inaccuracy', 'mistake', 'miss', 'blunder'];
@@ -98,8 +98,9 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
         else if (e.key === 'f' || e.key === 'F') setFlip((f) => !f);
         return;
       }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); if (pv.preview) pv.step(-1); else next(-1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); if (pv.preview) pv.step(1); else next(1); }
+      const line = pv.preview && pv.preview.kind !== 'best'; // le meilleur coup seul n'a pas de suite à parcourir
+      if (e.key === 'ArrowLeft') { e.preventDefault(); if (line) pv.step(-1); else next(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); if (line) pv.step(1); else next(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); setPly(0); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); setPly(total); }
       else if (e.key === 'f' || e.key === 'F') setFlip((f) => !f);
@@ -132,15 +133,20 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
     if (hint?.arrow) arrows.push({ ...hint.arrow, kind: 'best' });
     const b = sbs.mode === 'explore' ? sb.live?.lines[0]?.uci[0] : undefined;
     if (b) arrows.push({ from: b.slice(0, 2), to: b.slice(2, 4), kind: 'line' });
-  } else if (p) { if (p.idx === 0 && p.moves[0]) arrows.push({ from: p.moves[0].from, to: p.moves[0].to, kind: p.kind === 'best' ? 'best' : 'threat' }); }
+  } else if (p) { if (p.idx === 0 && p.moves[0]) arrows.push({ from: p.moves[0].from, to: p.moves[0].to, kind: p.kind === 'refutation' ? 'threat' : 'best' }); }
   else if (move) {
     if (move.bestUci && move.bestUci !== move.uci && !['book', 'forced', 'best'].includes(move.category) && move.loss >= 0.02)
       arrows.push({ from: move.bestUci.slice(0, 2), to: move.bestUci.slice(2, 4), kind: 'best' });
     if (threat) { const t = playSan(move.fenAfter, move.facts.refutation.slice(0, 1))[0]; if (t) arrows.push({ from: t.from, to: t.to, kind: 'threat' }); }
   }
   const lastMove = sbs ? (sMove ? { from: sMove.from, to: sMove.to } : null) : p ? (pMove ? { from: pMove.from, to: pMove.to } : null) : played ? { from: played.from, to: played.to } : null;
-  const icon = sbs ? (sb.verdict && sMove ? { square: sMove.to, category: sb.verdict.category } : null) : !p && move && played ? { square: played.to, category: move.category } : null;
-  const ev = sbs ? sandboxEval(sb) ?? (sbs.mode === 'retry' && !sbs.moves.length ? evals?.[sbs.startPly] ?? null : null) : !p && evals ? evals[ply] ?? null : null;
+  const bestShown = p?.kind === 'best' && pMove ? pMove : null; // meilleur coup joué à la place du coup de la partie
+  const icon = sbs ? (sb.verdict && sMove ? { square: sMove.to, category: sb.verdict.category } : null)
+    : bestShown ? { square: bestShown.to, category: 'best' as const }
+    : !p && move && played ? { square: played.to, category: move.category } : null;
+  // Évaluation après le meilleur coup : celle de la position d'avant (le moteur y joue ce coup).
+  const ev = sbs ? sandboxEval(sb) ?? (sbs.mode === 'retry' && !sbs.moves.length ? evals?.[sbs.startPly] ?? null : null)
+    : bestShown ? evals?.[ply - 1] ?? null : !p && evals ? evals[ply] ?? null : null;
   const opp = opponent(game);
   const summaryTop = !guided && !sbs && !p && ply === 0;
   const graph = evals && <EvalGraph wins={evals.map((e) => e.win)} moves={review?.moves ?? []} ply={ply} onSelect={setPly} division={review?.division ?? null} />;
@@ -161,9 +167,12 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
   const shownPly = sbs ? sbs.startPly : ply;
   const explCard = move && expl && !sbs ? (
     <ExplanationCard move={move} explanation={expl} active={p?.kind ?? (threat ? 'threat' : null)}
-      onBest={() => pv.start('best', 'Meilleure ligne', move.fenBefore, playSan(move.fenBefore, move.facts.bestLine.length ? move.facts.bestLine : [move.bestSan ?? '']))}
+      evalPlayed={evals?.[ply]?.text ? fmtEval(evals[ply]!.text) : null}
+      evalBest={evals?.[ply - 1]?.text ? fmtEval(evals[ply - 1]!.text) : null}
+      onBest={() => { setThreat(false); if (p?.kind === 'best') pv.stop(); else pv.start('best', 'Meilleur coup', move.fenBefore, playSan(move.fenBefore, [move.bestSan ?? ''])); }}
+      onLine={() => { setThreat(false); if (p?.kind === 'line') pv.stop(); else pv.start('line', 'Suite du meilleur coup', move.fenBefore, playSan(move.fenBefore, move.facts.bestLine.length ? move.facts.bestLine : [move.bestSan ?? ''])); }}
       onThreat={() => { pv.stop(); setThreat(!threat); }}
-      onRefutation={() => pv.start('refutation', 'Réfutation', move.fenAfter, playSan(move.fenAfter, move.facts.refutation))}
+      onRefutation={() => p?.kind === 'refutation' ? pv.stop() : pv.start('refutation', 'Réfutation', move.fenAfter, playSan(move.fenAfter, move.facts.refutation))}
       sourceNote={llmNote(llm)}
       extra={RETRY_CATEGORIES.includes(move.category) && move.bestUci
         ? <button type="button" className="btn" onClick={() => retry(move)}>Réessayer</button> : null} />
@@ -177,7 +186,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
       <span className="dim">{end.kind === 'checkmate' ? `${(end.winner === 'w' ? game.white : game.black).username} gagne la partie` : 'partie nulle'}</span>
     </p>
   );
-  const boardLabel = `Échiquier, ${sbs ? `${sbs.mode === 'retry' ? 'réessayer' : 'exploration libre'}${sMove ? `, après ${fmtSan(sMove.san, n)}` : ''}` : p ? `${p.label}, coup ${p.idx} sur ${p.moves.length}` : ply === 0 ? 'position initiale' : `après ${fmtSan(played!.san, n)}${move ? ` (${CATEGORY_LABEL[move.category]})` : ''}`}`;
+  const boardLabel = `Échiquier, ${sbs ? `${sbs.mode === 'retry' ? 'réessayer' : 'exploration libre'}${sMove ? `, après ${fmtSan(sMove.san, n)}` : ''}` : bestShown ? `meilleur coup ${fmtSan(bestShown.san, n)}` : p ? `${p.label}, coup ${p.idx} sur ${p.moves.length}` : ply === 0 ? 'position initiale' : `après ${fmtSan(played!.san, n)}${move ? ` (${CATEGORY_LABEL[move.category]})` : ''}`}`;
 
   return (
     <div className="review">
@@ -201,7 +210,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
             onTouchEnd={(e) => {
               const s = touch.current, t = e.changedTouches[0]!; touch.current = null;
               if (!s) return; const dx = t.clientX - s.x, dy = t.clientY - s.y;
-              if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { if (p) pv.step(dx < 0 ? 1 : -1); else next(dx < 0 ? 1 : -1); }
+              if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) { if (p && p.kind !== 'best') pv.step(dx < 0 ? 1 : -1); else next(dx < 0 ? 1 : -1); }
             }}>
             {evals && <EvalBar win={ev?.win ?? 50} text={ev?.text ?? null} orientation={orientation} horizontal={mobile} />}
             <Board id="review" fen={fen} orientation={orientation} lastMove={lastMove} icon={icon} arrows={arrows} label={boardLabel}
@@ -224,7 +233,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
             {endCard}
             {guided && explCard}
             {summaryTop && summary}
-            {p && (
+            {p && p.kind !== 'best' && (
               <div className="card preview-bar" role="status">
                 <span><strong>{p.label}</strong> <span className="num dim">{p.idx}/{p.moves.length}</span></span>
                 <div className="row gap">

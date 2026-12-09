@@ -4,10 +4,12 @@ import { fmtLine, fmtSan, PIECE_FR, type Notation } from '../notation';
 import { CATEGORY_LABEL, CATEGORY_NAG, MOTIF_LABEL } from './labels';
 
 export type Explanation = {
-  title: string; // « 14. Cxe5 — Gaffe »
+  title: string; // « 14. Cxe5?? — Gaffe »
+  head: string; // « 14. Cxe5?? » (le nom de la catégorie s'affiche à part)
   short: string; // une phrase
   why: string[]; // phrases de « Pourquoi ? »
-  best: string | null; // « Meilleur coup » avec sa ligne
+  bestMove: string | null; // le meilleur coup seul (« Cf3 »), comme le montre le bouton « Meilleur coup »
+  best: string | null; // suite du meilleur coup (ligne du moteur), dans « Plus de détails »
   refutation: string | null; // ligne de réfutation
   source: 'template' | 'claude';
 };
@@ -98,10 +100,13 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function explainMove(m: MoveReview, n: Notation = 'fr'): Explanation {
   const showBest = m.bestSan && m.uci !== m.bestUci && m.category !== 'book' && m.category !== 'forced';
+  const head = `${moveNumber(m.ply)} ${fmtSan(m.san, n)}${CATEGORY_NAG[m.category] ?? ''}`;
   return {
-    title: `${moveNumber(m.ply)} ${fmtSan(m.san, n)}${CATEGORY_NAG[m.category] ?? ''} — ${CATEGORY_LABEL[m.category]}`,
+    title: `${head} — ${CATEGORY_LABEL[m.category]}`,
+    head,
     short: shortText(m, n),
     why: whyText(m, n),
+    bestMove: showBest ? fmtSan(m.bestSan!, n) : null,
     best: showBest ? fmtLine(m.facts.bestLine.length ? m.facts.bestLine : [m.bestSan!], m.ply, n, 6) : null,
     refutation: m.facts.refutation.length && m.loss >= 0.05 ? fmtLine(m.facts.refutation, m.ply + 1, n, 6) : null,
     source: 'template',

@@ -1,8 +1,9 @@
-// Lecture animée d'une ligne (meilleure ligne, réfutation) au-dessus de la partie.
+// Lecture animée d'une ligne (suite du meilleur coup, réfutation) au-dessus de la partie. « best » montre le
+// meilleur coup seul, joué d'emblée sur l'échiquier, sans la suite.
 import { useEffect, useState } from 'react';
 import type { Move } from 'chess.js';
 
-export type Preview = { kind: 'best' | 'refutation'; label: string; startFen: string; moves: Move[]; idx: number; playing: boolean };
+export type Preview = { kind: 'best' | 'line' | 'refutation'; label: string; startFen: string; moves: Move[]; idx: number; playing: boolean };
 
 export function usePreview() {
   const [p, setP] = useState<Preview | null>(null);
@@ -14,7 +15,8 @@ export function usePreview() {
   }, [p]);
   return {
     preview: p,
-    start: (kind: Preview['kind'], label: string, startFen: string, moves: Move[]) => setP({ kind, label, startFen, moves, idx: 0, playing: true }),
+    start: (kind: Preview['kind'], label: string, startFen: string, moves: Move[]) =>
+      setP(kind === 'best' ? { kind, label, startFen, moves, idx: moves.length, playing: false } : { kind, label, startFen, moves, idx: 0, playing: true }),
     step: (d: number) => p && setP({ ...p, playing: false, idx: Math.max(0, Math.min(p.moves.length, p.idx + d)) }),
     replay: () => p && setP({ ...p, idx: 0, playing: true }),
     stop: () => setP(null),

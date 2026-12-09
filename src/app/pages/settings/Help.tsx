@@ -30,6 +30,7 @@ export function Help({ settings: s }: { settings: Settings }) {
         <Topic title="Revue d'une partie">
           <ul>
             <li>Flèche verte : meilleur coup. Flèche rouge : menace adverse (« Montrer la menace »).</li>
+            <li>« Meilleur coup » joue le coup du moteur à la place du vôtre, sans la suite ; cliquez à nouveau pour revenir. « Plus de détails » déplie les chances de gain, les faits, la suite du meilleur coup et la réfutation.</li>
             <li>« Coups clés » limite la navigation aux gaffes, erreurs, manqués, brillants et excellents coups. « Point de vue » passe au camp adverse.</li>
             <li>« Réessayer » rejoue un coup raté : l'essai est jugé avec les mêmes seuils que la classification ; la perte se compte en points de probabilité de gain. Jusqu'à trois indices.</li>
             <li>« Explorer » : jouez pour les deux camps depuis la position affichée, avec l'évaluation en direct. Rien n'est enregistré.</li>
