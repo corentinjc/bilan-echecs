@@ -452,10 +452,12 @@ caption.left { text-align: left; padding: .3rem 0; }
   .score-big { font-size: 1.1rem; }
   /* Carte de chaleur : une ligne par ouverture, son nom au-dessus de ses cases (une par tranche d'Elo). */
   .heat, .heat thead, .heat tbody { display: block; width: 100%; }
+  .heat { overflow-x: clip; } /* WebKit compte les espaces de la grille en trop dans la largeur défilable. */
   .heat tr { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: 3px; }
-  .heat thead th { font-size: .66rem; line-height: 1.2; }
+  .heat thead th { font-size: .64rem; line-height: 1.2; }
+  .heat .bk-hi, .heat .pct-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
   .heat thead th:first-child { display: none; }
-  .heat th, .heat td { white-space: normal; padding: .3rem .1rem; text-align: center; font-size: .72rem; min-width: 0; }
+  .heat th, .heat td { position: relative; white-space: normal; padding: .3rem .1rem; text-align: center; font-size: .72rem; min-width: 0; }
   .heat tbody th[scope="row"] { grid-column: 1 / -1; padding: .55rem 0 .2rem; font-size: .85rem; }
   .explorer { flex-direction: column; }
   .mini-board { width: min(320px, 100%); align-self: center; }

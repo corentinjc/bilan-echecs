@@ -11,10 +11,12 @@ const mb = Number(process.argv[3] ?? 800);
 const url = `https://database.lichess.org/standard/lichess_db_standard_rated_${month}.pgn.zst`;
 
 const SPEEDS = { Bullet: 'bullet', Blitz: 'blitz', Rapid: 'rapid' };
-// Mêmes bornes que l'explorateur d'ouvertures de Lichess ; tranche = moyenne des deux classements.
-const BRACKETS = [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500];
+// Bornes de l'explorateur d'ouvertures de Lichess, avec trois tranches de plus sous 1000 (< 600, 600–799,
+// 800–999) ; tranche = moyenne des deux classements.
+const BRACKETS = [0, 600, 800, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500];
 const bracketOf = (elo) => { let k = 0; for (let i = 0; i < BRACKETS.length; i++) if (elo >= BRACKETS[i]) k = i; return k; };
-const TOP = { families: 25, openings: 40, first: 8, two: 20 };
+// Assez de familles et de variantes pour que la page garde de longues listes une fois ouvertures et défenses séparées.
+const TOP = { families: 50, openings: 80, first: 8, two: 20 };
 
 /** cellule[speed][bracket] = { n, w, d, b, families: Map, openings: Map, first: Map, two: Map } */
 const cells = {};

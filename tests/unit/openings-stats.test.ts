@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Game } from '../../src/lib/chesscom/parse';
 import type { MoveFacts, MoveReview } from '../../src/lib/types';
 import { byTimeClassAndColor, openingErrors, openingTree, weakOpenings } from '../../src/lib/stats/openings';
-import { bracketLabel, EloDataSchema, matrix, rowsOf, whiteScore } from '../../src/lib/stats/eloOpenings';
+import { bracketLabel, EloDataSchema, isDefense, matrix, rowsOf, whiteScore } from '../../src/lib/stats/eloOpenings';
 import { parseHash, statsHref } from '../../src/app/hooks';
 
 let seq = 0;
@@ -110,6 +110,12 @@ describe('ouvertures par tranche d’Elo (données Lichess)', () => {
     expect(m.map((r) => [r.name, r.total])).toEqual([['Italian Game', 60], ['Sicilian Defense', 30]]);
     expect(m[1]!.cells[1]).toBeNull();
     expect(m[0]!.cells[2]).toBeNull();
+  });
+  it('défenses séparées des ouvertures, d’après le nom de la famille', () => {
+    expect(['Sicilian Defense', 'Petrov\'s Defense: Classical', 'Owen Defence', 'Italian Game', 'Queen\'s Gambit Declined', 'Englund Gambit', 'Italian Game: Defense X'].map(isDefense))
+      .toEqual([true, true, true, false, false, false, false]);
+    expect(matrix(data, 'blitz', 'families', 12, isDefense).map((r) => r.name)).toEqual(['Sicilian Defense']);
+    expect(matrix(data, 'blitz', 'families', 12, (n) => !isDefense(n)).map((r) => r.name)).toEqual(['Italian Game']);
   });
 });
 

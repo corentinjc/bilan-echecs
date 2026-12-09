@@ -47,14 +47,21 @@ export function bracketLabel(brackets: number[], k: number): string {
 /** Score des Blancs (victoire = 1, nulle = ½). */
 export const whiteScore = (r: Pick<EloRow, 'n' | 'w' | 'd'>) => (r.n ? (r.w + r.d / 2) / r.n : null);
 
+/**
+ * Défense = famille dont le nom (partie avant « : ») contient « Defense » ou « Defence », d'après la nomenclature
+ * des ouvertures de Lichess. Règle de nommage, pas de théorie : « Queen's Gambit Declined » ou « Englund Gambit »,
+ * jouées par les Noirs, restent du côté des ouvertures.
+ */
+export const isDefense = (name: string) => /\bDefen[cs]e\b/i.test(name.split(':')[0]!);
+
 export type MatrixRow = { name: string; cells: (EloRow | null)[]; total: number };
 
 /**
  * Matrice ouverture × tranche pour une cadence : les `top` familles (ou premiers coups) les plus jouées toutes
- * tranches confondues, avec leur ligne dans chaque tranche (null si absente du classement de la tranche).
+ * tranches confondues (parmi celles que `keep` retient), avec leur ligne dans chaque tranche (null si absente du classement de la tranche).
  */
-export function matrix(data: EloData, speed: Speed, view: Extract<EloView, 'families' | 'first'>, top = 12): MatrixRow[] {
-  const per = data.speeds[speed].map((_, k) => rowsOf(data, speed, k, view).rows);
+export function matrix(data: EloData, speed: Speed, view: Extract<EloView, 'families' | 'first'>, top = 12, keep: (name: string) => boolean = () => true): MatrixRow[] {
+  const per = data.speeds[speed].map((_, k) => rowsOf(data, speed, k, view).rows.filter((r) => keep(r.name)));
   const totals = new Map<string, number>();
   for (const rows of per) for (const r of rows) totals.set(r.name, (totals.get(r.name) ?? 0) + r.n);
   return [...totals].sort((a, b) => b[1] - a[1]).slice(0, top)

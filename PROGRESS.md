@@ -83,7 +83,8 @@ Dernière mise à jour : 2026-12-09.
   - `#/stats/details` : tableaux restants (écart de classement, longueur, jour, heure, fins de partie, sections
     analysées) ;
   - `#/niveaux` : ouvertures les plus jouées et résultats (Blancs, nulles, Noirs) par cadence et tranche d'Elo
-    Lichess, matrice popularité ou score selon la tranche. Source : base ouverte Lichess (CC0), 2 472 816 parties
+    Lichess (11 tranches, de < 600 à ≥ 2500), ouvertures et défenses séparées, matrice popularité ou score selon
+    la tranche. Source : base ouverte Lichess (CC0), 2 472 816 parties
     du 1er novembre 2026 lues dans les 800 premiers Mo de l'archive ; plus petite case : rapide ≥ 2500
     (735 parties). Exception à la règle « seule source Chess.com » consignée dans `CLAUDE.md`.
 
@@ -112,13 +113,20 @@ Dernière mise à jour : 2026-12-09.
   propos » par le pied de page), pastille du nombre de parties en file ; liste des parties en cartes sous 720 px ;
   filtres sur deux colonnes, champs en 16 px (pas de zoom iOS). Revue : onglets masqués, lien « ‹ Parties »,
   échiquier bord à bord, commandes de navigation fixées en bas ; en paysage, l'échiquier prend la hauteur.
-- **Mobile : largeur de l'écran, application figée** (ce commit) : plus aucun défilement horizontal sous 900 px
+- **Mobile : largeur de l'écran, application figée** (commit 97716c3) : plus aucun défilement horizontal sous 900 px
   (rubriques et vues des statistiques en pastilles sur plusieurs lignes, en-têtes de tableaux repliés, cases
   du tableau cadence × couleur resserrées ; carte de chaleur « Par niveau » sous 720 px : nom de l'ouverture
   au-dessus d'une rangée de cases, rôles ARIA de tableau explicites). Application figée : `overscroll-behavior:
   none` (pas de rebond), `overflow-x: clip`, `touch-action: pan-x pan-y` et `maximum-scale=1, user-scalable=no`
   (pas de zoom), pincement iOS bloqué (`gesturestart`), ni sélection ni menu d'appui long hors champs, notation
   et textes. Vérifié en WebKit iPhone 15 (393 px) sur les 18 pages : aucun élément ne défile ni ne dépasse.
+- **« Par niveau » : défenses à part, tranches basses** (ce commit) : tranches `< 600`, `600–799`, `800–999`
+  ajoutées sous 1000 (11 tranches, données régénérées sur le même échantillon de 2 472 816 parties ; plus petites
+  cases basses : bullet < 600, 369 parties ; blitz < 600, 1 770 ; rapide < 600, 3 812). Familles et variantes
+  rangées en deux tableaux, « Ouvertures » et « Défenses » (nom Lichess contenant « Defense », règle affichée
+  sur la page ; le gambit dame refusé reste une ouverture), idem pour la carte de chaleur (12 de chaque) ; le
+  script garde 50 familles et 80 variantes par case. Sur mobile, en-têtes de tranche réduits à la borne basse et
+  signe % masqués (lus par les lecteurs d'écran).
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
