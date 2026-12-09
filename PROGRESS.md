@@ -134,12 +134,22 @@ Dernière mise à jour : 2026-12-09.
   libellé de l'échiquier complété pour les lecteurs d'écran. Pastilles ramenées dans la case sur la colonne et
   la rangée du bord (plus coupées) ; à gauche si la case porte déjà l'icône du coup. Détection : `boardEnding`
   (`src/lib/chess/ending.ts`, chess.js).
-- **« Par niveau » : tri par taux de victoire** (ce commit) : sélecteur « Trier par » (plus jouées / meilleur taux
+- **« Par niveau » : tri par taux de victoire** (commit 1b1c589) : sélecteur « Trier par » (plus jouées / meilleur taux
   de victoire). Taux = victoires des Blancs pour les ouvertures et les coups, des Noirs pour les défenses (nulles
   non comptées), calculé sur toutes les lignes gardées par le script (50 familles, 80 variantes, 8 premiers coups,
   20 débuts) avant de couper à 20 ou 30 ; lignes de moins de 200 parties en fin de liste, à taux égal la plus
   jouée d'abord (`sortRows`, `src/lib/stats/eloOpenings.ts`). Règle rappelée sous chaque tableau, colonne triée
   signalée par `aria-sort`. Carte de chaleur inchangée.
+- **Apparence plus proche des pages de Chess.com** (ce commit), relevés faits sur les pages publiques
+  (archive des parties, statistiques) : sections à fond translucide et coins de 5 px sans ombre, boutons en
+  dégradé (vert foncé pour l'action principale, contraste AA du texte blanc), en-têtes de tableau en barre,
+  lignes alternées, pendules blanche et sombre, échiquier vert (#ebecd0 / #739552). Titres de page avec icône
+  (`PageTitle`). Historique des parties façon archive : icône de cadence (nos dessins, `CadenceIcon.tsx` :
+  balle, éclair, chronomètre, soleil), joueurs empilés avec carré de couleur et classement, scores 1 / ½ / 0 et
+  pastille carrée (+ − = ×), précision des deux camps (analyse de ce site), coups, date ; même présentation en
+  cartes sur mobile. Vue d'ensemble des statistiques : tableau des cadences (icône, classement et variation,
+  record, bilan, filtre). Styles ajoutés dans `src/styles-lists.css`. Thèmes sombre et clair et largeur mobile
+  vérifiés dans Chrome.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
@@ -166,7 +176,7 @@ Dernière mise à jour : 2026-12-09.
   et plafond de dépense Anthropic.
 
 ## Vérifications
-- `npm test` : 15 fichiers, 111 tests réussis ; `npm run test:engine` : 16 positions sur 16.
+- `npm test` : 15 fichiers, 112 tests réussis ; `npm run test:engine` : 16 positions sur 16.
 - `npm run build` : OK, et `check-bundle` ne trouve aucune clé dans `dist/`.
 - Mobile (Playwright WebKit, iPhone 15 en 393 × 852 avec zones sûres simulées, et 852 × 393 en paysage) :
   aucun débordement horizontal sur Parties, Stats, Niveaux, Exercices, Réglages et Revue ; échiquier, deux

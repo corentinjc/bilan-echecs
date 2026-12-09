@@ -6,6 +6,7 @@ import { fmtSan } from '../../lib/notation';
 import { useApp } from '../store';
 import { TIME_CLASS_LABEL } from '../format';
 import { pct } from './stats/parts';
+import { PageTitle } from '../components/NavIcon';
 
 const VIEWS: { view: EloView; label: string }[] = [
   { view: 'families', label: 'Familles' },
@@ -145,7 +146,7 @@ export function Levels() {
   return (
     <div className="stack">
       <div className="row-between wrap gap">
-        <h1 className="h2">Ouvertures par niveau</h1>
+        <PageTitle icon="levels">Ouvertures par niveau</PageTitle>
         <span className="chip">Données Lichess, hors profil</span>
       </div>
       <div className="card pad stack-s">

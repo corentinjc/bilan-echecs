@@ -1,4 +1,6 @@
 // Icônes du menu, dessinées pour ce projet : pleines, colorées, lisibles à 26 px.
+import type { ReactNode } from 'react';
+
 export type NavIconName = 'games' | 'stats' | 'levels' | 'training' | 'settings' | 'about';
 
 export function NavIcon({ name, size = 26 }: { name: NavIconName; size?: number }) {
@@ -34,4 +36,9 @@ export function NavIcon({ name, size = 26 }: { name: NavIconName; size?: number 
       </>}
     </svg>
   );
+}
+
+/** Titre de page à la manière des en-têtes de Chess.com : icône colorée de la rubrique, puis le titre. */
+export function PageTitle({ icon, children }: { icon: NavIconName; children: ReactNode }) {
+  return <h1 className="page-title"><NavIcon name={icon} size={32} />{children}</h1>;
 }

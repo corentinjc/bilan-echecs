@@ -1,8 +1,9 @@
 // Méthode, limites, attributions et licences.
+import { PageTitle } from '../components/NavIcon';
 export function About() {
   return (
     <div className="stack narrow prose">
-      <h1 className="h2">À propos</h1>
+      <PageTitle icon="about">À propos</PageTitle>
       <p><strong>Site indépendant, non affilié à Chess.com.</strong> Données issues de l'API publique de Chess.com (<a href="https://www.chess.com/news/view/published-data-api" target="_blank" rel="noreferrer noopener">Published-Data API</a>). Aucune connexion à votre compte n'est demandée ni possible.</p>
 
       <h2 className="h3">Méthode</h2>

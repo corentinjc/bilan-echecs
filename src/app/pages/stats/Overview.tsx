@@ -1,4 +1,4 @@
-// Rubriques « Vue d'ensemble » (cartes par cadence comme le panneau des cadences de Chess.com, bilan, coups par
+// Rubriques « Vue d'ensemble » (tableau des cadences comme la page Stats de Chess.com, bilan, coups par
 // catégorie) et « Enseignements », et le tableau cadence × couleur repris dans « Résultats ».
 import type { Group } from '../../../lib/stats/games';
 import { byTimeClassAndColor } from '../../../lib/stats/openings';
@@ -8,6 +8,7 @@ import type { Filters } from '../../../lib/stats/filters';
 import { CATEGORY_LABEL } from '../../../lib/explain/labels';
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { TIME_CLASS_LABEL } from '../../format';
+import { CadenceIcon } from '../../components/CadenceIcon';
 import type { StatsData } from './useStatsData';
 import { Level, Section, WdlBar, pct, type Drill } from './parts';
 
@@ -64,7 +65,7 @@ export function CadenceColorTable({ data, minN, onOpen }: { data: StatsData; min
               const tc = TIME_CLASS_LABEL[r.timeClass] ?? r.timeClass;
               return (
                 <tr key={r.timeClass}>
-                  <th scope="row">{tc}</th>
+                  <th scope="row"><span className="cc-type"><CadenceIcon timeClass={r.timeClass} />{tc}</span></th>
                   <ScoreCell g={r.w} title={`${tc}, avec les Blancs`} minN={minN} onOpen={onOpen} />
                   <ScoreCell g={r.b} title={`${tc}, avec les Noirs`} minN={minN} onOpen={onOpen} />
                   <ScoreCell g={r.all} title={tc} minN={minN} onOpen={onOpen} />
@@ -80,34 +81,40 @@ export function CadenceColorTable({ data, minN, onOpen }: { data: StatsData; min
 
 const signed = (x: number) => (x > 0 ? `+${x}` : x < 0 ? `−${-x}` : '±0');
 
-/** Carte d'une cadence : classement actuel et variation, record, bilan ; « Filtrer » restreint la page à cette cadence. */
-function Card({ c, active, onPick, onOpen }: { c: CadenceCard; active: boolean; onPick: () => void; onOpen: (d: Drill) => void }) {
+/** Ligne d'une cadence, comme le tableau « Stats » de Chess.com : classement actuel et variation, record, bilan ;
+ *  « Filtrer » restreint la page à cette cadence. */
+function CadenceRow({ c, active, onPick, onOpen }: { c: CadenceCard; active: boolean; onPick: () => void; onOpen: (d: Drill) => void }) {
   const tc = TIME_CLASS_LABEL[c.timeClass] ?? c.timeClass;
   return (
-    <li className={`cad-card${active ? ' is-active' : ''}`}>
-      <div className="row-between gap">
-        <h3 className="cad-name">{tc}</h3>
-        <button type="button" className="btn small" aria-pressed={active} onClick={onPick}>
-          {active ? 'Toutes cadences' : `Seulement ${tc.toLowerCase()}`}
+    <tr className={active ? 'is-active' : undefined}>
+      <th scope="row"><span className="cc-type"><CadenceIcon timeClass={c.timeClass} size={28} />{tc}</span></th>
+      <td>
+        {c.current === null ? <span className="small dim">Aucune partie classée</span> : (
+          <span className="cc-rating">
+            <span className="num cad-now">{c.current}</span>
+            {c.delta !== null && (
+              <span className={`num cad-delta ${c.delta > 0 ? 'win' : c.delta < 0 ? 'loss' : 'dim'}`}
+                aria-label={`variation sur la période : ${signed(c.delta)}`}>
+                <span aria-hidden="true">{c.delta > 0 ? '▲' : c.delta < 0 ? '▼' : '■'}</span> {signed(c.delta)}
+              </span>
+            )}
+          </span>
+        )}
+      </td>
+      <td className="num hide-sm">{c.best ?? '—'}</td>
+      <td className="cc-record">
+        <button type="button" className="link-btn left num small" onClick={() => onOpen({ title: tc, uuids: c.record.uuids })}>
+          {c.record.n} partie{c.record.n > 1 ? 's' : ''} · {c.record.w} V · {c.record.d} N · {c.record.l} D
         </button>
-      </div>
-      {c.current === null ? <p className="small dim">Aucune partie classée sur la période.</p> : (
-        <p className="cad-rating">
-          <span className="num cad-now">{c.current}</span>
-          {c.delta !== null && (
-            <span className={`num cad-delta ${c.delta > 0 ? 'win' : c.delta < 0 ? 'loss' : 'dim'}`}
-              aria-label={`variation sur la période : ${signed(c.delta)}`}>
-              <span aria-hidden="true">{c.delta > 0 ? '▲' : c.delta < 0 ? '▼' : '■'}</span> {signed(c.delta)}
-            </span>
-          )}
-          <span className="small dim num">record {c.best}</span>
-        </p>
-      )}
-      <button type="button" className="link-btn left num" onClick={() => onOpen({ title: tc, uuids: c.record.uuids })}>
-        {c.record.n} partie{c.record.n > 1 ? 's' : ''} · {c.record.w} V · {c.record.d} N · {c.record.l} D · score {pct(c.record.score)}
-      </button>
-      <WdlBar v={c.record} label={tc} />
-    </li>
+        <WdlBar v={c.record} label={tc} />
+      </td>
+      <td className="r">
+        <button type="button" className="btn btn-s" aria-pressed={active} onClick={onPick}
+          aria-label={active ? 'Revenir à toutes les cadences' : `Seulement les parties en ${tc.toLowerCase()}`}>
+          {active ? 'Toutes' : 'Filtrer'}
+        </button>
+      </td>
+    </tr>
   );
 }
 
@@ -124,9 +131,12 @@ export function Overview({ data, filters, onFilters, onOpen }: P) {
           <span className="num">{g.total.w} V · {g.total.d} N · {g.total.l} D · score {pct(g.total.score)}</span>
           <span className="grow"><WdlBar v={g.total} label="Toutes les parties" /></span>
         </div>
-        <ul className="cad-cards">
-          {data.cards.map((c) => <Card key={c.timeClass} c={c} active={filters.timeClass === c.timeClass} onPick={() => pick(c.timeClass)} onOpen={onOpen} />)}
-        </ul>
+        <table className="data cc-stats">
+          <thead><tr><th scope="col">Cadence</th><th scope="col">Classement</th><th scope="col" className="hide-sm">Record</th><th scope="col">Bilan</th><th scope="col"><span className="sr-only">Filtre</span></th></tr></thead>
+          <tbody>
+            {data.cards.map((c) => <CadenceRow key={c.timeClass} c={c} active={filters.timeClass === c.timeClass} onPick={() => pick(c.timeClass)} onOpen={onOpen} />)}
+          </tbody>
+        </table>
       </Section>
 
       <Section id="s-cat" title="Vos coups, par catégorie" level={<Level kind="analysed" n={a.games} />}

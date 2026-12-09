@@ -4,6 +4,7 @@ import '@fontsource-variable/nunito';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import './styles.css';
+import './styles-lists.css';
 import { AppProvider } from './app/context';
 import { App } from './app/App';
 

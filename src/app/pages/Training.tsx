@@ -15,6 +15,7 @@ import { reviewHref, useLive } from '../hooks';
 import { Board } from '../components/Board';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { MoveInput } from '../components/MoveInput';
+import { PageTitle } from '../components/NavIcon';
 
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 const pts = (loss: number) => `${(loss * 100).toFixed(1).replace('.', ',')} points`;
@@ -96,7 +97,7 @@ export function Training() {
   };
   const next = () => start(due.find((c) => c.key !== card?.key) ?? null);
 
-  if (!u) return <div className="stack narrow"><h1 className="h2">Entraînement</h1><p>Indiquez d'abord votre pseudo Chess.com sur l'<a href="#/">accueil</a>.</p></div>;
+  if (!u) return <div className="stack narrow"><PageTitle icon="training">Entraînement</PageTitle><p>Indiquez d'abord votre pseudo Chess.com sur l'<a href="#/">accueil</a>.</p></div>;
   if (synced !== u && !cards.length) return <p className="dim" role="status">Préparation des positions…</p>;
 
   const nextDue = cards.length ? Math.min(...cards.map((c) => c.due)) : null;
@@ -107,7 +108,7 @@ export function Training() {
   return (
     <div className="stack">
       <header className="stack-xs">
-        <h1 className="h2">Entraînement</h1>
+        <PageTitle icon="training">Entraînement</PageTitle>
         <p className="small dim">
           Positions de vos parties analysées où vous avez commis une erreur, une gaffe ou un manqué.
           Une position réussie revient dans 1 jour, puis 3, puis à intervalles croissants ; une position manquée revient dans 10 minutes.

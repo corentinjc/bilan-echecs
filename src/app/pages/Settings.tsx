@@ -5,6 +5,7 @@ import { MODES, engineSettings, type Mode } from '../../lib/engine/settings';
 import type { Notation } from '../../lib/notation';
 import { db } from '../../lib/db';
 import { exportAll, importAll } from '../../lib/backup';
+import { PageTitle } from '../components/NavIcon';
 import { LLM_MODEL, LLM_PRICE } from '../../lib/explain/llm';
 
 type NumKey = 'insightMinN' | 'insightMinGap' | 'pressureRatio' | 'winningThreshold';
@@ -77,7 +78,7 @@ export function SettingsPage({ extra }: { extra?: ReactNode }) {
   const lowEnd = engineSettings('rapide').depth !== MODES.rapide.depth;
   return (
     <div className="stack narrow">
-      <h1 className="h2">Réglages</h1>
+      <PageTitle icon="settings">Réglages</PageTitle>
       <fieldset className="card pad stack-s">
         <legend className="h3">Analyse</legend>
         {(Object.keys(MODES) as Mode[]).map((m) => (

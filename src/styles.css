@@ -20,12 +20,19 @@
   --win: #81b64c;
   --loss: #ff7769;
   --draw: #bebdbc;
-  --board-light: #c3ccd8;
-  --board-dark: #6f86a3;
-  --board-hl: rgba(247, 198, 49, .5);
+  --board-light: #ebecd0;
+  --board-dark: #739552;
+  --board-hl: rgba(255, 255, 51, .5);
   --eval-white: #ffffff;
   --eval-black: #403d39;
-  --shadow: 0 2px 0 rgba(0,0,0,.25);
+  --shadow: none;
+  /* Boutons, en-têtes et lignes de tableau relevés sur les pages de Chess.com (dégradés translucides, filets intérieurs). */
+  --btn-bg: linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.05));
+  --btn-bg-hover: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.09));
+  --btn-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 1px 2px rgba(0,0,0,.14), 0 2px 4px rgba(0,0,0,.1);
+  --thead: rgba(0,0,0,.14);
+  --row-alt: rgba(255,255,255,.02);
+  --row-hover: rgba(255,255,255,.05);
   color-scheme: dark;
 }
 [data-theme="light"] {
@@ -45,11 +52,17 @@
   --win: #3d7322;
   --loss: #b3261e;
   --draw: #56524d;
-  --board-light: #dde3ea;
-  --board-dark: #7d90a8;
+  --board-light: #ebecd0;
+  --board-dark: #739552;
   --eval-white: #ffffff;
   --eval-black: #403d39;
   --shadow: 0 1px 2px rgba(0,0,0,.08);
+  --btn-bg: linear-gradient(#ffffff, #f1efec);
+  --btn-bg-hover: linear-gradient(#ffffff, #e6e3df);
+  --btn-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.08);
+  --thead: rgba(0,0,0,.04);
+  --row-alt: rgba(0,0,0,.02);
+  --row-hover: rgba(0,0,0,.045);
   color-scheme: light;
 }
 
@@ -71,18 +84,20 @@ body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; font-we
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 
-.card { background: var(--surface); border: 0; border-radius: 8px; box-shadow: var(--shadow); }
+.card { background: var(--surface); border: 0; border-radius: 5px; box-shadow: var(--shadow); }
 .dim { color: var(--text-dim); }
-.btn { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .8rem; border-radius: 6px; border: 0;
-  background: var(--surface-2); color: var(--text); font-weight: 750; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.28);
+.btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; padding: .3rem .9rem; border-radius: 5px; border: 0;
+  background: var(--btn-bg); color: var(--text); font-weight: 700; cursor: pointer; box-shadow: var(--btn-shadow);
   transition: background .15s, transform .05s; }
-.btn:hover:not(:disabled) { background: var(--surface-3); }
-.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.28); }
+.btn:hover:not(:disabled) { background: var(--btn-bg-hover); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-primary { background: var(--cta); color: #fff; box-shadow: 0 4px 0 var(--cta-edge); text-shadow: 0 1px 0 rgba(0,0,0,.25); }
-.btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--cta) 88%, #fff); }
-.btn-primary:active:not(:disabled) { box-shadow: 0 2px 0 var(--cta-edge); }
-.btn-ghost { background: transparent; }
+/* Vert assombri par rapport à Chess.com pour garder un contraste AA du texte blanc (≥ 4,5:1 sous le texte). */
+.btn-primary { background: linear-gradient(#4c862a, #386a1c); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.2);
+  box-shadow: inset 0 1px 0 rgba(178,224,104,.4), inset 0 -1px 0 var(--cta-edge), 0 1px 2px rgba(0,0,0,.14), 0 2px 4px rgba(0,0,0,.1); }
+.btn-primary:hover:not(:disabled) { background: linear-gradient(#55922f, #3f7421); }
+.btn-ghost { background: transparent; box-shadow: none; }
+.btn-ghost:hover:not(:disabled) { background: var(--row-hover); }
 .btn[aria-pressed="true"] { background: var(--surface-3); box-shadow: inset 0 0 0 2px var(--accent); }
 .input, select.input { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: .45rem .7rem; }
 .chip { display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--border); font-size: .8rem; }
@@ -91,10 +106,13 @@ a { color: inherit; }
 .progress { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .progress > span { display: block; height: 100%; background: var(--accent); transition: width .3s ease; }
 table.data { width: 100%; border-collapse: collapse; }
-table.data th { text-align: left; font-weight: 600; color: var(--text-dim); font-size: .8rem; padding: .4rem .5rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
-table.data td { padding: .45rem .5rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+table.data th { text-align: left; font-weight: 700; color: var(--text-dim); font-size: .8rem; padding: .4rem .5rem; white-space: nowrap; }
+table.data thead th { background: var(--thead); padding: .55rem .5rem; }
+table.data td { padding: .5rem .5rem; border-top: 1px solid var(--row-alt); vertical-align: middle; }
+table.data th.r, table.data td.r { text-align: right; }
 table.data td.num { white-space: nowrap; }
-table.data tbody tr:hover { background: var(--surface-2); }
+table.data tbody tr:nth-child(even) { background: var(--row-alt); }
+table.data tbody tr:hover { background: var(--row-hover); }
 .move-btn { border-radius: 6px; padding: .1rem .35rem; display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; }
 .move-btn:hover { background: var(--surface-2); }
 .move-btn[aria-current="true"] { background: var(--accent); color: var(--accent-ink); }
@@ -283,9 +301,9 @@ table.games td { font-size: .92rem; }
 .playerbar-name { margin: 0; flex: 1; min-width: 0; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avatar { display: inline-grid; place-items: center; flex: none; background: #dcdad6; border-radius: 4px; }
 .avatar-me { box-shadow: 0 0 0 3px var(--accent); }
-.clock { min-width: 7.5rem; text-align: right; font-size: 1.6rem; font-weight: 800; padding: .1rem .7rem; border-radius: 4px;
-  background: var(--surface); color: var(--text-dim); }
-.clock-active { background: #ffffff; color: #1f1d1b; }
+.clock { min-width: 7.5rem; text-align: right; font-size: 1.6rem; font-weight: 800; padding: .1rem .7rem; border-radius: 3px;
+  background: var(--surface); color: var(--text); opacity: .75; }
+.clock-active { background: #ffffff; color: #262421; opacity: 1; }
 
 /* Panneau « Bilan » */
 .bilan { background: var(--surface); border-radius: 8px; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
@@ -298,7 +316,9 @@ table.games td { font-size: .92rem; }
 .bilan-body > .card { background: var(--surface-2); }
 .bilan-body > .card:not(.guided, .preview-bar, .sandbox) { box-shadow: none; }
 .bilan-foot { padding: .8rem 1.1rem 1.1rem; }
-.bilan-start { width: 100%; justify-content: center; min-height: 3.6rem; font-size: 1.45rem; font-weight: 900; border-radius: 8px; }
+.bilan-start { width: 100%; justify-content: center; min-height: 3.6rem; font-size: 1.45rem; font-weight: 900; border-radius: 8px;
+  background: linear-gradient(#6ba743, #4e8a35); box-shadow: inset 0 1px 0 rgba(178,224,104,.5), inset 0 -4px 0 rgba(0,0,0,.18), 0 2px 4px rgba(0,0,0,.2); }
+.bilan-start:hover:not(:disabled) { background: linear-gradient(#74b04a, #56943b); }
 .bilan-tools { justify-content: center; }
 .recap { display: flex; flex-direction: column; gap: .9rem; }
 .bubble-row { display: flex; align-items: flex-end; gap: .7rem; }
@@ -411,13 +431,8 @@ table.data.stats-table tbody th[scope="row"] { font-weight: 400; color: var(--te
 .cat-count { font-size: 1.3rem; font-weight: 900; line-height: 1.1; }
 .cat-name { font-weight: 800; font-size: .85rem; }
 .cat-tile > .small { grid-column: 1 / -1; }
-/* Cartes par cadence (vue d'ensemble) et faits marquants (classement). */
-.cad-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .7rem; }
-.cad-card { display: flex; flex-direction: column; gap: .45rem; padding: .75rem .85rem; border-radius: 10px; background: var(--surface-2); border: 2px solid transparent; }
-.cad-card.is-active { border-color: var(--accent); }
-.cad-name { margin: 0; font-size: 1.05rem; font-weight: 900; }
-.cad-rating { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem; }
-.cad-now { font-size: 1.9rem; font-weight: 900; line-height: 1; }
+/* Classement par cadence (vue d'ensemble) et faits marquants (classement). */
+.cad-now { font-size: 1.35rem; font-weight: 900; line-height: 1; }
 .cad-delta { font-weight: 800; }
 .highlights { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .7rem; }
 .highlights > div { padding: .65rem .8rem; border-radius: 10px; background: var(--surface-2); }

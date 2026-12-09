@@ -9,6 +9,7 @@ import { applyFilters } from '../../lib/stats/filters';
 import { engineSettings, MODES, settingsHash } from '../../lib/engine/settings';
 import { FilterBar, useFilters } from '../components/FilterBar';
 import { QueuePanel } from '../components/QueuePanel';
+import { PageTitle } from '../components/NavIcon';
 import { GameList, GameTable } from './home/GameTable';
 import { useSync } from './home/useSync';
 
@@ -49,7 +50,7 @@ export function Home() {
     <div className="stack">
       <section className="row-between wrap gap">
         <div>
-          <h1 className="h2">Parties de {u}</h1>
+          <PageTitle icon="games">Parties de {u}</PageTitle>
           <p className="dim small num">
             {games ? `${games.length} parties enregistrées sur cet appareil` : 'Chargement…'}
             {sync.result && ` · synchronisé : ${sync.result.newGames} nouvelle${sync.result.newGames > 1 ? 's' : ''}, ${sync.result.skipped} mois déjà à jour${sync.result.rejected ? `, ${sync.result.rejected} partie(s) ignorée(s) (format inattendu)` : ''}`}
