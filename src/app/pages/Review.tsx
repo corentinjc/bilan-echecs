@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../store';
 import { parseHash, reviewHref, scrollBelowHeader, useMediaQuery } from '../hooks';
 import { useReviewData } from './review/data';
-import { usePreview } from './review/usePreview';
+import { usePreview, type Preview } from './review/usePreview';
 import { useSandbox } from './review/useSandbox';
 import { SandboxPanel, sandboxEval } from './review/SandboxPanel';
 import { useAiExplanation } from './review/useAiExplanation';
@@ -45,6 +45,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
   const [keyMode, setKeyMode] = useState(false);
   const [threat, setThreat] = useState(false);
   const [guided, setGuided] = useState(false);
+  const [bestMode, setBestMode] = useState(false); // « Meilleur coup » reste affiché d'un coup à l'autre une fois activé
   const pv = usePreview();
   const sb = useSandbox(engineSettings(settings.mode).depth);
   const viewpoint: Color = view ?? game?.myColor ?? 'w';
@@ -89,13 +90,13 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
         else if (e.key === 'f' || e.key === 'F') setFlip((f) => !f);
         return;
       }
-      const line = pv.preview && pv.preview.kind !== 'best'; // le meilleur coup seul n'a pas de suite à parcourir
+      const line = !!pv.preview; // ligne en lecture : les flèches la parcourent
       if (e.key === 'ArrowLeft') { e.preventDefault(); if (line) pv.step(-1); else next(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); if (line) pv.step(1); else next(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); setPly(0); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); setPly(total); }
       else if (e.key === 'f' || e.key === 'F') setFlip((f) => !f);
-      else if (e.key === 'Escape') { pv.stop(); setThreat(false); }
+      else if (e.key === 'Escape') { pv.stop(); setThreat(false); setBestMode(false); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -112,7 +113,10 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
 
   const orientation: 'white' | 'black' = (viewpoint === 'w') !== flip ? 'white' : 'black';
   const sbs = sb.state;
-  const p = sbs ? null : pv.preview;
+  // Mode « Meilleur coup » : le coup du moteur joué à la place du coup de la partie, sur chaque coup qui en a un.
+  const bestMoves = !sbs && !pv.preview && bestMode && move && base?.bestMove ? playSan(move.fenBefore, [move.bestSan ?? '']) : [];
+  const p: Preview | null = sbs ? null : pv.preview
+    ?? (bestMoves.length ? { kind: 'best', label: 'Meilleur coup', startFen: move!.fenBefore, moves: bestMoves, idx: bestMoves.length, playing: false } : null);
   const pMove = p && p.idx > 0 ? p.moves[p.idx - 1]! : null;
   const sMove = sbs?.moves.length ? sbs.moves[sbs.moves.length - 1]! : null;
   const fen = sbs ? sb.fen! : p ? (pMove ? pMove.after : p.startFen) : replayed.fens[ply]!;
@@ -159,9 +163,9 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
     <ExplanationCard move={move} explanation={expl} active={p?.kind ?? (threat ? 'threat' : null)}
       evalPlayed={evals?.[ply]?.text ? fmtEval(evals[ply]!.text) : null}
       evalBest={evals?.[ply - 1]?.text ? fmtEval(evals[ply - 1]!.text) : null}
-      onBest={() => { setThreat(false); if (p?.kind === 'best') pv.stop(); else pv.start('best', 'Meilleur coup', move.fenBefore, playSan(move.fenBefore, [move.bestSan ?? ''])); }}
+      onBest={() => { setThreat(false); pv.stop(); setBestMode(p?.kind !== 'best'); }}
       onLine={() => { setThreat(false); if (p?.kind === 'line') pv.stop(); else pv.start('line', 'Suite du meilleur coup', move.fenBefore, playSan(move.fenBefore, move.facts.bestLine.length ? move.facts.bestLine : [move.bestSan ?? ''])); }}
-      onThreat={() => { pv.stop(); setThreat(!threat); }}
+      onThreat={() => { pv.stop(); setBestMode(false); setThreat(!threat); }}
       onRefutation={() => p?.kind === 'refutation' ? pv.stop() : pv.start('refutation', 'Réfutation', move.fenAfter, playSan(move.fenAfter, move.facts.refutation))}
       sourceNote={aiNote(ai)}
       extra={(RETRY_CATEGORIES.includes(move.category) && move.bestUci) || (ai.status !== 'off' && ai.status !== 'ok') ? <>

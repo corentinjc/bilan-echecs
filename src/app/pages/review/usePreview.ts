@@ -1,5 +1,5 @@
-// Lecture animée d'une ligne (suite du meilleur coup, réfutation) au-dessus de la partie. « best » montre le
-// meilleur coup seul, joué d'emblée sur l'échiquier, sans la suite.
+// Lecture animée d'une ligne (suite du meilleur coup, réfutation) au-dessus de la partie. Le genre « best » (meilleur
+// coup seul, sans la suite) n'est pas lu ici : Review le dérive de son mode « Meilleur coup », qui suit la navigation.
 import { useEffect, useState } from 'react';
 import type { Move } from 'chess.js';
 
@@ -15,8 +15,8 @@ export function usePreview() {
   }, [p]);
   return {
     preview: p,
-    start: (kind: Preview['kind'], label: string, startFen: string, moves: Move[]) =>
-      setP(kind === 'best' ? { kind, label, startFen, moves, idx: moves.length, playing: false } : { kind, label, startFen, moves, idx: 0, playing: true }),
+    start: (kind: Exclude<Preview['kind'], 'best'>, label: string, startFen: string, moves: Move[]) =>
+      setP({ kind, label, startFen, moves, idx: 0, playing: true }),
     step: (d: number) => p && setP({ ...p, playing: false, idx: Math.max(0, Math.min(p.moves.length, p.idx + d)) }),
     replay: () => p && setP({ ...p, idx: 0, playing: true }),
     stop: () => setP(null),

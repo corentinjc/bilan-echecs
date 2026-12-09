@@ -178,6 +178,9 @@ Dernière mise à jour : 2026-12-09.
   faits, la suite du meilleur coup (« Voir la suite »), la réfutation et la menace.
 - **En-tête du bilan** : titre visible (pastille de résultat, « Défaite par mat contre X »), ligne cadence ·
   date · ouverture, retour « ‹ Parties » aussi sur ordinateur, bouton « Chess.com ↗ » ; icônes seules sur mobile.
+- **« Meilleur coup » reste affiché** : une fois activé, le mode suit la navigation (flèches, liste, graphique,
+  revue pas à pas) et montre le coup du moteur sur chaque coup qui en a un ; « Revenir au coup joué », Échap ou
+  « Montrer la menace » le désactivent. Non mémorisé d'une partie à l'autre.
 - **Revue pas à pas sans doublon** : Précédent / Suivant / Quitter remplacent la barre ⏮ ◀ ▶ ⏭ du bas pendant
   la revue, au lieu d'une seconde carte sous l'échiquier.
 - **Nouveau logo** : une dame blanche (dessin maison) à boule jaune sur le vert des boutons, bord foncé en
