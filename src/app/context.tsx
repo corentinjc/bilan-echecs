@@ -15,6 +15,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => { void queue.start(); }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
+    // Couleur de la barre du navigateur (Android) accordée au thème ; même valeur que --sidebar.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', settings.theme === 'light' ? '#e4e1dc' : '#262522');
     try { localStorage.setItem('theme', settings.theme); } catch { /* stockage indisponible */ }
   }, [settings.theme]);
   const update = async (p: Partial<Settings>) => { for (const [k, v] of Object.entries(p)) await setSetting(db, k, v); };

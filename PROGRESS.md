@@ -93,7 +93,7 @@ Dernière mise à jour : 2026-12-09.
   - Ouvertures : Explorateur, À travailler, Par ouverture, Erreurs d'ouverture (choix de couleur commun) ;
   - Détails : Résultats, Fins de partie, Précision, Erreurs, Temps, Conversion.
 
-- **Statistiques en rubriques** (ce commit), sur le modèle de la page Stats de Chess.com (pages d'aide « What does
+- **Statistiques en rubriques**, sur le modèle de la page Stats de Chess.com (pages d'aide « What does
   my Stats page show? », « Advanced Stats », « Insights ») : une seule rangée de neuf rubriques en haut de page,
   au-dessus des filtres, URL `#/stats/<rubrique>` ; les anciennes adresses `#/stats/resume/…` et
   `#/stats/details/…` mènent à la rubrique équivalente.
@@ -105,6 +105,13 @@ Dernière mise à jour : 2026-12-09.
     (précision, erreurs par phase), Fins de partie (fins, conversion), Temps, Résultats (cadence × couleur,
     groupes), Enseignements.
   - Classements : valeurs de fin de partie fournies par l'API publique ; aucune donnée Chess.com supplémentaire.
+- **Mobile et écran d'accueil** (ce commit) : application installée en plein écran (`viewport-fit=cover`,
+  `apple-mobile-web-app-capable`, barre d'état `black-translucent`, zones sûres `env(safe-area-inset-*)`),
+  icônes PNG 180/192/512 et icône `maskable` (`public/icons/`, dessinées d'après le favicon), `theme-color`
+  accordée au thème. Sous 900 px : barre d'onglets en bas (Parties, Stats, Niveaux, Exercices, Réglages ; « À
+  propos » par le pied de page), pastille du nombre de parties en file ; liste des parties en cartes sous 720 px ;
+  filtres sur deux colonnes, champs en 16 px (pas de zoom iOS). Revue : onglets masqués, lien « ‹ Parties »,
+  échiquier bord à bord, commandes de navigation fixées en bas ; en paysage, l'échiquier prend la hauteur.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
@@ -131,8 +138,11 @@ Dernière mise à jour : 2026-12-09.
   et plafond de dépense Anthropic.
 
 ## Vérifications
-- `npm test` : 12 fichiers, 88 tests réussis ; `npm run test:engine` : 16 positions sur 16.
+- `npm test` : 15 fichiers, 108 tests réussis ; `npm run test:engine` : 16 positions sur 16.
 - `npm run build` : OK, et `check-bundle` ne trouve aucune clé dans `dist/`.
+- Mobile (Playwright WebKit, iPhone 15 en 393 × 852 avec zones sûres simulées, et 852 × 393 en paysage) :
+  aucun débordement horizontal sur Parties, Stats, Niveaux, Exercices, Réglages et Revue ; échiquier, deux
+  barres de joueurs et commandes visibles sans défilement en portrait.
 - Chrome, sur les parties de joueur_test : statistiques, Réessayer, exploration, Réglages (validation des seuils),
   option Claude sans serveur (note « le serveur a répondu 404 », gabarit conservé).
 - Chrome, P2 : entraînement (coup faux → « Manqué », retour à +10 min ; bon coup → « Réussi » ; « Voir la

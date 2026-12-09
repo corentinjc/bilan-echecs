@@ -1,7 +1,7 @@
 // Accueil : pseudo, synchronisation, liste filtrable des parties, analyse par lot.
 import { useMemo, useState } from 'react';
 import { useApp } from '../store';
-import { useLive } from '../hooks';
+import { useLive, useMediaQuery } from '../hooks';
 import { db, latestAnalyses, type Analysis } from '../../lib/db';
 import { checkUsername, ApiError } from '../../lib/chesscom/api';
 import { isAnalysable, type Game } from '../../lib/chesscom/parse';
@@ -9,7 +9,7 @@ import { applyFilters } from '../../lib/stats/filters';
 import { engineSettings, MODES, settingsHash } from '../../lib/engine/settings';
 import { FilterBar, useFilters } from '../components/FilterBar';
 import { QueuePanel } from '../components/QueuePanel';
-import { GameTable } from './home/GameTable';
+import { GameList, GameTable } from './home/GameTable';
 import { useSync } from './home/useSync';
 
 const PAGE = 50;
@@ -24,6 +24,7 @@ export function Home() {
   const [sort, setSort] = useState<Sort>('date');
   const [shown, setShown] = useState(PAGE);
   const { sync, run, stop } = useSync();
+  const narrow = useMediaQuery('(max-width: 720px)');
   const want = engineSettings(settings.mode);
   const hash = settingsHash(want);
 
@@ -100,9 +101,11 @@ export function Home() {
               </button>
             </div>
           </div>
-          <div className="card">
-            <GameTable games={list.slice(0, shown)} analyses={analyses} currentHash={hash} runningUuid={queueStatus.current?.gameUuid ?? null} onAnalyse={(id) => void analyse([id], true)} />
-          </div>
+          {narrow
+            ? <GameList games={list.slice(0, shown)} analyses={analyses} currentHash={hash} runningUuid={queueStatus.current?.gameUuid ?? null} onAnalyse={(id) => void analyse([id], true)} />
+            : <div className="card">
+              <GameTable games={list.slice(0, shown)} analyses={analyses} currentHash={hash} runningUuid={queueStatus.current?.gameUuid ?? null} onAnalyse={(id) => void analyse([id], true)} />
+            </div>}
           {shown < list.length && <button type="button" className="btn self-center" onClick={() => setShown(shown + PAGE)}>Afficher plus ({list.length - shown} restantes)</button>}
         </section>
       )}

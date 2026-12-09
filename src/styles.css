@@ -4,6 +4,8 @@
 :root, [data-theme="dark"] {
   --bg: #312e2b;
   --sidebar: #262522;
+  /* Bande sous la barre d'état iOS : sombre dans les deux thèmes, le texte de la barre étant blanc (black-translucent). */
+  --statusbar: #262522;
   --surface: #262421;
   --surface-2: #3c3a37;
   --surface-3: #4b4845;
@@ -117,15 +119,50 @@ table.data tbody tr:hover { background: var(--surface-2); }
 .main { flex: 1; width: 100%; max-width: 1400px; margin: 0 auto; padding: 1.25rem 24px 2rem; outline: none; }
 .footer { padding: 1rem 16px; text-align: center; }
 .footer p { margin: .15rem 0; }
+/* Zones sûres de l'écran (encoche, barre d'accueil) : non nulles quand l'application installée occupe tout l'écran. */
+:root { --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px); --safe-right: env(safe-area-inset-right, 0px); --tabbar-h: 0px; }
+.statusbar-shim { display: none; }
+.nav-short { display: none; }
+.nav-icon { position: relative; display: inline-flex; }
+.tab-badge { display: none; }
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+button, a, select, input, label { touch-action: manipulation; }
 @media (max-width: 900px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
-  .sidebar { height: auto; flex-direction: row; align-items: center; padding: .4rem .5rem; overflow-x: auto; }
-  .brand { padding: .2rem .4rem; font-size: 1.05rem; }
-  .brand span { display: none; }
-  .sidenav { flex-direction: row; }
-  .sidenav a { font-size: .9rem; padding: .45rem .55rem; gap: .4rem; white-space: nowrap; }
-  .side-foot { margin: 0 0 0 auto; }
-  .main { padding: 1rem 16px 2rem; }
+  /* Mobile : barre d'onglets fixée en bas, contenu sur toute la largeur. */
+  :root { --tabbar-h: 3.6rem; }
+  .shell { grid-template-columns: minmax(0, 1fr); padding-top: var(--safe-top); }
+  .statusbar-shim { display: block; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); z-index: 30;
+    background: color-mix(in srgb, var(--statusbar) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .sidebar { position: fixed; top: auto; bottom: 0; left: 0; right: 0; height: auto; flex-direction: row; align-items: stretch;
+    padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left); gap: 0; border-top: 1px solid var(--border); z-index: 30; }
+  .brand, .side-foot, .sidenav a.nav-desktop { display: none; }
+  .sidenav { flex-direction: row; flex: 1; gap: 0; }
+  .sidenav a { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: .1rem; height: var(--tabbar-h);
+    padding: .3rem .1rem 0; border-radius: 0; font-size: .72rem; font-weight: 800; color: var(--text-dim); user-select: none; -webkit-user-select: none; }
+  .sidenav a:hover { background: transparent; }
+  .sidenav a[aria-current="page"] { background: transparent; color: var(--text); }
+  .sidenav a[aria-current="page"] .nav-icon::after { content: ""; position: absolute; left: 50%; bottom: -.2rem; width: 1.1rem; height: 3px;
+    border-radius: 2px; background: var(--accent); transform: translateX(-50%); }
+  .sidenav a:not([aria-current="page"]) svg { opacity: .8; }
+  .sidenav svg { width: 24px; height: 24px; }
+  .nav-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+  .nav-short { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-badge { display: inline-grid; place-items: center; position: absolute; top: -.35rem; right: -.75rem; min-width: 1.1rem; height: 1.1rem;
+    padding: 0 .25rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .65rem; line-height: 1; }
+  .main { padding: .75rem max(12px, var(--safe-right)) 1.5rem max(12px, var(--safe-left)); }
+  .footer { padding: .5rem 16px calc(var(--tabbar-h) + var(--safe-bottom) + 1rem); }
+  /* Champs à 16 px : iOS n'agrandit plus la page au focus. */
+  .input, select.input, input, select, textarea { font-size: 16px; }
+  .main .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main .filters .filter, .main .filters select { width: 100%; min-width: 0; }
+  .main .filters > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .btn { min-height: 2.5rem; }
+  .btn-s { min-height: 2.2rem; }
+  /* Revue : la barre d'onglets cède la place aux commandes de navigation dans la partie. */
+  .shell[data-route="review"] .sidebar { display: none; }
+  .shell[data-route="review"] { --tabbar-h: 0px; }
 }
 
 .stack { display: flex; flex-direction: column; gap: 1rem; }
@@ -150,6 +187,7 @@ table.data tbody tr:hover { background: var(--surface-2); }
 .error { color: var(--loss); }
 .hero { max-width: 760px; margin: 2rem auto; padding: 2rem; }
 .hero form { margin-top: 1.2rem; }
+@media (max-width: 900px) { .hero { margin: .5rem 0 1rem; padding: 1.25rem 1rem; } }
 .prose p, .prose li { max-width: 70ch; }
 .prose ul { padding-left: 1.2rem; list-style: disc; display: flex; flex-direction: column; gap: .35rem; }
 .prose a { color: var(--accent); }
@@ -167,6 +205,15 @@ table.games td { font-size: .92rem; }
 .color-dot { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; border: 1px solid var(--text-dim); vertical-align: -1px; }
 .color-w { background: #f4f4f0; } .color-b { background: #22262c; }
 @media (max-width: 720px) { .hide-sm { display: none; } }
+.game-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.game-item { display: flex; align-items: center; gap: .5rem; background: var(--surface); border-radius: 8px; box-shadow: var(--shadow); padding-right: .7rem; }
+.game-link { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; padding: .6rem .75rem; text-decoration: none; color: inherit; border-radius: 8px; }
+.game-link:active { background: var(--surface-2); }
+.game-top { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.game-opp { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.game-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-side { flex: none; display: flex; align-items: center; }
+.game-acc { font-size: 1.1rem; display: inline-flex; align-items: center; }
 
 /* Écran de bilan */
 .review { display: flex; flex-direction: column; gap: .9rem; }
@@ -294,18 +341,36 @@ table.data.stats-table tbody th[scope="row"] { font-weight: 400; color: var(--te
 .chart { width: 100%; min-height: 220px; }
 .fen { word-break: break-all; }
 
+.review-back { display: none; }
 @media (max-width: 900px) {
-  .review-grid { grid-template-columns: minmax(0, 1fr); }
-  .review-boardcol { position: static; }
+  .review { gap: .5rem; padding-bottom: calc(4.5rem + var(--safe-bottom)); }
+  .review-head { display: flex; align-items: center; gap: .5rem; }
+  .review-head p { margin: 0; flex: 1; min-width: 0; font-size: .8rem; line-height: 1.35; }
+  .review-back { display: inline-flex; flex: none; margin-left: -.4rem; box-shadow: none; }
+  .review-grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .review-boardcol { position: static; gap: .3rem; }
   .bilan { position: static; max-height: none; }
-  .bilan-body { overflow: visible; }
-  .review-board { flex-direction: column; }
-  .playerbar { padding-left: 0; }
-  .clock { font-size: 1.25rem; min-width: 5.5rem; }
-  .board-wrap { max-width: 100%; width: 100%; }
+  .bilan-head { padding: .45rem 1rem; }
+  .bilan-head h2 { font-size: 1.1rem; }
+  .bilan-head img { width: 22px; height: 22px; }
+  .bilan-body { overflow: visible; padding: .8rem; }
+  /* Échiquier bord à bord : il prend toute la largeur de l'écran. */
+  .review-board { flex-direction: column; gap: 0; margin: 0 calc(-1 * max(12px, var(--safe-right))) 0 calc(-1 * max(12px, var(--safe-left))); }
+  .review-board .evalbar-h { border-radius: 0; border-left: 0; border-right: 0; height: 18px; }
+  .playerbar { padding-left: 0; min-height: 38px; gap: .5rem; }
+  .playerbar .avatar { width: 32px !important; height: 32px !important; }
+  .playerbar .avatar img { width: 26px; height: 26px; }
+  .clock { font-size: 1.15rem; min-width: 4.8rem; padding: .05rem .55rem; }
+  .board-wrap { width: 100%; max-width: min(100%, calc(100dvh - var(--safe-top) - var(--safe-bottom) - 12rem)); align-self: center; border-radius: 0; }
+  /* Commandes de navigation (ou « Démarrer le bilan ») fixées en bas, au-dessus de la barre d'accueil. */
+  .bilan-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--sidebar); border-top: 1px solid var(--border);
+    padding: .45rem max(12px, var(--safe-right)) calc(.45rem + var(--safe-bottom)) max(12px, var(--safe-left)); }
+  .bilan-start { min-height: 3rem; font-size: 1.2rem; }
   .nav-btn { min-height: 3rem; }
   .explain-actions .btn { flex: 1 1 calc(50% - .4rem); justify-content: center; min-height: 2.75rem; }
   .movelist-card { max-height: 260px; }
+  .preview-bar .row { width: 100%; }
+  .preview-bar .btn { flex: 1; justify-content: center; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -369,4 +434,8 @@ caption.left { text-align: left; padding: .3rem 0; }
 @media (max-width: 720px) {
   .explorer { flex-direction: column; }
   .mini-board { width: min(320px, 100%); align-self: center; }
+}
+/* Téléphone en paysage : l'échiquier prend toute la hauteur sous les commandes fixées en bas (l'en-tête défile). */
+@media (max-width: 900px) and (orientation: landscape) {
+  .board-wrap { max-width: min(100%, calc(100dvh - var(--safe-bottom) - 4.5rem)); }
 }

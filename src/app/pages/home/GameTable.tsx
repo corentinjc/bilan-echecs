@@ -57,3 +57,40 @@ export function GameTable({ games, analyses, currentHash, runningUuid, onAnalyse
     </div>
   );
 }
+
+/** Liste en cartes pour les écrans étroits : une carte par partie, toute la carte ouvre la revue. */
+export function GameList({ games, analyses, currentHash, runningUuid, onAnalyse }: Props) {
+  return (
+    <ul className="game-list">
+      {games.map((g) => {
+        const o = opponent(g);
+        const a = analyses.get(g.uuid);
+        const mine = a?.accuracy?.[g.myColor] ?? null;
+        const stale = !!a && a.settingsHash !== currentHash;
+        const analysable = isAnalysable(g);
+        return (
+          <li key={g.uuid} className="game-item">
+            <a className="game-link" href={reviewHref(g.uuid)}>
+              <span className="game-top">
+                <span className={`color-dot color-${g.myColor}`} aria-hidden="true" />
+                <span className="sr-only">{g.myColor === 'w' ? 'Blancs' : 'Noirs'} contre </span>
+                <span className="game-opp">{o.username}</span> <span className="dim num small">{o.rating}</span>
+              </span>
+              <span className="game-meta small">
+                <span className={g.outcome === 'aborted' ? 'dim' : g.outcome}>{OUTCOME_LABEL[g.outcome]}</span>
+                <span className="dim"> · {END_REASON_LABEL[g.endReason] ?? g.endReason} · {fmtTimeControl(g)}{g.rated ? '' : ' · amicale'} · <span className="num">{fmtDate(g.endTime)}</span></span>
+              </span>
+            </a>
+            <span className="game-side">
+              {!analysable ? <span className="dim small">{g.rules !== 'chess' ? 'Variante' : 'Sans coups'}</span>
+                : runningUuid === g.uuid ? <span className="small">En cours…</span>
+                : a ? <span className="num game-acc" title={stale ? "Analysée avec d'anciens réglages" : 'Ma précision'}>{fmtPct(mine)}{stale && <span className="chip chip-warn">anciens</span>}</span>
+                : g.analysisStatus === 'queued' ? <span className="dim small">En file</span>
+                : <button type="button" className="btn btn-s" onClick={() => onAnalyse(g.uuid)} aria-label={`Analyser la partie contre ${o.username}`}>Analyser</button>}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

@@ -171,6 +171,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
   return (
     <div className="review">
       <header className="review-head">
+        <a href="#/" className="btn btn-ghost btn-s review-back">‹ Parties</a>
         <p className="dim small">
           {fmtDate(game.endTime)} · {fmtTimeControl(game)} · {OUTCOME_LABEL[game.outcome]} ({END_REASON_LABEL[game.endReason] ?? game.endReason})
           {review?.opening ? ` · ${review.opening.eco} ${review.opening.name}` : game.openingName ? ` · ${game.openingName}` : ''}

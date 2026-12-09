@@ -98,11 +98,10 @@ export function useMediaQuery(q: string): boolean {
   return useSyncExternalStore(sub, () => matchMedia(q).matches, () => false);
 }
 
-/** Fait défiler la page pour que `el` commence juste sous l'en-tête collant (dont la hauteur varie sur mobile). */
+/** Fait défiler la page pour que `el` commence juste sous la barre d'état (application installée en plein écran). */
 export function scrollBelowHeader(el: Element | null | undefined) {
   if (!el) return;
-  // Le menu ne colle en haut que sur mobile (barre horizontale) ; sur ordinateur, il est à gauche.
-  const bar = document.querySelector('.sidebar')?.getBoundingClientRect();
-  const head = bar && bar.width >= window.innerWidth - 1 ? bar.height : 0;
+  // Sur mobile, le menu est en bas ; seule la bande sous la barre d'état (zone sûre) masque le haut de la page.
+  const head = document.querySelector('.statusbar-shim')?.getBoundingClientRect().height ?? 0;
   window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - head - 8) });
 }

@@ -13,12 +13,13 @@ const Review = lazy(() => import('./pages/Review').then((m) => ({ default: m.Rev
 const Levels = lazy(() => import('./pages/Levels').then((m) => ({ default: m.Levels })));
 const Training = lazy(() => import('./pages/Training').then((m) => ({ default: m.Training })));
 
-const NAV: { name: Route['name']; href: string; label: string; icon: NavIconName }[] = [
-  { name: 'home', href: '#/', label: 'Parties', icon: 'games' },
-  { name: 'stats', href: '#/stats', label: 'Statistiques', icon: 'stats' },
-  { name: 'levels', href: '#/niveaux', label: 'Par niveau', icon: 'levels' },
-  { name: 'training', href: '#/entrainement', label: 'Entraînement', icon: 'training' },
-  { name: 'settings', href: '#/reglages', label: 'Réglages', icon: 'settings' },
+// `short` : libellé de la barre d'onglets du bas sur mobile. « À propos » n'y figure pas (lien dans le pied de page).
+const NAV: { name: Route['name']; href: string; label: string; short?: string; icon: NavIconName }[] = [
+  { name: 'home', href: '#/', label: 'Parties', short: 'Parties', icon: 'games' },
+  { name: 'stats', href: '#/stats', label: 'Statistiques', short: 'Stats', icon: 'stats' },
+  { name: 'levels', href: '#/niveaux', label: 'Par niveau', short: 'Niveaux', icon: 'levels' },
+  { name: 'training', href: '#/entrainement', label: 'Entraînement', short: 'Exercices', icon: 'training' },
+  { name: 'settings', href: '#/reglages', label: 'Réglages', short: 'Réglages', icon: 'settings' },
   { name: 'about', href: '#/apropos', label: 'À propos', icon: 'about' },
 ];
 
@@ -36,9 +37,12 @@ export function App({ pages = {} }: { pages?: Partial<Record<Route['name'], () =
       : <Home />
   );
   const active = route.name === 'review' ? 'home' : route.name;
+  const busy = queueStatus.running || queueStatus.pending > 0;
   return (
-    <div className="shell">
+    <div className="shell" data-route={route.name}>
       <a className="skip" href="#main">Aller au contenu</a>
+      {/* Bande sous la barre d'état quand l'application installée occupe tout l'écran (viewport-fit=cover). */}
+      <div className="statusbar-shim" aria-hidden="true" />
       <aside className="sidebar">
         <a href="#/" className="brand" aria-label="Bilan de partie, accueil">
           <img src="/favicon.svg" alt="" width={30} height={30} />
@@ -46,13 +50,17 @@ export function App({ pages = {} }: { pages?: Partial<Record<Route['name'], () =
         </a>
         <nav aria-label="Navigation principale" className="sidenav">
           {NAV.map((n) => (
-            <a key={n.name} href={n.href} aria-current={active === n.name ? 'page' : undefined}>
-              <NavIcon name={n.icon} />{n.label}
+            <a key={n.name} href={n.href} aria-current={active === n.name ? 'page' : undefined} className={n.short ? undefined : 'nav-desktop'}>
+              <span className="nav-icon"><NavIcon name={n.icon} />
+                {n.name === 'home' && busy && <span className="tab-badge num" aria-hidden="true">{queueStatus.pending}</span>}
+              </span>
+              <span className="nav-long">{n.label}</span>
+              {n.short && <span className="nav-short" aria-hidden="true">{n.short}</span>}
             </a>
           ))}
         </nav>
         <div className="side-foot">
-          {(queueStatus.running || queueStatus.pending > 0) && (
+          {busy && (
             <a href="#/" className="chip queue-pill num" title="File d'analyse">
               <span className={queueStatus.running && !queueStatus.paused ? 'pulse' : ''} aria-hidden="true" />
               {queueStatus.paused ? 'En pause' : 'Analyse'} · {queueStatus.pending}
