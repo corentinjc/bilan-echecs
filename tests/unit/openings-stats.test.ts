@@ -114,12 +114,19 @@ describe('ouvertures par tranche d’Elo (données Lichess)', () => {
 });
 
 describe('routes des onglets', () => {
-  it('onglets des statistiques et page par niveau', () => {
-    expect(parseHash('#/stats')).toEqual({ name: 'stats', tab: 'summary' });
-    expect(parseHash('#/stats/ouvertures')).toEqual({ name: 'stats', tab: 'openings' });
-    expect(parseHash('#/stats/details')).toEqual({ name: 'stats', tab: 'details' });
-    expect(parseHash('#/stats/inconnu')).toEqual({ name: 'stats', tab: 'summary' });
+  it('onglets et sous-onglets des statistiques, page par niveau', () => {
+    expect(parseHash('#/stats')).toEqual({ name: 'stats', tab: 'summary', sub: 'overview' });
+    expect(parseHash('#/stats/resume/classement')).toEqual({ name: 'stats', tab: 'summary', sub: 'rating' });
+    expect(parseHash('#/stats/ouvertures')).toEqual({ name: 'stats', tab: 'openings', sub: 'explorer' });
+    expect(parseHash('#/stats/ouvertures/erreurs')).toEqual({ name: 'stats', tab: 'openings', sub: 'errors' });
+    expect(parseHash('#/stats/details/temps')).toEqual({ name: 'stats', tab: 'details', sub: 'time' });
+    expect(parseHash('#/stats/details/erreurs')).toEqual({ name: 'stats', tab: 'details', sub: 'mistakes' });
+    expect(parseHash('#/stats/details/inconnu')).toEqual({ name: 'stats', tab: 'details', sub: 'results' });
+    expect(parseHash('#/stats/inconnu')).toEqual({ name: 'stats', tab: 'summary', sub: 'overview' });
     expect(parseHash('#/niveaux')).toEqual({ name: 'levels' });
     expect(['summary', 'openings', 'details'].map((t) => statsHref(t as 'summary'))).toEqual(['#/stats', '#/stats/ouvertures', '#/stats/details']);
+    expect(statsHref('details', 'time')).toBe('#/stats/details/temps');
+    expect(statsHref('summary', 'overview')).toBe('#/stats');
+    expect(statsHref('summary', 'insights')).toBe('#/stats/resume/enseignements');
   });
 });

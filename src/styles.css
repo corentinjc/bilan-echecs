@@ -321,6 +321,10 @@ table.data.stats-table tbody th[scope="row"] { font-weight: 400; color: var(--te
 .tabs a { padding: .55rem .9rem; text-decoration: none; color: var(--text-dim); font-weight: 800; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; border-radius: 6px 6px 0 0; }
 .tabs a:hover { color: var(--text); background: var(--surface-2); }
 .tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+.subtabs { display: flex; gap: .4rem; overflow-x: auto; padding: .1rem 0 .2rem; }
+.subtabs a { padding: .35rem .8rem; border-radius: 999px; text-decoration: none; color: var(--text-dim); font-weight: 700; font-size: .9rem; white-space: nowrap; background: var(--surface-2); border: 1px solid var(--border); }
+.subtabs a:hover { color: var(--text); }
+.subtabs a[aria-current="page"] { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); }
 .tc-table th[scope="col"] { text-align: left; }
 .tc-table tbody th[scope="row"] { font-weight: 800; vertical-align: top; padding-top: .7rem; }
 .score-cell { vertical-align: top; min-width: 9rem; padding: .5rem .6rem .7rem 0; }

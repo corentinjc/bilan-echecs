@@ -1,10 +1,12 @@
-// Onglet « Résumé » : résultats par cadence et par couleur, coups obtenus par catégorie, enseignements, classement.
+// Onglet « Résumé », en sous-onglets : vue d'ensemble (résultats par cadence et par couleur, coups obtenus par
+// catégorie), enseignements, classement.
 import type { Group } from '../../../lib/stats/games';
 import { byTimeClassAndColor } from '../../../lib/stats/openings';
 import type { Insight } from '../../../lib/stats/insights';
 import { CATEGORY_LABEL } from '../../../lib/explain/labels';
 import { CategoryIcon } from '../../components/CategoryIcon';
 import { TIME_CLASS_LABEL } from '../../format';
+import type { StatsSub } from '../../hooks';
 import type { StatsData } from './useStatsData';
 import { RatingChart } from './charts';
 import { Level, Section, WdlBar, pct, type Drill } from './parts';
@@ -50,8 +52,17 @@ function ScoreCell({ g, title, minN, onOpen }: { g: Group | null; title: string;
   );
 }
 
-export function SummaryTab({ data, minN, onOpen }: { data: StatsData; minN: number; onOpen: (d: Drill) => void }) {
+export function SummaryTab({ data, sub, minN, onOpen }: { data: StatsData; sub: StatsSub; minN: number; onOpen: (d: Drill) => void }) {
   const { g, a } = data;
+  if (sub === 'insights') return <Insights list={data.insights} onOpen={onOpen} />;
+  if (sub === 'rating') {
+    return (
+      <Section id="s-rating" title="Classement" level={<Level kind="games" n={Object.values(g.rating).reduce((s, x) => s + x.length, 0)} />}
+        note="Classement Chess.com après chaque partie classée, tel que fourni par l'API publique.">
+        <RatingChart rating={g.rating} />
+      </Section>
+    );
+  }
   const rows = byTimeClassAndColor(data.games);
   return (
     <>
@@ -99,12 +110,6 @@ export function SummaryTab({ data, minN, onOpen }: { data: StatsData; minN: numb
         )}
       </Section>
 
-      <Insights list={data.insights} onOpen={onOpen} />
-
-      <Section id="s-rating" title="Classement" level={<Level kind="games" n={Object.values(g.rating).reduce((s, x) => s + x.length, 0)} />}
-        note="Classement Chess.com après chaque partie classée, tel que fourni par l'API publique.">
-        <RatingChart rating={g.rating} />
-      </Section>
     </>
   );
 }

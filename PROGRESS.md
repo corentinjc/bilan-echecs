@@ -74,7 +74,7 @@ Dernière mise à jour : 2026-12-09.
     des catégories, grand bouton « Démarrer le bilan » ;
   - aucun fichier de Chess.com : favicon, icônes et avatars (pion cburnett) sont les nôtres.
 
-- **Statistiques en onglets et page « Par niveau »** (ce commit) :
+- **Statistiques en onglets et page « Par niveau »** (commit e47f65c) :
   - `#/stats` (Résumé) : score par cadence et par couleur (Blancs, Noirs, ensemble ; un clic ouvre les parties),
     nombre de coups par catégorie sur les parties analysées, enseignements, courbe de classement ;
   - `#/stats/ouvertures` : explorateur des coups de mes parties par couleur (mini-échiquier, « à travailler »
@@ -86,6 +86,12 @@ Dernière mise à jour : 2026-12-09.
     Lichess, matrice popularité ou score selon la tranche. Source : base ouverte Lichess (CC0), 2 472 816 parties
     du 1er novembre 2026 lues dans les 800 premiers Mo de l'archive ; plus petite case : rapide ≥ 2500
     (735 parties). Exception à la règle « seule source Chess.com » consignée dans `CLAUDE.md`.
+
+- **Sous-onglets des statistiques** (ce commit) : chaque onglet affiche une seule rubrique à la fois, choisie
+  dans une rangée de pastilles sous les onglets ; la rubrique vit dans l'URL (`#/stats/<onglet>/<rubrique>`).
+  - Résumé : Vue d'ensemble (`#/stats`), Enseignements, Classement ;
+  - Ouvertures : Explorateur, À travailler, Par ouverture, Erreurs d'ouverture (choix de couleur commun) ;
+  - Détails : Résultats, Fins de partie, Précision, Erreurs, Temps, Conversion.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

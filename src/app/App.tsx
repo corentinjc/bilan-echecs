@@ -28,7 +28,7 @@ export function App({ pages = {} }: { pages?: Partial<Record<Route['name'], () =
   useEffect(() => { window.scrollTo(0, 0); }, [route.name]);
   const page = pages[route.name]?.() ?? (
     route.name === 'review' ? <Review key={route.uuid} uuid={route.uuid} initialPly={route.ply} />
-      : route.name === 'stats' ? <Stats tab={route.tab} />
+      : route.name === 'stats' ? <Stats tab={route.tab} sub={route.sub} />
       : route.name === 'levels' ? <Levels />
       : route.name === 'training' ? <Training />
       : route.name === 'settings' ? <SettingsPage />

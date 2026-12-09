@@ -1,5 +1,5 @@
-// Onglet « Ouvertures » : pour une couleur, explorateur des coups de mes parties, ouvertures à travailler,
-// résultats par famille et code ECO, erreurs commises dans la phase d'ouverture des parties analysées.
+// Onglet « Ouvertures », pour une couleur choisie, en sous-onglets : explorateur des coups de mes parties,
+// ouvertures à travailler, résultats par famille et code ECO, erreurs commises dans la phase d'ouverture.
 import { useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
 import { inStats } from '../../../lib/chesscom/parse';
@@ -8,6 +8,7 @@ import { openingErrors, openingTree, weakOpenings } from '../../../lib/stats/ope
 import { fmtSan, type Notation } from '../../../lib/notation';
 import type { Color } from '../../../lib/types';
 import { Board } from '../../components/Board';
+import type { StatsSub } from '../../hooks';
 import type { StatsData } from './useStatsData';
 import { GroupTable, Level, Section, WdlBar, pct, type Drill } from './parts';
 
@@ -111,7 +112,7 @@ function WeakList({ rows, color, minN, minGap, onOpen }: { rows: (Group & { base
   );
 }
 
-export function OpeningsTab(p: P) {
+export function OpeningsTab({ sub, ...p }: P & { sub: StatsSub }) {
   const { data, minN, minGap, onOpen } = p;
   const [color, setColor] = useState<Color>('w');
   const games = useMemo(() => data.games.filter((g) => inStats(g) && g.myColor === color), [data.games, color]);
@@ -127,16 +128,16 @@ export function OpeningsTab(p: P) {
           </button>
         ))}
       </div>
-      <Explorer key={color} {...p} color={color} />
-      <WeakList rows={weak} color={color} minN={minN} minGap={minGap} onOpen={onOpen} />
-      <Section id="s-fam" title={`Résultats par ouverture, avec les ${COLOR_NAME[color]}`} level={<Level kind="games" n={games.length} />}
+      {sub === 'explorer' && <Explorer key={color} {...p} color={color} />}
+      {sub === 'weak' && <WeakList rows={weak} color={color} minN={minN} minGap={minGap} onOpen={onOpen} />}
+      {sub === 'families' && <Section id="s-fam" title={`Résultats par ouverture, avec les ${COLOR_NAME[color]}`} level={<Level kind="games" n={games.length} />}
         note="Noms et codes ECO fournis par Chess.com pour chaque partie.">
         <div className="stats-grid">
           <GroupTable groups={groupBy(games, openingFamily)} head="Ouverture" onOpen={onOpen} minN={minN} />
           <GroupTable groups={groupBy(games, (g) => g.eco)} head="Code ECO" onOpen={onOpen} minN={minN} />
         </div>
-      </Section>
-      <Section id="s-oerr" title="Erreurs dans l'ouverture" level={<Level kind="analysed" n={analysedN} />}
+      </Section>}
+      {sub === 'errors' && <Section id="s-oerr" title="Erreurs dans l'ouverture" level={<Level kind="analysed" n={analysedN} />}
         note="Vos coups de la phase d'ouverture dans les parties analysées. Erreurs = erreurs, gaffes et manqués ; précision moyenne calculée par ce site.">
         {errors.length === 0 ? <p className="small">Aucune partie analysée avec les {COLOR_NAME[color]} pour ces filtres.</p> : (
           <div className="table-scroll">
@@ -158,7 +159,7 @@ export function OpeningsTab(p: P) {
             </table>
           </div>
         )}
-      </Section>
+      </Section>}
     </>
   );
 }
