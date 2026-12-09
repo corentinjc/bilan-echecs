@@ -9,7 +9,7 @@ export function About() {
       <p>Méthode, définitions et limites : <a href="#/reglages">Réglages › Aide</a>.</p>
 
       <h2 className="h3">Licences et attributions</h2>
-      <p>Ce site est un logiciel libre sous GPL-3.0-or-later, parce qu'il distribue Stockfish. Le code source est public.</p>
+      <p>Ce site est un logiciel libre sous GPL-3.0-or-later, parce qu'il distribue Stockfish. Code source : <a href="https://github.com/corentinjc/bilan-echecs" target="_blank" rel="noreferrer noopener">github.com/corentinjc/bilan-echecs</a> ; Stockfish est servi sans modification (paquet npm stockfish 19.0.1, sources : <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noreferrer noopener">github.com/nmrugg/stockfish.js</a>).</p>
       <ul>
         <li>Stockfish 19 — moteur, équipe Stockfish ; portage WebAssembly stockfish.js de Nathan Rugg — GPL-3.0.</li>
         <li>Pièces « cburnett » de Colin M.L. Burnett — GPL-2.0-or-later.</li>
