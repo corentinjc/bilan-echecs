@@ -174,7 +174,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
     <p className="card end-card" role="status">
       <span aria-hidden="true" className="row"><ResultIcon kind={end.kind === 'checkmate' ? 'mated' : 'draw'} size={24} /></span>
       <strong>{end.kind === 'checkmate' ? 'Échec et mat' : 'Pat'}</strong>
-      <span className="dim">{end.kind === 'checkmate' ? `${(end.winner === 'w' ? game.white : game.black).username} gagne la partie` : 'partie nulle, le camp au trait n\'a aucun coup légal'}</span>
+      <span className="dim">{end.kind === 'checkmate' ? `${(end.winner === 'w' ? game.white : game.black).username} gagne la partie` : 'partie nulle'}</span>
     </p>
   );
   const boardLabel = `Échiquier, ${sbs ? `${sbs.mode === 'retry' ? 'réessayer' : 'exploration libre'}${sMove ? `, après ${fmtSan(sMove.san, n)}` : ''}` : p ? `${p.label}, coup ${p.idx} sur ${p.moves.length}` : ply === 0 ? 'position initiale' : `après ${fmtSan(played!.san, n)}${move ? ` (${CATEGORY_LABEL[move.category]})` : ''}`}`;
@@ -187,7 +187,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
           {fmtDate(game.endTime)} · {fmtTimeControl(game)} · {OUTCOME_LABEL[game.outcome]} ({END_REASON_LABEL[game.endReason] ?? game.endReason})
           {review?.opening ? ` · ${review.opening.eco} ${review.opening.name}` : game.openingName ? ` · ${game.openingName}` : ''}
           {' · '}<a href={game.url} target="_blank" rel="noreferrer noopener">Voir sur Chess.com</a>
-          {(settings.llm || llmCost > 0) && <> · Explications Claude : <span className="num">{fmtUsd(llmCost)}</span></>}
+          {(settings.llm || llmCost > 0) && <> · Claude : <span className="num">{fmtUsd(llmCost)}</span></>}
         </p>
         <h1 className="sr-only">{game.white.username} ({game.white.rating}) contre {game.black.username} ({game.black.rating})</h1>
       </header>
@@ -237,7 +237,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
             )}
             {!summaryTop && graph}
             {!guided && explCard}
-            {threat && move && <p className="small" role="status">Menace : l'adversaire répondrait <span className="mono">{fmtSan(move.facts.refutation[0] ?? '', n)}</span> (flèche rouge).</p>}
+            {threat && move && <p className="small" role="status">Menace : <span className="mono">{fmtSan(move.facts.refutation[0] ?? '', n)}</span> (flèche rouge).</p>}
             {!summaryTop && (
               <div className="card movelist-card">
                 <MoveList sans={game.sanMoves} reviews={review?.moves ?? null} ply={ply} onSelect={setPly} notation={n} clocks={game.clocksMs} />
@@ -245,7 +245,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
             )}
             <div className="row gap wrap bilan-tools">
               <button type="button" className="btn btn-s" aria-pressed={keyMode} disabled={!review} onClick={() => setKeyMode(!keyMode)}
-                title="Ne parcourir que les gaffes, erreurs, manqués, brillants et excellents coups">
+                title="Gaffes, erreurs, manqués, brillants et excellents seulement">
                 Coups clés{review ? <span className="num dim"> ({keyPlies.length})</span> : null}
               </button>
               <button type="button" className="btn btn-s" onClick={() => setView(viewpoint === game.myColor ? (game.myColor === 'w' ? 'b' : 'w') : game.myColor)}>
@@ -253,14 +253,14 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
               </button>
               <button type="button" className="btn btn-s" onClick={() => setFlip(!flip)} aria-pressed={flip} title="Raccourci : F">Retourner</button>
               <button type="button" className="btn btn-s" aria-pressed={sbs?.mode === 'explore'} onClick={() => { pv.stop(); setThreat(false); sb.startExplore(replayed.fens[ply]!, ply); }}
-                title="Jouer d'autres coups depuis cette position, avec l'évaluation en direct">Explorer</button>
+                title="Jouer d'autres coups depuis cette position">Explorer</button>
             </div>
             {!summaryTop && summary}
           </div>
           <footer className="bilan-foot">
             {summaryTop && review && total > 0 ? (
               <button type="button" className="btn btn-primary bilan-start" onClick={startGuided}>
-                {keyMode ? 'Démarrer le bilan des coups clés' : 'Démarrer le bilan'}
+                {keyMode ? 'Bilan des coups clés' : 'Démarrer le bilan'}
               </button>
             ) : (
               <nav className="review-nav" aria-label="Navigation dans la partie">

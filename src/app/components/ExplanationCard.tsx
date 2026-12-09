@@ -40,7 +40,7 @@ export function ExplanationCard({ move, explanation: e, active, onBest, onThreat
           {e.refutation && <p><strong>Réfutation :</strong> <span className="mono">{e.refutation}</span></p>}
         </div>
       )}
-      <p className="dim tiny explain-source">{sourceNote ?? 'Texte généré par règles à partir des faits calculés (aucune IA).'}</p>
+      {sourceNote && <p className="dim tiny explain-source">{sourceNote}</p>}
     </section>
   );
 }

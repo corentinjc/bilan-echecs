@@ -32,8 +32,7 @@ export function SandboxPanel({ sb, notation: n }: { sb: Sandbox; notation: Notat
       <section className="card pad stack-s sandbox" aria-labelledby="sb-title">
         <h2 id="sb-title" className="h3">Réessayer le coup {Math.ceil(t.ply / 2)}{t.color === 'b' ? '…' : '.'}</h2>
         <p className="small">
-          Dans la partie : <span className="mono">{fmtSan(t.san, n)}</span> ({CATEGORY_LABEL[t.category]}, perte de {pts(t.loss)} de probabilité de gain).
-          Cherchez mieux : déplacez une pièce ou saisissez le coup. L'essai est jugé avec les mêmes seuils que la classification.
+          Dans la partie : <span className="mono">{fmtSan(t.san, n)}</span> ({CATEGORY_LABEL[t.category]}, −{pts(t.loss)}). Trouvez mieux.
         </p>
         {!tried && <MoveInput id="sandbox-move" fen={fen} notation={n} onPlay={play} />}
         {tried && !v && <p className="small" role="status">Évaluation de <span className="mono">{fmtSan(tried.san, n)}</span>…</p>}
@@ -43,8 +42,8 @@ export function SandboxPanel({ sb, notation: n }: { sb: Sandbox; notation: Notat
             <CategoryIcon category={v.category} size={24} />
             <p>
               <strong className="mono">{fmtSan(tried.san, n)}</strong> : {CATEGORY_LABEL[v.category]}
-              {v.category !== 'best' && <> (perte de {pts(v.loss)})</>}.{' '}
-              {v.good ? 'Bon essai.' : v.betterThanGame ? 'Mieux que le coup de la partie, mais il y a encore mieux.' : "Ce n'est pas mieux que le coup de la partie."}
+              {v.category !== 'best' && <> (−{pts(v.loss)})</>}.{' '}
+              {v.good ? 'Bon essai.' : v.betterThanGame ? 'Mieux que dans la partie, pas encore le meilleur.' : 'Pas mieux que dans la partie.'}
             </p>
           </div>
         )}
@@ -76,9 +75,8 @@ export function SandboxPanel({ sb, notation: n }: { sb: Sandbox; notation: Notat
   return (
     <section className="card pad stack-s sandbox" aria-labelledby="sb-title">
       <h2 id="sb-title" className="h3">Exploration libre</h2>
-      <p className="small dim">Jouez pour les deux camps. Rien n'est enregistré.</p>
       <p className="small">
-        {s.moves.length ? <span className="mono">{fmtLine(s.moves.map((m) => m.san), s.startPly + 1, n, 40)}</span> : 'Position de départ de l\'exploration.'}
+        {s.moves.length ? <span className="mono">{fmtLine(s.moves.map((m) => m.san), s.startPly + 1, n, 40)}</span> : <span className="dim">Jouez pour les deux camps.</span>}
       </p>
       <p className="small" role="status" aria-live="polite">
         Évaluation : <span className="num">{sb.live ? fmtEval(ev?.text ?? null) : 'calcul…'}</span>

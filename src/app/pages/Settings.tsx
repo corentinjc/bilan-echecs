@@ -106,7 +106,7 @@ export function SettingsPage({ extra }: { extra?: ReactNode }) {
           <input type="checkbox" checked={settings.llm} onChange={(e) => void update({ llm: e.target.checked })} />
           <span>Reformuler les explications des coups clés avec Claude</span>
         </label>
-        <p className="small dim">Désactivé par défaut. Détails dans l'aide ci-dessous.</p>
+        <p className="small dim">Données envoyées et coût : voir l'aide.</p>
       </fieldset>
       <fieldset className="card pad stack-s">
         <legend className="h3">Seuils des enseignements</legend>

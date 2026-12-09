@@ -150,13 +150,19 @@ Dernière mise à jour : 2026-12-09.
   cartes sur mobile. Vue d'ensemble des statistiques : tableau des cadences (icône, classement et variation,
   record, bilan, filtre). Styles ajoutés dans `src/styles-lists.css`. Thèmes sombre et clair et largeur mobile
   vérifiés dans Chrome.
-- **Pages simplifiées** (ce commit) : moins de texte partout, explications regroupées dans Réglages › Aide
+- **Pages simplifiées** : moins de texte partout, explications regroupées dans Réglages › Aide
   (`src/app/pages/settings/Help.tsx`, rubriques repliables : premiers pas, analyse et précision, lecture des
   statistiques avec les seuils réglés, Par niveau, entraînement, option Claude, limites). Statistiques : notes de
   section retirées, pastilles d'effectif courtes, tableau de catégories de la section Précision retiré (doublon de
   l'aperçu). Parties, Par niveau, Entraînement, revue, file d'analyse : intros et statuts raccourcis. À propos :
   mention d'indépendance et licences, méthode et limites déplacées dans l'Aide. Mention Lichess, précision
   Chess.com étiquetée à part et pied de page conservés. Production déployée à la demande de l'utilisateur.
+- **Revue, Par niveau et Réglages simplifiés** (ce commit) : revue sans note « aucune IA » (note seulement
+  quand Claude intervient), Réessayer et ses verdicts en une ligne, exploration sans intro, menace, fin de
+  partie et bouton de départ raccourcis. Par niveau : notes du tri par taux et de la carte retirées. Aide :
+  rubrique « Revue d'une partie » (flèches, coups clés, point de vue, Réessayer, Explorer, raccourcis) et
+  définitions Popularité / Score des Blancs dans « Par niveau ». Production déployée à la demande de
+  l'utilisateur.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

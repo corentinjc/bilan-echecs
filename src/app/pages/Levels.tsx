@@ -140,8 +140,6 @@ export function Levels() {
         title: view === 'openings' ? head('Variantes de défenses les plus jouées', 'Variantes de défenses : meilleur taux de victoire des Noirs') : head('Défenses les plus jouées', 'Défenses : meilleur taux de victoire des Noirs') }]
     : [{ id: 'lv-moves', col: 'Coups', side: 'w', rows: top(rows, 'w', rows.length),
         title: view === 'first' ? head('Premiers coups les plus joués', 'Premiers coups : meilleur taux de victoire des Blancs') : head('Débuts les plus joués (deux premiers coups)', 'Débuts (deux premiers coups) : meilleur taux de victoire des Blancs') }];
-  // Lignes gardées par scripts/build-elo-openings.mjs (TOP) : le tri par taux ne porte que sur elles.
-  const pool = { families: '50 familles les plus jouées', openings: '80 variantes les plus jouées', first: '8 premiers coups les plus joués', two: '20 débuts les plus joués' }[view];
 
   return (
     <div className="stack">
@@ -179,7 +177,6 @@ export function Levels() {
       {total && lists.map((l) => (
         <section key={l.id} className="card pad stack-s" aria-labelledby={l.id}>
           <h2 id={l.id} className="h3">{l.title}</h2>
-          {byWin && <p className="small dim">Victoires des {l.side === 'w' ? 'Blancs' : 'Noirs'}, parmi les {pool}.</p>}
           {l.rows.length === 0 ? <p className="small">Aucune dans le classement de cette tranche.</p>
             : <TopTable rows={l.rows} total={total} col={l.col} mono={mono} nameOf={(r) => nameOf(r, view)} sorted={byWin ? l.side : 'n'} />}
         </section>
@@ -193,7 +190,6 @@ export function Levels() {
             <button type="button" className="btn btn-s" aria-pressed={metric === 'score'} onClick={() => setMetric('score')}>Score des Blancs</button>
           </div>
         </div>
-        <p className="small dim">{metric === 'share' ? 'Part des parties de chaque tranche.' : 'Score des Blancs (victoire = 1, nulle = ½).'}</p>
         {heats.map((h) => (
           <div key={h.id} className="stack-s">
             {heats.length > 1 && <h3 id={h.id} className="h3 dim">{h.title}</h3>}

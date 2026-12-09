@@ -24,7 +24,17 @@ export function Help({ settings: s }: { settings: Settings }) {
             <li>« Analyser » lance Stockfish dans votre navigateur, partie par partie ou par lot. La file peut être mise en pause : elle reprend au même coup.</li>
             <li>Ouvrez une partie pour sa revue, puis consultez Statistiques et Entraînement.</li>
           </ol>
-          <p>Tout reste dans ce navigateur. La sauvegarde ci-dessus exporte un fichier JSON ; l'import le fusionne sans rien effacer.</p>
+          <p>Tout reste dans ce navigateur ; la sauvegarde permet de le copier ailleurs.</p>
+        </Topic>
+
+        <Topic title="Revue d'une partie">
+          <ul>
+            <li>Flèche verte : meilleur coup. Flèche rouge : menace adverse (« Montrer la menace »).</li>
+            <li>« Coups clés » limite la navigation aux gaffes, erreurs, manqués, brillants et excellents coups. « Point de vue » passe au camp adverse.</li>
+            <li>« Réessayer » rejoue un coup raté : l'essai est jugé avec les mêmes seuils que la classification ; la perte se compte en points de probabilité de gain. Jusqu'à trois indices.</li>
+            <li>« Explorer » : jouez pour les deux camps depuis la position affichée, avec l'évaluation en direct. Rien n'est enregistré.</li>
+            <li>Clavier : flèches gauche et droite (coup par coup), haut et bas (début, fin), F (retourner l'échiquier), Échap (fermer).</li>
+          </ul>
         </Topic>
 
         <Topic title="Analyse et précision">
@@ -58,7 +68,8 @@ export function Help({ settings: s }: { settings: Settings }) {
             <li>Ces chiffres ne portent pas sur vos parties : ils viennent d'un échantillon de la base ouverte Lichess (CC0).</li>
             <li>Tranche = moyenne des classements Lichess des deux joueurs, sans conversion vers Chess.com (systèmes et populations différents).</li>
             <li>Résultats du point de vue des Blancs. Défenses : familles dont le nom contient « Defense » ; les autres restent avec les ouvertures.</li>
-            <li>Le tri par taux de victoire porte sur les lignes les plus jouées de la tranche ; celles de moins de 200 parties passent en fin de liste. Case vide de la carte : hors des plus jouées.</li>
+            <li>Le tri par taux de victoire (Blancs pour les ouvertures et les coups, Noirs pour les défenses) porte sur les lignes les plus jouées : 50 familles, 80 variantes, 8 premiers coups, 20 débuts. Celles de moins de 200 parties passent en fin de liste.</li>
+            <li>Carte « Selon le niveau » : Popularité = part des parties de la tranche ; Score des Blancs = victoire 1, nulle ½. Case vide : hors des plus jouées.</li>
           </ul>
         </Topic>
 
