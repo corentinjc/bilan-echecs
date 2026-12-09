@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Game } from '../../src/lib/chesscom/parse';
 import type { MoveFacts, MoveReview } from '../../src/lib/types';
 import { byTimeClassAndColor, openingErrors, openingTree, weakOpenings } from '../../src/lib/stats/openings';
-import { bracketLabel, EloDataSchema, isDefense, matrix, rowsOf, whiteScore } from '../../src/lib/stats/eloOpenings';
+import { bracketLabel, EloDataSchema, isDefense, matrix, rowsOf, sortRows, whiteScore } from '../../src/lib/stats/eloOpenings';
 import { parseHash, statsHref } from '../../src/app/hooks';
 
 let seq = 0;
@@ -116,6 +116,20 @@ describe('ouvertures par tranche d’Elo (données Lichess)', () => {
       .toEqual([true, true, true, false, false, false, false]);
     expect(matrix(data, 'blitz', 'families', 12, isDefense).map((r) => r.name)).toEqual(['Sicilian Defense']);
     expect(matrix(data, 'blitz', 'families', 12, (n) => !isDefense(n)).map((r) => r.name)).toEqual(['Italian Game']);
+  });
+  it('tri par effectif ou par taux de victoire, faibles effectifs en fin de liste', () => {
+    const rows = [
+      { name: 'A', n: 300, w: 150, d: 30, b: 120 }, // Blancs 50 %, Noirs 40 %
+      { name: 'B', n: 250, w: 150, d: 0, b: 100 }, // Blancs 60 %, Noirs 40 %
+      { name: 'C', n: 10, w: 9, d: 0, b: 1 }, // Blancs 90 %, mais n faible
+      { name: 'D', n: 500, w: 200, d: 0, b: 300 }, // Noirs 60 %
+    ];
+    const names = (r: { name: string }[]) => r.map((x) => x.name);
+    expect(names(sortRows(rows, 'n'))).toEqual(['D', 'A', 'B', 'C']);
+    expect(names(sortRows(rows, 'win', 'w', 200))).toEqual(['B', 'A', 'D', 'C']);
+    expect(names(sortRows(rows, 'win', 'b', 200))).toEqual(['D', 'A', 'B', 'C']);
+    expect(names(sortRows(rows, 'win', 'w'))).toEqual(['C', 'B', 'A', 'D']);
+    expect(names(rows)).toEqual(['A', 'B', 'C', 'D']);
   });
 });
 

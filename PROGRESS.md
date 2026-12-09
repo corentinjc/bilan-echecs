@@ -127,13 +127,19 @@ Dernière mise à jour : 2026-12-09.
   sur la page ; le gambit dame refusé reste une ouverture), idem pour la carte de chaleur (12 de chaque) ; le
   script garde 50 familles et 80 variantes par case. Sur mobile, en-têtes de tranche réduits à la borne basse et
   signe % masqués (lus par les lecteurs d'écran).
-- **Mat et pat signalés** (ce commit), à la manière de l'écran de fin de Chess.com (icône dans le coin de la case
+- **Mat et pat signalés** (commit 5f32d55), à la manière de l'écran de fin de Chess.com (icône dans le coin de la case
   du roi), avec nos propres dessins (`ResultIcon.tsx`) : dès que la position affichée est un mat, couronne verte
   sur le roi gagnant et « # » rouge sur le roi maté ; pat, « ½ » gris sur les deux rois (revue, variantes, bac à
   sable). Au dernier coup de la partie, carte « Échec et mat » (nom du gagnant) ou « Pat » dans le panneau ;
   libellé de l'échiquier complété pour les lecteurs d'écran. Pastilles ramenées dans la case sur la colonne et
   la rangée du bord (plus coupées) ; à gauche si la case porte déjà l'icône du coup. Détection : `boardEnding`
   (`src/lib/chess/ending.ts`, chess.js).
+- **« Par niveau » : tri par taux de victoire** (ce commit) : sélecteur « Trier par » (plus jouées / meilleur taux
+  de victoire). Taux = victoires des Blancs pour les ouvertures et les coups, des Noirs pour les défenses (nulles
+  non comptées), calculé sur toutes les lignes gardées par le script (50 familles, 80 variantes, 8 premiers coups,
+  20 débuts) avant de couper à 20 ou 30 ; lignes de moins de 200 parties en fin de liste, à taux égal la plus
+  jouée d'abord (`sortRows`, `src/lib/stats/eloOpenings.ts`). Règle rappelée sous chaque tableau, colonne triée
+  signalée par `aria-sort`. Carte de chaleur inchangée.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

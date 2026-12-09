@@ -1,7 +1,7 @@
 // Page « Par niveau », indépendante du profil : ouvertures les plus jouées et résultats par cadence et tranche
 // d'Elo, d'après un échantillon de la base ouverte Lichess (CC0). Jamais présentées comme des données Chess.com.
 import { useEffect, useMemo, useState } from 'react';
-import { bracketLabel, isDefense, loadEloData, matrix, rowsOf, SPEEDS, whiteScore, type EloData, type EloRow, type EloView, type Speed } from '../../lib/stats/eloOpenings';
+import { bracketLabel, isDefense, loadEloData, matrix, rowsOf, sortRows, SPEEDS, whiteScore, type EloData, type EloRow, type EloSort, type EloView, type Speed } from '../../lib/stats/eloOpenings';
 import { fmtSan } from '../../lib/notation';
 import { useApp } from '../store';
 import { TIME_CLASS_LABEL } from '../format';
@@ -51,15 +51,16 @@ function BracketHead({ brackets, k, lo }: { brackets: number[]; k: number; lo: n
   return <>{lo}<span className="bk-hi">–{hi - 1}</span></>;
 }
 
-/** Classement d'une tranche : part de la tranche, effectif et résultats du point de vue des Blancs. */
-function TopTable({ rows, total, col, mono, nameOf }: { rows: EloRow[]; total: EloRow; col: string; mono: boolean; nameOf: (r: EloRow) => string }) {
+/** Classement d'une tranche : part de la tranche, effectif et résultats du point de vue des Blancs ; `sorted` = colonne du tri. */
+function TopTable({ rows, total, col, mono, nameOf, sorted }: { rows: EloRow[]; total: EloRow; col: string; mono: boolean; nameOf: (r: EloRow) => string; sorted: 'n' | 'w' | 'b' }) {
+  const aria = (c: 'n' | 'w' | 'b') => (c === sorted ? 'descending' as const : undefined);
   return (
     <div className="table-scroll">
       <table className="data stats-table">
         <thead><tr>
           <th scope="col" className="r">#</th><th scope="col">{col}</th>
-          <th scope="col" className="r">Part</th><th scope="col" className="r">n</th>
-          <th scope="col" className="r">Blancs</th><th scope="col" className="r hide-sm">Nulles</th><th scope="col" className="r">Noirs</th>
+          <th scope="col" className="r">Part</th><th scope="col" className="r" aria-sort={aria('n')}>n</th>
+          <th scope="col" className="r" aria-sort={aria('w')}>Blancs</th><th scope="col" className="r hide-sm">Nulles</th><th scope="col" className="r" aria-sort={aria('b')}>Noirs</th>
           <th scope="col" className="hide-sm"><span className="sr-only">Répartition des résultats</span></th>
         </tr></thead>
         <tbody>
@@ -96,6 +97,7 @@ export function Levels() {
   const [bracket, setBracket] = useState<number | null>(null);
   const [view, setView] = useState<EloView>('families');
   const [metric, setMetric] = useState<'share' | 'score'>('share');
+  const [sort, setSort] = useState<EloSort>('n');
 
   useEffect(() => {
     let live = true;
@@ -125,11 +127,20 @@ export function Levels() {
   const mono = view === 'first' || view === 'two';
   const named = view === 'families' || view === 'openings';
   const limit = view === 'openings' ? 30 : 20;
+  const byWin = sort === 'win';
+  // Taux de victoire du camp qui choisit la ligne : Blancs pour les ouvertures et les coups, Noirs pour les défenses.
+  const top = (list: EloRow[], side: 'w' | 'b', n: number) => sortRows(list, sort, side, LOW_N).slice(0, n);
+  const head = (most: string, best: string) => (byWin ? best : most);
   // Familles et variantes : ouvertures et défenses dans deux tableaux ; coups : un seul tableau.
-  const lists = named
-    ? [{ id: 'lv-open', title: view === 'openings' ? 'Variantes d\'ouvertures les plus jouées' : 'Ouvertures les plus jouées', col: view === 'openings' ? 'Variante' : 'Ouverture', rows: rows.filter((r) => !isDefense(r.name)).slice(0, limit) },
-      { id: 'lv-def', title: view === 'openings' ? 'Variantes de défenses les plus jouées' : 'Défenses les plus jouées', col: view === 'openings' ? 'Variante' : 'Défense', rows: rows.filter((r) => isDefense(r.name)).slice(0, limit) }]
-    : [{ id: 'lv-moves', title: view === 'first' ? 'Premiers coups les plus joués' : 'Débuts les plus joués (deux premiers coups)', col: 'Coups', rows }];
+  const lists: { id: string; title: string; col: string; rows: EloRow[]; side: 'w' | 'b' }[] = named
+    ? [{ id: 'lv-open', col: view === 'openings' ? 'Variante' : 'Ouverture', side: 'w', rows: top(rows.filter((r) => !isDefense(r.name)), 'w', limit),
+        title: view === 'openings' ? head('Variantes d\'ouvertures les plus jouées', 'Variantes d\'ouvertures : meilleur taux de victoire des Blancs') : head('Ouvertures les plus jouées', 'Ouvertures : meilleur taux de victoire des Blancs') },
+      { id: 'lv-def', col: view === 'openings' ? 'Variante' : 'Défense', side: 'b', rows: top(rows.filter((r) => isDefense(r.name)), 'b', limit),
+        title: view === 'openings' ? head('Variantes de défenses les plus jouées', 'Variantes de défenses : meilleur taux de victoire des Noirs') : head('Défenses les plus jouées', 'Défenses : meilleur taux de victoire des Noirs') }]
+    : [{ id: 'lv-moves', col: 'Coups', side: 'w', rows: top(rows, 'w', rows.length),
+        title: view === 'first' ? head('Premiers coups les plus joués', 'Premiers coups : meilleur taux de victoire des Blancs') : head('Débuts les plus joués (deux premiers coups)', 'Débuts (deux premiers coups) : meilleur taux de victoire des Blancs') }];
+  // Lignes gardées par scripts/build-elo-openings.mjs (TOP) : le tri par taux ne porte que sur elles.
+  const pool = { families: '50 familles les plus jouées', openings: '80 variantes les plus jouées', first: '8 premiers coups les plus joués', two: '20 débuts les plus joués' }[view];
 
   return (
     <div className="stack">
@@ -155,6 +166,7 @@ export function Levels() {
         <Choice label="Tranche d'Elo Lichess" value={sel} onChange={setBracket}
           items={data.brackets.map((_, i) => ({ v: i, text: bl(i), title: `${nf.format(cells[i]?.n ?? 0)} parties` }))} />
         <Choice label="Regrouper par" value={view} onChange={setView} items={VIEWS.map((x) => ({ v: x.view, text: x.label }))} />
+        <Choice label="Trier par" value={sort} onChange={setSort} items={[{ v: 'n', text: 'Plus jouées' }, { v: 'win', text: 'Meilleur taux de victoire', title: 'Blancs pour les ouvertures et les coups, Noirs pour les défenses' }]} />
       </div>
 
       <section className="card pad stack-s" aria-labelledby="lv-sum">
@@ -173,8 +185,10 @@ export function Levels() {
       {total && lists.map((l) => (
         <section key={l.id} className="card pad stack-s" aria-labelledby={l.id}>
           <h2 id={l.id} className="h3">{l.title}</h2>
+          {byWin && <p className="small dim">Parties gagnées par les {l.side === 'w' ? 'Blancs' : 'Noirs'}, nulles non comptées. Classement parmi les {pool} de la
+            tranche, seules lignes conservées ; les lignes de moins de {LOW_N} parties passent en fin de liste.</p>}
           {l.rows.length === 0 ? <p className="small">Aucune dans le classement de cette tranche.</p>
-            : <TopTable rows={l.rows} total={total} col={l.col} mono={mono} nameOf={(r) => nameOf(r, view)} />}
+            : <TopTable rows={l.rows} total={total} col={l.col} mono={mono} nameOf={(r) => nameOf(r, view)} sorted={byWin ? l.side : 'n'} />}
         </section>
       ))}
 

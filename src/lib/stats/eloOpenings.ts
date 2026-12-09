@@ -47,6 +47,20 @@ export function bracketLabel(brackets: number[], k: number): string {
 /** Score des Blancs (victoire = 1, nulle = ½). */
 export const whiteScore = (r: Pick<EloRow, 'n' | 'w' | 'd'>) => (r.n ? (r.w + r.d / 2) / r.n : null);
 
+export type EloSort = 'n' | 'win';
+
+/**
+ * Trie les lignes d'une tranche : par effectif (`n`), ou par taux de victoire du camp `side` (`win`). Dans ce
+ * second cas, les lignes de moins de `minN` parties passent après les autres (taux trop fragile pour les
+ * classer devant) ; à taux égal, la plus jouée d'abord. Ne trie que les lignes présentes dans le fichier, qui ne
+ * garde que les plus jouées de chaque tranche.
+ */
+export function sortRows(rows: EloRow[], by: EloSort, side: 'w' | 'b' = 'w', minN = 0): EloRow[] {
+  if (by === 'n') return [...rows].sort((a, b) => b.n - a.n);
+  const rate = (r: EloRow) => (r.n ? r[side] / r.n : 0);
+  return [...rows].sort((a, b) => Number(b.n >= minN) - Number(a.n >= minN) || rate(b) - rate(a) || b.n - a.n);
+}
+
 /**
  * Défense = famille dont le nom (partie avant « : ») contient « Defense » ou « Defence », d'après la nomenclature
  * des ouvertures de Lichess. Règle de nommage, pas de théorie : « Queen's Gambit Declined » ou « Englund Gambit »,
