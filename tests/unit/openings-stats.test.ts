@@ -113,20 +113,30 @@ describe('ouvertures par tranche d’Elo (données Lichess)', () => {
   });
 });
 
-describe('routes des onglets', () => {
-  it('onglets et sous-onglets des statistiques, page par niveau', () => {
-    expect(parseHash('#/stats')).toEqual({ name: 'stats', tab: 'summary', sub: 'overview' });
-    expect(parseHash('#/stats/resume/classement')).toEqual({ name: 'stats', tab: 'summary', sub: 'rating' });
-    expect(parseHash('#/stats/ouvertures')).toEqual({ name: 'stats', tab: 'openings', sub: 'explorer' });
-    expect(parseHash('#/stats/ouvertures/erreurs')).toEqual({ name: 'stats', tab: 'openings', sub: 'errors' });
-    expect(parseHash('#/stats/details/temps')).toEqual({ name: 'stats', tab: 'details', sub: 'time' });
-    expect(parseHash('#/stats/details/erreurs')).toEqual({ name: 'stats', tab: 'details', sub: 'mistakes' });
-    expect(parseHash('#/stats/details/inconnu')).toEqual({ name: 'stats', tab: 'details', sub: 'results' });
-    expect(parseHash('#/stats/inconnu')).toEqual({ name: 'stats', tab: 'summary', sub: 'overview' });
+describe('routes des rubriques', () => {
+  const r = (sub: string, view = 'explorer') => ({ name: 'stats', sub, view });
+  it('une rubrique par segment, vues des ouvertures, page par niveau', () => {
+    expect(parseHash('#/stats')).toEqual(r('overview'));
+    expect(parseHash('#/stats/classement')).toEqual(r('rating'));
+    expect(parseHash('#/stats/tactique')).toEqual(r('tactics'));
+    expect(parseHash('#/stats/ouvertures')).toEqual(r('openings'));
+    expect(parseHash('#/stats/ouvertures/erreurs')).toEqual(r('openings', 'errors'));
+    expect(parseHash('#/stats/ouvertures/inconnu')).toEqual(r('openings'));
+    expect(parseHash('#/stats/inconnu')).toEqual(r('overview'));
     expect(parseHash('#/niveaux')).toEqual({ name: 'levels' });
-    expect(['summary', 'openings', 'details'].map((t) => statsHref(t as 'summary'))).toEqual(['#/stats', '#/stats/ouvertures', '#/stats/details']);
-    expect(statsHref('details', 'time')).toBe('#/stats/details/temps');
-    expect(statsHref('summary', 'overview')).toBe('#/stats');
-    expect(statsHref('summary', 'insights')).toBe('#/stats/resume/enseignements');
+    expect(statsHref('overview')).toBe('#/stats');
+    expect(statsHref('time')).toBe('#/stats/temps');
+    expect(statsHref('openings')).toBe('#/stats/ouvertures');
+    expect(statsHref('openings', 'explorer')).toBe('#/stats/ouvertures');
+    expect(statsHref('openings', 'weak')).toBe('#/stats/ouvertures/a-travailler');
+    expect(statsHref('rating', 'weak')).toBe('#/stats/classement');
+  });
+  it('les adresses de la version à onglets mènent à la rubrique équivalente', () => {
+    expect(parseHash('#/stats/resume/classement')).toEqual(r('rating'));
+    expect(parseHash('#/stats/resume/enseignements')).toEqual(r('insights'));
+    expect(parseHash('#/stats/details')).toEqual(r('results'));
+    expect(parseHash('#/stats/details/erreurs')).toEqual(r('tactics'));
+    expect(parseHash('#/stats/details/conversion')).toEqual(r('endings'));
+    expect(parseHash('#/stats/details/inconnu')).toEqual(r('results'));
   });
 });

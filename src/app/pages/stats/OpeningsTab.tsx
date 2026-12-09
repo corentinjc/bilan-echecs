@@ -1,4 +1,4 @@
-// Onglet « Ouvertures », pour une couleur choisie, en sous-onglets : explorateur des coups de mes parties,
+// Rubrique « Ouvertures », pour une couleur choisie, en quatre vues : explorateur des coups de mes parties,
 // ouvertures à travailler, résultats par famille et code ECO, erreurs commises dans la phase d'ouverture.
 import { useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
@@ -8,7 +8,7 @@ import { openingErrors, openingTree, weakOpenings } from '../../../lib/stats/ope
 import { fmtSan, type Notation } from '../../../lib/notation';
 import type { Color } from '../../../lib/types';
 import { Board } from '../../components/Board';
-import type { StatsSub } from '../../hooks';
+import { OPENING_VIEWS, statsHref, type OpeningView } from '../../hooks';
 import type { StatsData } from './useStatsData';
 import { GroupTable, Level, Section, WdlBar, pct, type Drill } from './parts';
 
@@ -112,7 +112,7 @@ function WeakList({ rows, color, minN, minGap, onOpen }: { rows: (Group & { base
   );
 }
 
-export function OpeningsTab({ sub, ...p }: P & { sub: StatsSub }) {
+export function OpeningsTab({ view, ...p }: P & { view: OpeningView }) {
   const { data, minN, minGap, onOpen } = p;
   const [color, setColor] = useState<Color>('w');
   const games = useMemo(() => data.games.filter((g) => inStats(g) && g.myColor === color), [data.games, color]);
@@ -121,23 +121,30 @@ export function OpeningsTab({ sub, ...p }: P & { sub: StatsSub }) {
   const analysedN = errors.reduce((s, r) => s + r.games, 0);
   return (
     <>
-      <div className="row gap wrap" role="group" aria-label="Couleur jouée">
-        {(['w', 'b'] as Color[]).map((c) => (
-          <button key={c} type="button" className="btn" aria-pressed={color === c} onClick={() => setColor(c)}>
-            <span className={`swatch swatch-${c}`} aria-hidden="true" />Avec les {COLOR_NAME[c]}
-          </button>
-        ))}
+      <div className="row-between wrap gap">
+        <nav aria-label="Vues des ouvertures" className="subtabs">
+          {OPENING_VIEWS.map((v) => (
+            <a key={v.view} href={statsHref('openings', v.view)} aria-current={v.view === view ? 'page' : undefined}>{v.label}</a>
+          ))}
+        </nav>
+        <div className="row gap-s wrap" role="group" aria-label="Couleur jouée">
+          {(['w', 'b'] as Color[]).map((c) => (
+            <button key={c} type="button" className="btn small" aria-pressed={color === c} onClick={() => setColor(c)}>
+              <span className={`swatch swatch-${c}`} aria-hidden="true" />{COLOR_NAME[c]}
+            </button>
+          ))}
+        </div>
       </div>
-      {sub === 'explorer' && <Explorer key={color} {...p} color={color} />}
-      {sub === 'weak' && <WeakList rows={weak} color={color} minN={minN} minGap={minGap} onOpen={onOpen} />}
-      {sub === 'families' && <Section id="s-fam" title={`Résultats par ouverture, avec les ${COLOR_NAME[color]}`} level={<Level kind="games" n={games.length} />}
+      {view === 'explorer' && <Explorer key={color} {...p} color={color} />}
+      {view === 'weak' && <WeakList rows={weak} color={color} minN={minN} minGap={minGap} onOpen={onOpen} />}
+      {view === 'families' && <Section id="s-fam" title={`Résultats par ouverture, avec les ${COLOR_NAME[color]}`} level={<Level kind="games" n={games.length} />}
         note="Noms et codes ECO fournis par Chess.com pour chaque partie.">
         <div className="stats-grid">
           <GroupTable groups={groupBy(games, openingFamily)} head="Ouverture" onOpen={onOpen} minN={minN} />
           <GroupTable groups={groupBy(games, (g) => g.eco)} head="Code ECO" onOpen={onOpen} minN={minN} />
         </div>
       </Section>}
-      {sub === 'errors' && <Section id="s-oerr" title="Erreurs dans l'ouverture" level={<Level kind="analysed" n={analysedN} />}
+      {view === 'errors' && <Section id="s-oerr" title="Erreurs dans l'ouverture" level={<Level kind="analysed" n={analysedN} />}
         note="Vos coups de la phase d'ouverture dans les parties analysées. Erreurs = erreurs, gaffes et manqués ; précision moyenne calculée par ce site.">
         {errors.length === 0 ? <p className="small">Aucune partie analysée avec les {COLOR_NAME[color]} pour ces filtres.</p> : (
           <div className="table-scroll">

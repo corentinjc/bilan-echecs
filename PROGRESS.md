@@ -87,11 +87,24 @@ Dernière mise à jour : 2026-12-09.
     du 1er novembre 2026 lues dans les 800 premiers Mo de l'archive ; plus petite case : rapide ≥ 2500
     (735 parties). Exception à la règle « seule source Chess.com » consignée dans `CLAUDE.md`.
 
-- **Sous-onglets des statistiques** (ce commit) : chaque onglet affiche une seule rubrique à la fois, choisie
+- **Sous-onglets des statistiques** (commit b6da73d) : chaque onglet affiche une seule rubrique à la fois, choisie
   dans une rangée de pastilles sous les onglets ; la rubrique vit dans l'URL (`#/stats/<onglet>/<rubrique>`).
   - Résumé : Vue d'ensemble (`#/stats`), Enseignements, Classement ;
   - Ouvertures : Explorateur, À travailler, Par ouverture, Erreurs d'ouverture (choix de couleur commun) ;
   - Détails : Résultats, Fins de partie, Précision, Erreurs, Temps, Conversion.
+
+- **Statistiques en rubriques** (ce commit), sur le modèle de la page Stats de Chess.com (pages d'aide « What does
+  my Stats page show? », « Advanced Stats », « Insights ») : une seule rangée de neuf rubriques en haut de page,
+  au-dessus des filtres, URL `#/stats/<rubrique>` ; les anciennes adresses `#/stats/resume/…` et
+  `#/stats/details/…` mènent à la rubrique équivalente.
+  - Vue d'ensemble : une carte par cadence (classement actuel, variation sur la période, record de la période,
+    bilan V/N/D, bouton qui restreint la page à cette cadence), bilan total, coups par catégorie ;
+  - Classement : courbe, puis faits marquants de la cadence choisie (meilleur classement, meilleure victoire,
+    plus longue série de victoires, classement moyen des adversaires toutes / gagnées / nulles / perdues) ;
+  - Ouvertures (quatre vues `#/stats/ouvertures/<vue>`), Tactique (motifs, positions problématiques), Précision
+    (précision, erreurs par phase), Fins de partie (fins, conversion), Temps, Résultats (cadence × couleur,
+    groupes), Enseignements.
+  - Classements : valeurs de fin de partie fournies par l'API publique ; aucune donnée Chess.com supplémentaire.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

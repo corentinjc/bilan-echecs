@@ -317,8 +317,8 @@ table.data.stats-table tbody th[scope="row"] { font-weight: 400; color: var(--te
 .tries { margin: .3rem 0 0 1rem; list-style: disc; }
 
 /* Statistiques : onglets, résumé, explorateur d'ouvertures, page « Par niveau » */
-.tabs { display: flex; gap: .25rem; border-bottom: 2px solid var(--border); overflow-x: auto; }
-.tabs a { padding: .55rem .9rem; text-decoration: none; color: var(--text-dim); font-weight: 800; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; border-radius: 6px 6px 0 0; }
+.tabs { display: flex; gap: .1rem; border-bottom: 2px solid var(--border); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.tabs a { padding: .55rem .65rem; text-decoration: none; color: var(--text-dim); font-weight: 800; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; border-radius: 6px 6px 0 0; }
 .tabs a:hover { color: var(--text); background: var(--surface-2); }
 .tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
 .subtabs { display: flex; gap: .4rem; overflow-x: auto; padding: .1rem 0 .2rem; }
@@ -338,6 +338,20 @@ table.data.stats-table tbody th[scope="row"] { font-weight: 400; color: var(--te
 .cat-count { font-size: 1.3rem; font-weight: 900; line-height: 1.1; }
 .cat-name { font-weight: 800; font-size: .85rem; }
 .cat-tile > .small { grid-column: 1 / -1; }
+/* Cartes par cadence (vue d'ensemble) et faits marquants (classement). */
+.cad-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .7rem; }
+.cad-card { display: flex; flex-direction: column; gap: .45rem; padding: .75rem .85rem; border-radius: 10px; background: var(--surface-2); border: 2px solid transparent; }
+.cad-card.is-active { border-color: var(--accent); }
+.cad-name { margin: 0; font-size: 1.05rem; font-weight: 900; }
+.cad-rating { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem; }
+.cad-now { font-size: 1.9rem; font-weight: 900; line-height: 1; }
+.cad-delta { font-weight: 800; }
+.highlights { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .7rem; }
+.highlights > div { padding: .65rem .8rem; border-radius: 10px; background: var(--surface-2); }
+.highlights dt { font-weight: 800; font-size: .85rem; color: var(--text-dim); }
+.highlights dd { margin: .25rem 0 0; }
+.big-num { font-size: 1.5rem; font-weight: 900; color: var(--text); }
+caption.left { text-align: left; padding: .3rem 0; }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem; }
 .crumbs [aria-current="step"] { font-weight: 900; text-decoration: none; color: var(--text); }
 .explorer { display: flex; gap: 1.2rem; align-items: flex-start; }

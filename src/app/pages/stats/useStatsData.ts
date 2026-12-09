@@ -7,6 +7,7 @@ import { applyFilters, type Filters } from '../../../lib/stats/filters';
 import { gameStats, preGameGaps, type GameStats } from '../../../lib/stats/games';
 import { analysedStats, type AnalysedGame, type AnalysedStats } from '../../../lib/stats/analysed';
 import { analysedInsights, gameInsights, type Insight } from '../../../lib/stats/insights';
+import { cadenceCards, type CadenceCard } from '../../../lib/stats/highlights';
 import { useLive } from '../../hooks';
 import { fmtSan } from '../../../lib/notation';
 import type { Settings } from '../../store';
@@ -31,6 +32,7 @@ export type StatsData = {
   a: AnalysedStats;
   analysed: AnalysedGame[]; // filtrées
   insights: Insight[];
+  cards: CadenceCard[]; // une par cadence, à la manière du panneau des cadences de Chess.com
 };
 
 export function useStatsData(settings: Settings, filters: Filters): StatsData | null {
@@ -48,6 +50,8 @@ export function useStatsData(settings: Settings, filters: Filters): StatsData | 
       games, byUuid: new Map(raw.games.map((g) => [g.uuid, g])),
       g: gameStats(games, gaps), a, analysed,
       insights: [...gameInsights(games, p, gaps), ...analysedInsights(a, p)],
+      // Le classement est commun aux deux couleurs : il ne suit que le filtre de période.
+      cards: cadenceCards(games, applyFilters(raw.games, { ...filters, timeClass: 'all', color: 'all', rated: 'all' }), raw.games),
     };
   }, [raw, filters, settings]);
 }

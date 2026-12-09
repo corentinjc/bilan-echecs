@@ -1,5 +1,4 @@
 // Graphiques temporels (Recharts) : classement par cadence, précision par partie et moyenne glissante.
-import { useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { RatingPoint } from '../../../lib/stats/games';
 import type { AnalysedStats } from '../../../lib/stats/analysed';
@@ -9,10 +8,15 @@ const axis = { stroke: 'var(--text-dim)', fontSize: 11, fontFamily: 'var(--font-
 const tip = { contentStyle: { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)' }, labelStyle: { color: 'var(--text-dim)' } };
 const shortDate = (t: number) => new Intl.DateTimeFormat('fr-FR', { month: 'short', year: '2-digit' }).format(new Date(t * 1000));
 
-export function RatingChart({ rating }: { rating: Record<string, RatingPoint[]> }) {
+/** Cadence affichée : celle choisie si elle a des parties classées, sinon la plus jouée. */
+export function ratingClasses(rating: Record<string, RatingPoint[]>, tc: string | null) {
   const classes = ['bullet', 'blitz', 'rapid', 'daily'].filter((c) => rating[c]?.length);
-  const [tc, setTc] = useState<string | null>(null);
-  const cur = tc && classes.includes(tc) ? tc : classes.sort((a, b) => rating[b]!.length - rating[a]!.length)[0];
+  const cur = tc && classes.includes(tc) ? tc : [...classes].sort((a, b) => rating[b]!.length - rating[a]!.length)[0] ?? null;
+  return { classes, cur };
+}
+
+export function RatingChart({ rating, tc, onTc }: { rating: Record<string, RatingPoint[]>; tc: string | null; onTc: (tc: string) => void }) {
+  const { classes, cur } = ratingClasses(rating, tc);
   if (!cur) return <p className="small dim">Aucune partie classée.</p>;
   const pts = rating[cur]!;
   const first = pts[0]!, last = pts[pts.length - 1]!;
@@ -21,7 +25,7 @@ export function RatingChart({ rating }: { rating: Record<string, RatingPoint[]> 
     <div className="stack-s">
       <div className="row gap wrap" role="group" aria-label="Cadence">
         {classes.map((c) => (
-          <button key={c} type="button" className="btn small" aria-pressed={c === cur} onClick={() => setTc(c)}>
+          <button key={c} type="button" className="btn small" aria-pressed={c === cur} onClick={() => onTc(c)}>
             {TIME_CLASS_LABEL[c]} <span className="num dim">({rating[c]!.length})</span>
           </button>
         ))}
