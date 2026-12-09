@@ -181,6 +181,9 @@ Dernière mise à jour : 2026-12-09.
 - **« Meilleur coup » reste affiché** : une fois activé, le mode suit la navigation (flèches, liste, graphique,
   revue pas à pas) et montre le coup du moteur sur chaque coup qui en a un ; « Revenir au coup joué », Échap ou
   « Montrer la menace » le désactivent. Non mémorisé d'une partie à l'autre.
+- **Dépôt prêt à publier** : lien vers le code source dans À propos (obligation GPL) ; `overrides` glob 15 pour
+  workbox-build (`npm audit` : 0 vulnérabilité) ; historique réécrit (e-mail remplacé par l'alias GitHub noreply,
+  pseudo et parties réelles anonymisés : `joueur_test`, `adversaire_N`, liens `exemple-NN`). Aucun secret trouvé.
 - **Revue pas à pas sans doublon** : Précédent / Suivant / Quitter remplacent la barre ⏮ ◀ ▶ ⏭ du bas pendant
   la revue, au lieu d'une seconde carte sous l'échiquier.
 - **Nouveau logo** : une dame blanche (dessin maison) à boule jaune sur le vert des boutons, bord foncé en
