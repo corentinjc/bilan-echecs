@@ -224,7 +224,12 @@ Dernière mise à jour : 2026-12-09.
   (1280 × 640) à téléverser à la main dans Settings › Social preview. Description et sujets du dépôt mis à jour.
 - **Dépôt renommé `corentinjc/chess-game-review`** (2026-12-09, l'ancienne URL redirige) : liens des README, du
   modèle d'issue et de la page À propos, nom du paquet, nom du fichier d'export. Gardés exprès : nom de la base
-  IndexedDB et format de sauvegarde `bilan-echecs/1` (données existantes), projet et adresse Vercel, dossier local.
+  IndexedDB et format de sauvegarde `bilan-echecs/1` (données existantes), projet Vercel, dossier local.
+- **Nom anglais sur GitHub** : « Chess Game Review » dans les README (le français garde « (Bilan de partie) »),
+  CONTRIBUTING et `social-preview.png` (à téléverser de nouveau dans Settings › Social preview). Adresse
+  `chess-game-review-app.vercel.app` ajoutée au projet Vercel (`chess-game-review.vercel.app` est prise) et
+  utilisée par les README et le site du dépôt ; `bilan-echecs-nine.vercel.app` reste en service. L'interface du
+  site garde « Bilan de partie ».
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

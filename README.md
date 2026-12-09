@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="public/favicon.svg" width="88" height="88" alt="Bilan de partie logo: a white queen on a green square">
+<img src="public/favicon.svg" width="88" height="88" alt="Chess Game Review logo: a white queen on a green square">
 
-# Bilan de partie
+# Chess Game Review
 
 **Review your Chess.com games with Stockfish 19, right in your browser.**<br>
 No account, no login, no server: enter a username and every move gets classified and explained.
 
-[**Try it now →**](https://bilan-echecs-nine.vercel.app) · [Features](#features) · [Run it locally](#getting-started) ·
+[**Try it now →**](https://chess-game-review-app.vercel.app) · [Features](#features) · [Run it locally](#getting-started) ·
 [Français](README.fr.md)
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
@@ -24,7 +24,7 @@ No account, no login, no server: enter a username and every move gets classified
 >
 > *(Independent site, not affiliated with Chess.com. Data from the public Chess.com API.)*
 
-## Why Bilan de partie?
+## Why Chess Game Review?
 
 - **Free, with no quota.** The engine runs on your own machine, so you can review every game you've played.
 - **No account, no login.** A Chess.com username is all it takes. Games come from the public Chess.com API.

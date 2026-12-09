@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="public/favicon.svg" width="88" height="88" alt="Logo de Bilan de partie : une dame blanche sur un carré vert">
+<img src="public/favicon.svg" width="88" height="88" alt="Logo de Chess Game Review : une dame blanche sur un carré vert">
 
-# Bilan de partie
+# Chess Game Review (Bilan de partie)
 
 **Analysez vos parties Chess.com avec Stockfish 19, directement dans votre navigateur.**<br>
 Ni compte, ni connexion, ni serveur : un pseudo suffit pour que chaque coup soit classé et expliqué.
 
-[**Essayer maintenant →**](https://bilan-echecs-nine.vercel.app) · [Fonctionnalités](#fonctionnalités) ·
+[**Essayer maintenant →**](https://chess-game-review-app.vercel.app) · [Fonctionnalités](#fonctionnalités) ·
 [Installation](#installation-et-développement) · [English](README.md)
 
 [![Licence : GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
@@ -22,7 +22,7 @@ Ni compte, ni connexion, ni serveur : un pseudo suffit pour que chaque coup soit
 
 > Site indépendant, non affilié à Chess.com. Données issues de l'API publique de Chess.com.
 
-## Pourquoi Bilan de partie ?
+## Pourquoi Chess Game Review ?
 
 - **Gratuit, sans quota.** Le moteur tourne sur votre machine : vous pouvez analyser toutes vos parties.
 - **Ni compte ni connexion.** Un pseudo Chess.com suffit. Les parties viennent de l'API publique de Chess.com.

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in Bilan de partie. Issues and pull requests can be written in English or French.
+Thanks for your interest in Chess Game Review. Issues and pull requests can be written in English or French.
 
 ## Ways to help
 
