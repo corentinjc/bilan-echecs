@@ -95,6 +95,10 @@ Parties de `joueur_test` :
 - **P2** blitz, 118 demi-coups : <https://www.chess.com/game/live/exemple-11> ;
 - **P3** bullet, 57 demi-coups : <https://www.chess.com/game/live/exemple-03>.
 
+Ces trois parties ont depuis été remplacées dans `scripts/bench/games.json` par trois parties de la base ouverte
+Lichess (CC0, novembre 2026) de même cadence et de même longueur (P2 : 120 demi-coups), choisies par
+`scripts/bench/pick.mjs`. Les mesures ci-dessous restent celles des parties d’origine.
+
 Chaque position (81, 119 et 58) est analysée en `MultiPV 3`, `Hash 64`, `go depth N`, sans `ucinewgame` entre les
 positions (comme dans l'application). Machine : MacBook Pro M3 Pro (12 cœurs), Node v25.8.2, Chrome 158.
 

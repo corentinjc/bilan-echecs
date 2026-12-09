@@ -1,8 +1,21 @@
+// Choisit les 3 parties du banc dans un extrait de la base ouverte Lichess (CC0, https://database.lichess.org).
+// Usage : curl -sfL -r 0-15000000 https://database.lichess.org/standard/lichess_db_standard_rated_2026-11.pgn.zst \
+//           | zstd -dc > /tmp/lichess.pgn ; node pick.mjs /tmp/lichess.pgn
+// Seules les positions (FEN) sont gardées : ni joueurs, ni classements, ni identifiants de partie.
 import fs from 'fs'; import { Chess } from 'chess.js';
-const dir = process.argv[2]; const games = [];
-for (const f of fs.readdirSync(dir).filter(f=>f.startsWith('m_')).sort()) games.push(...JSON.parse(fs.readFileSync(dir+'/'+f)).games);
-function fens(pgn){ const c=new Chess(); c.loadPgn(pgn); const h=c.history(); const d=new Chess(); const out=[d.fen()]; for(const m of h){d.move(m); out.push(d.fen());} return out; }
-// pick: a rapid game ~80 plies, a blitz ~120 plies, a bullet ~57 plies, recent
-const want=[['rapid',80],['blitz',120],['bullet',57]]; const sel=[];
-for (const [tc,pl] of want){ let best=null; for(const g of games.slice().reverse()){ if(g.time_class!==tc) continue; const n=fens(g.pgn).length-1; if(!best||Math.abs(n-pl)<Math.abs(best.n-pl)) best={g,n}; if(n===pl) break;} sel.push({url:best.g.url,tc,plies:best.n,fens:fens(best.g.pgn)}); }
-fs.writeFileSync('games.json',JSON.stringify(sel)); console.log(sel.map(s=>[s.url,s.tc,s.plies]));
+const text = fs.readFileSync(process.argv[2], 'utf8');
+const games = text.split(/\n\n(?=\[Event )/).map(b => {
+  const tc = /^\[TimeControl "([^"]+)"\]$/m.exec(b)?.[1];
+  const body = b.split(/\n\n/)[1] ?? '';
+  return { tc, body, n: (body.match(/%clk/g) ?? []).length };
+});
+function fens(body) { const c = new Chess(); c.loadPgn(body); const d = new Chess(); const out = [d.fen()]; for (const m of c.history()) { d.move(m); out.push(d.fen()); } return out; }
+// une partie rapide d'environ 80 demi-coups, une blitz d'environ 120, une bullet d'environ 57
+const want = [['rapid', '600+0', 80], ['blitz', '180+0', 120], ['bullet', '60+0', 57]];
+const sel = want.map(([tc, lichessTc, plies], i) => {
+  const g = games.find(g => g.tc === lichessTc && g.n === plies && !g.body.includes('%eval'));
+  if (!g) throw new Error(`aucune partie ${lichessTc} de ${plies} demi-coups`);
+  const f = fens(g.body);
+  return { url: `lichess-cc0-${i + 1}`, tc, plies: f.length - 1, fens: f };
+});
+fs.writeFileSync('games.json', JSON.stringify(sel)); console.log(sel.map(s => [s.url, s.tc, s.plies]));

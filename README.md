@@ -56,7 +56,7 @@ Le code est sous **GPL-3.0-or-later** (voir `COPYING`), parce que le site distri
 | Stockfish 19 (équipe Stockfish), portage `stockfish` npm de Nathan Rugg | GPL-3.0 | Moteur d'analyse |
 | Pièces « cburnett », Colin M.L. Burnett | GPL-2.0-or-later | Échiquier |
 | lichess-org/chess-openings | CC0-1.0 | Noms d'ouvertures, coups de théorie |
-| Base ouverte Lichess (database.lichess.org), parties du 1er novembre 2026 | CC0 | Page « Par niveau » (`public/data/openings-elo.json`) |
+| Base ouverte Lichess (database.lichess.org), parties du 1er novembre 2026 | CC0 | Page « Par niveau » (`public/data/openings-elo.json`) ; parties de test (`tests/fixtures/month.json`, joueurs, classements et dates fictifs) et du banc (`scripts/bench/games.json`) |
 | scalachess (Lichess) : Win%, découpage en phases | MIT | Formules portées |
 | Précision | — | Formule propre, paramètres ajustés sur les précisions de l'API Chess.com (`docs/CLASSIFICATION.md` § 4) |
 | chess.js | BSD-2-Clause | Règles, SAN, FEN |
@@ -73,7 +73,8 @@ reprises ; aucun élément visuel ou nominal de Chess.com n'est utilisé.
 ## Performance
 
 Les mesures se font avec le moteur `lite-single` (1 thread, MultiPV 3, Hash 64), en analysant chaque position d'une
-partie rapide de 80 demi-coups. Le détail est dans `PROPOSITION.md` § 2.
+partie rapide de 80 demi-coups (une partie du compte de test, remplacée depuis dans le banc par une partie Lichess de
+même longueur). Le détail est dans `PROPOSITION.md` § 2.
 
 | Mode | Profondeur | Ordinateur (MacBook Pro M3 Pro, Chrome 158) | Retard max. de l'interface |
 |---|---|---|---|

@@ -59,7 +59,7 @@ Dernière mise à jour : 2026-12-09.
 - **Noms des catégories** : mêmes noms que l'interface française de Chess.com, pour comparer les
   décomptes : « Excellent » (!, ex-« Très bon »), « Très bien » (ex-« Excellent »), « Théorique » (ex-« Théorie »),
   « Manqué » (ex-« Occasion manquée », y compris dans les phrases : « Aucune gaffe, erreur ni manqué »). Seuils et règles inchangés (`CLASSIFICATION_CONFIG.version` reste 1).
-  Diagnostic de la partie contre adversaire_7 (2 brillants chez Chess.com, 0 ici) : 29…Dg3+ et 31…h3 sont des
+  Diagnostic d’une partie perdue (2 brillants chez Chess.com, 0 ici) : 29…Dg3+ et 31…h3 sont des
   sacrifices de dame joués à 97,5 % de gain, et la règle publiée par Chess.com exclut les positions déjà
   gagnées ; Chess.com juge « gagné » selon le classement, avec une courbe non publiée. Règle laissée telle quelle.
   Déploiement de production créé par erreur supprimé.
@@ -200,6 +200,11 @@ Dernière mise à jour : 2026-12-09.
   (les mois révolus déjà présents ne sont pas redemandés), sans passer par « Synchroniser ». L'état de la
   synchronisation est partagé par toute l'appli : le bouton de l'accueil reprend la synchronisation en cours au lieu
   d'en lancer une seconde.
+- **Publication, données personnelles** : `tests/fixtures/month.json` et `scripts/bench/games.json` ne contiennent
+  plus aucune partie réelle (les liens `@id` gardaient des pseudos d'adversaires). Coups et pendules viennent de
+  la base ouverte Lichess (CC0, novembre 2026) ; joueurs, classements, dates et identifiants sont fictifs.
+  `pick.mjs` choisit les parties du banc dans un extrait Lichess ; `rules.cjs` (lisait les archives privées)
+  supprimé. Dernier pseudo d'adversaire et adresse IP locale retirés de la documentation.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
