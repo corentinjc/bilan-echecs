@@ -171,6 +171,10 @@ Dernière mise à jour : 2026-12-09.
   4,25 (4,39 en validation croisée), biais +0,3, 44 % des parties à 3 points près. Le moteur complet à la
   profondeur 16 ne rapproche pas de Chess.com (écart 4,8 sur 83 parties). Détails : `docs/CLASSIFICATION.md` § 4.
   Classification inchangée.
+- **Synchronisation automatique à l'ouverture** : dès que le pseudo est connu, le mois en cours est retéléchargé
+  (les mois révolus déjà présents ne sont pas redemandés), sans passer par « Synchroniser ». L'état de la
+  synchronisation est partagé par toute l'appli : le bouton de l'accueil reprend la synchronisation en cours au lieu
+  d'en lancer une seconde.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
