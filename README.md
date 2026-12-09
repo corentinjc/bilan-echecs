@@ -30,6 +30,10 @@ bundle public. `npm run build` vérifie qu'aucune clé n'est dans `dist/` (`scri
 La seule donnée secrète est la clé d'IA, facultative. Chaque utilisateur la saisit dans Réglages ›
 « Explications par IA », et elle reste dans son navigateur (voir « Déploiement sur Vercel »).
 
+Recherche de secrets : le workflow `.github/workflows/gitleaks.yml` passe tout l'historique au crible à chaque push
+et pull request, en lecture seule. En local, un hook facultatif refuse un commit qui contient un secret (gitleaks
+doit être installé) : `git config core.hooksPath scripts/hooks`.
+
 Signaler une faille : voir `SECURITY.md`.
 
 La documentation se répartit ainsi :

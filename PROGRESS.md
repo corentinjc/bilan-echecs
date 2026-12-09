@@ -210,6 +210,9 @@ Dernière mise à jour : 2026-12-09.
 - **Fichiers du dépôt public** : `COPYING` renommé `LICENSE` (texte GPL-3.0 inchangé) ; `SECURITY.md` (signalement
   privé GitHub) ; section « Configuration » du README (aucune variable d'environnement) ; `.gitignore` couvre
   aussi `.claude/settings.local.json` et `audit/`.
+- **Recherche de secrets** : workflow `gitleaks` sur tout l'historique (droits `contents: read`, action épinglée
+  par SHA, binaire vérifié par SHA-256) ; hook `scripts/hooks/pre-commit` facultatif, vérifié sur un faux jeton
+  (commit refusé) et sur un commit propre (accepté).
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
