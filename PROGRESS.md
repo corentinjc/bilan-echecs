@@ -176,6 +176,8 @@ Dernière mise à jour : 2026-12-09.
   clic revient au coup joué. En tête : pastille, coup, catégorie et évaluation ; puis la phrase courte et un encadré
   « Meilleur coup : Cf3 » avec son évaluation. « Plus de détails » (état mémorisé) déplie les chances de gain et les
   faits, la suite du meilleur coup (« Voir la suite »), la réfutation et la menace.
+- **Nouveau logo** : une dame blanche (dessin maison) à boule jaune sur le vert des boutons, bord foncé en
+  bas. `public/favicon.svg` et icônes PNG 180/192/512 et maskable (pièce réduite, fond plein).
 - **Explications par IA avec la clé de l'utilisateur** (remplace l'option Claude côté serveur) : fonction
   `/api/explain` et dépendance `@anthropic-ai/sdk` supprimées. Réglages › « Explications par IA » : fournisseur
   (Anthropic, OpenAI, Gemini, Mistral, OpenRouter, Groq, Ollama, LM Studio, tout service compatible OpenAI),
