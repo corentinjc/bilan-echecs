@@ -14,7 +14,9 @@ Reprise à froid : lire `PROGRESS.md` (état, prochaine étape), puis `PROPOSITI
 - Apparence inspirée de l'écran « Bilan » de Chess.com (décision de l'utilisateur, 2026-12-09) : palette, mise en
   page, pastilles rondes et police arrondie sont permises. Aucun fichier de Chess.com en revanche : ni logo, ni
   image du coach, ni pièces, ni police « Chess Sans », ni icônes copiées (nos dessins seulement). Jamais
-  « Game Review », jamais « CAPS ». Ne jamais présenter la précision Chess.com comme la nôtre (toujours étiquetée à part).
+  « Game Review » comme nom d'une fonction ou d'un écran (le nom du projet « Chess Game Review » est permis,
+  décision du 2026-12-09), jamais « CAPS ». Ne jamais présenter la précision Chess.com comme la nôtre (toujours
+  étiquetée à part).
 - Mention visible partout : « Site indépendant, non affilié à Chess.com. Données issues de l'API publique de
   Chess.com. » et attributions de licences (page À propos, README).
 - Aucune spéculation : formats, formules et licences sont vérifiés et sourcés (`npm view <paquet> license`).

@@ -63,7 +63,7 @@ selected in Settings.
 
 ## Features
 
-- **Game review**: Stockfish runs in a Web Worker (no server). Moves are classified with documented thresholds,
+- **Game analysis**: Stockfish runs in a Web Worker (no server). Moves are classified with documented thresholds,
   each side gets an accuracy score, and the review walks through the key moments.
 - **Explanations**: templates built from engine facts (threats, missed captures, tactical motifs). AI
   explanations are optional and use the user's own key with any provider. The site never sees the key.

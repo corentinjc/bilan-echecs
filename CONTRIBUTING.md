@@ -57,8 +57,8 @@ of them can't be merged as is.
 
 **Chess.com assets and naming**
 - No file from Chess.com: no logo, no coach image, no pieces, no "Chess Sans" font, no copied icons.
-- Never use the terms "Game Review" or "CAPS". The Chess.com accuracy is always labelled separately and never
-  presented as ours.
+- Never use "Game Review" as the name of a feature or screen (the project name "Chess Game Review" is allowed),
+  and never use "CAPS". The Chess.com accuracy is always labelled separately and never presented as ours.
 - The notice « Site indépendant, non affilié à Chess.com. Données issues de l'API publique de Chess.com. » stays
   visible on every page.
 
