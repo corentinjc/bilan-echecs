@@ -120,13 +120,20 @@ Dernière mise à jour : 2026-12-09.
   none` (pas de rebond), `overflow-x: clip`, `touch-action: pan-x pan-y` et `maximum-scale=1, user-scalable=no`
   (pas de zoom), pincement iOS bloqué (`gesturestart`), ni sélection ni menu d'appui long hors champs, notation
   et textes. Vérifié en WebKit iPhone 15 (393 px) sur les 18 pages : aucun élément ne défile ni ne dépasse.
-- **« Par niveau » : défenses à part, tranches basses** (ce commit) : tranches `< 600`, `600–799`, `800–999`
+- **« Par niveau » : défenses à part, tranches basses** (commit 34771b0) : tranches `< 600`, `600–799`, `800–999`
   ajoutées sous 1000 (11 tranches, données régénérées sur le même échantillon de 2 472 816 parties ; plus petites
   cases basses : bullet < 600, 369 parties ; blitz < 600, 1 770 ; rapide < 600, 3 812). Familles et variantes
   rangées en deux tableaux, « Ouvertures » et « Défenses » (nom Lichess contenant « Defense », règle affichée
   sur la page ; le gambit dame refusé reste une ouverture), idem pour la carte de chaleur (12 de chaque) ; le
   script garde 50 familles et 80 variantes par case. Sur mobile, en-têtes de tranche réduits à la borne basse et
   signe % masqués (lus par les lecteurs d'écran).
+- **Mat et pat signalés** (ce commit), à la manière de l'écran de fin de Chess.com (icône dans le coin de la case
+  du roi), avec nos propres dessins (`ResultIcon.tsx`) : dès que la position affichée est un mat, couronne verte
+  sur le roi gagnant et « # » rouge sur le roi maté ; pat, « ½ » gris sur les deux rois (revue, variantes, bac à
+  sable). Au dernier coup de la partie, carte « Échec et mat » (nom du gagnant) ou « Pat » dans le panneau ;
+  libellé de l'échiquier complété pour les lecteurs d'écran. Pastilles ramenées dans la case sur la colonne et
+  la rangée du bord (plus coupées) ; à gauche si la case porte déjà l'icône du coup. Détection : `boardEnding`
+  (`src/lib/chess/ending.ts`, chess.js).
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée
@@ -153,7 +160,7 @@ Dernière mise à jour : 2026-12-09.
   et plafond de dépense Anthropic.
 
 ## Vérifications
-- `npm test` : 15 fichiers, 108 tests réussis ; `npm run test:engine` : 16 positions sur 16.
+- `npm test` : 15 fichiers, 111 tests réussis ; `npm run test:engine` : 16 positions sur 16.
 - `npm run build` : OK, et `check-bundle` ne trouve aucune clé dans `dist/`.
 - Mobile (Playwright WebKit, iPhone 15 en 393 × 852 avec zones sûres simulées, et 852 × 393 en paysage) :
   aucun débordement horizontal sur Parties, Stats, Niveaux, Exercices, Réglages et Revue ; échiquier, deux

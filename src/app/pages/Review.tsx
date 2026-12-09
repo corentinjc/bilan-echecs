@@ -8,6 +8,8 @@ import { useSandbox } from './review/useSandbox';
 import { SandboxPanel, sandboxEval } from './review/SandboxPanel';
 import { useGameLlmCost, useLlmExplanation, type LlmState } from './review/useLlmExplanation';
 import { Board, type BoardArrow } from '../components/Board';
+import { ResultIcon } from '../components/ResultIcon';
+import { boardEnding } from '../../lib/chess/ending';
 import { EvalBar } from '../components/EvalBar';
 import { EvalGraph } from '../components/EvalGraph';
 import { MoveList } from '../components/MoveList';
@@ -166,6 +168,15 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
       extra={RETRY_CATEGORIES.includes(move.category) && move.bestUci
         ? <button type="button" className="btn" onClick={() => retry(move)}>Réessayer</button> : null} />
   ) : null;
+  // Dernière position de la partie : mat ou pat annoncé dans le panneau, comme l'écran de fin de Chess.com.
+  const end = !sbs && !p && total > 0 && ply === total ? boardEnding(fen) : null;
+  const endCard = end && (
+    <p className="card end-card" role="status">
+      <span aria-hidden="true" className="row"><ResultIcon kind={end.kind === 'checkmate' ? 'mated' : 'draw'} size={24} /></span>
+      <strong>{end.kind === 'checkmate' ? 'Échec et mat' : 'Pat'}</strong>
+      <span className="dim">{end.kind === 'checkmate' ? `${(end.winner === 'w' ? game.white : game.black).username} gagne la partie` : 'partie nulle, le camp au trait n\'a aucun coup légal'}</span>
+    </p>
+  );
   const boardLabel = `Échiquier, ${sbs ? `${sbs.mode === 'retry' ? 'réessayer' : 'exploration libre'}${sMove ? `, après ${fmtSan(sMove.san, n)}` : ''}` : p ? `${p.label}, coup ${p.idx} sur ${p.moves.length}` : ply === 0 ? 'position initiale' : `après ${fmtSan(played!.san, n)}${move ? ` (${CATEGORY_LABEL[move.category]})` : ''}`}`;
 
   return (
@@ -210,6 +221,7 @@ export function Review({ uuid, initialPly }: { uuid: string; initialPly: number 
               <GuidedBar ply={ply} total={total} keyOnly={keyMode && keyPlies.length > 0} last={guidedLast}
                 onPrev={() => next(-1)} onNext={() => next(1)} onQuit={() => setGuided(false)} onFinish={() => { setGuided(false); setPly(0); }} />
             )}
+            {endCard}
             {guided && explCard}
             {summaryTop && summary}
             {p && (

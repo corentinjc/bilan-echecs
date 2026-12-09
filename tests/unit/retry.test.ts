@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hintFor, judgeAttempt, parseMoveInput, winAfterMove } from '../../src/lib/analysis/retry';
+import { boardEnding, endingLabel } from '../../src/lib/chess/ending';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -56,5 +57,18 @@ describe('parseMoveInput', () => {
     expect(parseMoveInput(fen, 'Rf1', 'fr')?.san).toBe('Kf1');
     expect(parseMoveInput(fen, 'Ra7', 'en')?.san).toBe('Ra7');
     expect(parseMoveInput(fen, '0-0-0', 'fr')?.san).toBe('O-O-O');
+  });
+});
+
+describe('fin de partie sur l’échiquier', () => {
+  it('mat : vainqueur et cases des deux rois', () => {
+    const e = boardEnding('rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3'); // mat du berger inversé
+    expect(e).toEqual({ kind: 'checkmate', winner: 'b', kings: { w: 'e1', b: 'e8' } });
+    expect(endingLabel(e!)).toBe('Échec et mat, les Noirs gagnent');
+  });
+  it('pat, partie en cours, FEN invalide', () => {
+    expect(boardEnding('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')).toEqual({ kind: 'stalemate', kings: { w: 'g6', b: 'h8' } });
+    expect(boardEnding(START)).toBeNull();
+    expect(boardEnding('pas une fen')).toBeNull();
   });
 });
