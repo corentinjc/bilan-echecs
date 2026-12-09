@@ -70,7 +70,7 @@ export function PlayersPanel({ game, review, viewpoint, summary, graph, onJump }
       </table>
       {game.chesscomAccuracy && (
         <p className="tiny dim">
-          Précision affichée par Chess.com (autre méthode de calcul, non comparable directement) : {name('w')} {acc(game.chesscomAccuracy.white)}, {name('b')} {acc(game.chesscomAccuracy.black)}.
+          Précision Chess.com (autre méthode) : {name('w')} {acc(game.chesscomAccuracy.white)}, {name('b')} {acc(game.chesscomAccuracy.black)}.
         </p>
       )}
     </section>

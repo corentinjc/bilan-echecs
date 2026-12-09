@@ -33,8 +33,7 @@ function Explorer({ data, color, minN, minGap, notation, onOpen }: P & { color: 
   const mine = (path.length % 2 === 0) === (color === 'w');
   const here = path.length ? path.map((m, i) => plyLabel(i, m, notation)).join(' ') : 'Position de départ';
   return (
-    <Section id="s-tree" title="Explorateur de vos parties" level={<Level kind="games" n={t.node.n} />}
-      note={`Les coups joués dans vos parties avec les ${COLOR_NAME[color]}, depuis la position de départ. « À travailler » : au moins ${minN} parties et un score inférieur d'au moins ${minGap} points à votre score avec les ${COLOR_NAME[color]} (${pct(base)}).`}>
+    <Section id="s-tree" title="Explorateur de vos parties" level={<Level kind="games" n={t.node.n} />}>
       <nav aria-label="Coups joués jusqu'ici" className="crumbs">
         <button type="button" className="link-btn" onClick={() => setPath([])} aria-current={path.length === 0 ? 'step' : undefined}>Départ</button>
         {path.map((m, i) => (
@@ -56,7 +55,7 @@ function Explorer({ data, color, minN, minGap, notation, onOpen }: P & { color: 
         </div>
         <div className="grow table-scroll">
           <h3 className="h3 small">{mine ? 'Vos coups dans cette position' : 'Réponses de vos adversaires'}</h3>
-          {t.next.length === 0 ? <p className="small dim">Aucune partie ne continue au-delà de cette position.</p> : (
+          {t.next.length === 0 ? <p className="small dim">Fin des parties connues.</p> : (
             <table className="data stats-table">
               <thead><tr><th scope="col">Coup</th><th scope="col" className="r">n</th><th scope="col" className="r">Part</th><th scope="col" className="r">Score</th><th scope="col" className="hide-sm"><span className="sr-only">Victoires, nulles, défaites</span></th></tr></thead>
               <tbody>
@@ -86,11 +85,10 @@ function Explorer({ data, color, minN, minGap, notation, onOpen }: P & { color: 
   );
 }
 
-function WeakList({ rows, color, minN, minGap, onOpen }: { rows: (Group & { baseline: number })[]; color: Color; minN: number; minGap: number; onOpen: (d: Drill) => void }) {
+function WeakList({ rows, onOpen }: { rows: (Group & { baseline: number })[]; onOpen: (d: Drill) => void }) {
   return (
-    <Section id="s-weak" title="Ouvertures à travailler" level={<Level kind="games" n={rows.reduce((s, r) => s + r.n, 0)} />}
-      note={`Familles jouées au moins ${minN} fois avec les ${COLOR_NAME[color]} dont le score est inférieur d'au moins ${minGap} points à votre score avec cette couleur. Seuils réglables dans les Réglages.`}>
-      {rows.length === 0 ? <p className="small">Aucune ouverture nettement en dessous de votre moyenne avec les {COLOR_NAME[color]}.</p> : (
+    <Section id="s-weak" title="Ouvertures à travailler" level={<Level kind="games" n={rows.reduce((s, r) => s + r.n, 0)} />}>
+      {rows.length === 0 ? <p className="small">Aucune ouverture nettement sous votre moyenne.</p> : (
         <div className="table-scroll">
           <table className="data stats-table">
             <thead><tr><th scope="col">Ouverture</th><th scope="col" className="r">n</th><th scope="col" className="r">Score</th><th scope="col" className="r">Écart</th><th scope="col" className="hide-sm"><span className="sr-only">Victoires, nulles, défaites</span></th></tr></thead>
@@ -136,17 +134,15 @@ export function OpeningsTab({ view, ...p }: P & { view: OpeningView }) {
         </div>
       </div>
       {view === 'explorer' && <Explorer key={color} {...p} color={color} />}
-      {view === 'weak' && <WeakList rows={weak} color={color} minN={minN} minGap={minGap} onOpen={onOpen} />}
-      {view === 'families' && <Section id="s-fam" title={`Résultats par ouverture, avec les ${COLOR_NAME[color]}`} level={<Level kind="games" n={games.length} />}
-        note="Noms et codes ECO fournis par Chess.com pour chaque partie.">
+      {view === 'weak' && <WeakList rows={weak} onOpen={onOpen} />}
+      {view === 'families' && <Section id="s-fam" title={`Résultats par ouverture, avec les ${COLOR_NAME[color]}`} level={<Level kind="games" n={games.length} />}>
         <div className="stats-grid">
           <GroupTable groups={groupBy(games, openingFamily)} head="Ouverture" onOpen={onOpen} minN={minN} />
           <GroupTable groups={groupBy(games, (g) => g.eco)} head="Code ECO" onOpen={onOpen} minN={minN} />
         </div>
       </Section>}
-      {view === 'errors' && <Section id="s-oerr" title="Erreurs dans l'ouverture" level={<Level kind="analysed" n={analysedN} />}
-        note="Vos coups de la phase d'ouverture dans les parties analysées. Erreurs = erreurs, gaffes et manqués ; précision moyenne calculée par ce site.">
-        {errors.length === 0 ? <p className="small">Aucune partie analysée avec les {COLOR_NAME[color]} pour ces filtres.</p> : (
+      {view === 'errors' && <Section id="s-oerr" title="Erreurs dans l'ouverture" level={<Level kind="analysed" n={analysedN} />}>
+        {errors.length === 0 ? <p className="small">Aucune partie analysée avec cette couleur.</p> : (
           <div className="table-scroll">
             <table className="data stats-table">
               <thead><tr><th scope="col">Ouverture</th><th scope="col" className="r">Parties</th><th scope="col" className="r">Coups</th><th scope="col" className="r">Erreurs</th><th scope="col" className="r">Taux</th><th scope="col" className="r">Imprécisions</th><th scope="col" className="r">Précision</th></tr></thead>

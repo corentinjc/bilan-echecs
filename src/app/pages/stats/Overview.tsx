@@ -16,10 +16,6 @@ export function Insights({ list, onOpen }: { list: Insight[]; onOpen: (d: Drill)
   return (
     <section className="card pad stack-s" aria-labelledby="s-ins">
       <h2 id="s-ins" className="h3">Enseignements</h2>
-      <p className="small dim">
-        Un enseignement n'apparaît que si l'effectif, l'écart et l'intervalle de confiance à 95 % (Wilson) le justifient.
-        Les seuils se règlent dans les Réglages.
-      </p>
       {list.length === 0 ? <p className="small">Aucun écart assez net pour l'instant.</p> : (
         <ul className="insights">
           {list.slice(0, 12).map((i) => (
@@ -27,7 +23,7 @@ export function Insights({ list, onOpen }: { list: Insight[]; onOpen: (d: Drill)
               <Level kind={i.level} n={i.n} unit={i.level === 'analysed' ? 'coups' : 'parties'} />
               <p>{i.text}</p>
               <button type="button" className="link-btn left small" onClick={() => onOpen({ title: 'Parties concernées', uuids: i.uuids })}>
-                Voir les {i.uuids.length} parties
+                Voir les parties
               </button>
             </li>
           ))}
@@ -55,8 +51,7 @@ function ScoreCell({ g, title, minN, onOpen }: { g: Group | null; title: string;
 
 export function CadenceColorTable({ data, minN, onOpen }: { data: StatsData; minN: number; onOpen: (d: Drill) => void }) {
   return (
-    <Section id="s-tc" title="Par cadence et par couleur" level={<Level kind="games" n={data.g.total.n} />}
-      note="Score = (victoires + nulles ÷ 2) ÷ parties. Cliquez un score pour voir les parties.">
+    <Section id="s-tc" title="Par cadence et par couleur" level={<Level kind="games" n={data.g.total.n} />}>
       <div className="table-scroll">
         <table className="data tc-table">
           <thead><tr><th scope="col">Cadence</th><th scope="col">Avec les Blancs</th><th scope="col">Avec les Noirs</th><th scope="col">Ensemble</th></tr></thead>
@@ -125,8 +120,7 @@ export function Overview({ data, filters, onFilters, onOpen }: P) {
   const pick = (tc: string) => onFilters({ ...filters, timeClass: filters.timeClass === tc ? 'all' : tc as Filters['timeClass'] });
   return (
     <>
-      <Section id="s-cad" title="Vos cadences" level={<Level kind="games" n={g.total.n} />}
-        note="Classement Chess.com après la dernière partie classée de la période ; variation depuis le classement d'avant la première partie classée de la période ; record : meilleur classement de la période. Le classement ne suit que le filtre de période, le bilan suit tous les filtres.">
+      <Section id="s-cad" title="Vos cadences" level={<Level kind="games" n={g.total.n} />}>
         <div className="row gap wrap">
           <span className="num">{g.total.w} V · {g.total.d} N · {g.total.l} D · score {pct(g.total.score)}</span>
           <span className="grow"><WdlBar v={g.total} label="Toutes les parties" /></span>
@@ -139,10 +133,9 @@ export function Overview({ data, filters, onFilters, onOpen }: P) {
         </table>
       </Section>
 
-      <Section id="s-cat" title="Vos coups, par catégorie" level={<Level kind="analysed" n={a.games} />}
-        note="Catégories attribuées par l'analyse locale de ce site, sur vos coups seulement.">
+      <Section id="s-cat" title="Vos coups, par catégorie" level={<Level kind="analysed" n={a.games} />}>
         {a.games === 0 ? (
-          <p className="small">Analysez des parties depuis la page <a href="#/">Parties</a> pour compter vos coups brillants, excellents, imprécisions et gaffes.</p>
+          <p className="small">Aucune partie analysée. <a href="#/">Analyser des parties</a></p>
         ) : (
           <ul className="cat-tiles">
             {a.categoriesPerGame.map((c) => (

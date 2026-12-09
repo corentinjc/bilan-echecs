@@ -21,32 +21,13 @@ function DrillBtn({ label, title, refs, uuids, onOpen }: { label: string; title:
 
 export function AccuracySection({ a }: P) {
   return (
-    <Section id="s-acc" title="Précision" level={<Level kind="analysed" n={a.accuracy.length} />}
-      note="Précision calculée par ce site à partir de l'analyse locale (formule détaillée dans « À propos »).">
+    <Section id="s-acc" title="Précision" level={<Level kind="analysed" n={a.accuracy.length} />}>
       <AccuracyChart a={a} />
       {a.chesscom && (
-        <p className="small">
-          Sur les <span className="num">{a.chesscom.n}</span> parties analysées où Chess.com publie aussi une précision : moyenne de ce site{' '}
-          <span className="num">{fmtPct(a.chesscom.ours)}</span>, <span className="dim">précision calculée par Chess.com (autre méthode, pour comparaison seulement)</span>{' '}
-          <span className="num">{fmtPct(a.chesscom.theirs)}</span>.
+        <p className="small num">
+          Moyenne de ce site <strong>{fmtPct(a.chesscom.ours)}</strong> · <span className="dim">précision Chess.com, autre méthode :</span> {fmtPct(a.chesscom.theirs)}{' '}
+          <span className="dim">(n = {a.chesscom.n})</span>
         </p>
-      )}
-      {a.games > 0 && (
-        <div className="table-scroll">
-          <table className="data stats-table">
-            <caption className="sr-only">Catégories de coups par partie</caption>
-            <thead><tr><th scope="col">Catégorie</th><th scope="col" className="r">Par partie</th><th scope="col" className="r">Total</th></tr></thead>
-            <tbody>
-              {a.categoriesPerGame.map((c) => (
-                <tr key={c.category}>
-                  <th scope="row"><span className="row gap-s"><CategoryIcon category={c.category} size={18} />{CATEGORY_LABEL[c.category]}</span></th>
-                  <td className="num r">{c.perGame.toFixed(2).replace('.', ',')}</td>
-                  <td className="num r">{c.total}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       )}
     </Section>
   );
@@ -54,8 +35,7 @@ export function AccuracySection({ a }: P) {
 
 export function PhaseSection({ a, onOpen }: P) {
   return (
-    <Section id="s-phase" title="Erreurs par phase" level={<Level kind="analysed" n={a.games} />}
-      note="Taux = erreurs, gaffes et manqués ÷ vos coups joués dans la phase.">
+    <Section id="s-phase" title="Erreurs par phase" level={<Level kind="analysed" n={a.games} />}>
       <div className="table-scroll">
         <table className="data stats-table">
           <thead><tr><th scope="col">Phase</th><th scope="col" className="r">Coups</th><th scope="col" className="r">Erreurs</th><th scope="col" className="r">Taux</th><th scope="col" className="r">Imprécisions</th></tr></thead>
@@ -78,8 +58,7 @@ export function PhaseSection({ a, onOpen }: P) {
 
 export function MotifSection({ a, onOpen }: P) {
   return (
-    <Section id="s-motif" title="Erreurs par motif" level={<Level kind="analysed" n={a.errorsTotal} unit="erreurs" />}
-      note="Motifs déduits des faits calculés (pièce en prise, fourchette subie, mat manqué…). Une erreur peut relever de plusieurs motifs ; les erreurs sans motif reconnu n'apparaissent pas.">
+    <Section id="s-motif" title="Erreurs par motif" level={<Level kind="analysed" n={a.errorsTotal} unit="erreurs" />}>
       {a.motifs.length === 0 ? <p className="small dim">Aucun motif reconnu.</p> : (
         <ul className="bars">
           {a.motifs.map((m) => (
@@ -99,14 +78,12 @@ export function TimeSection({ a, onOpen }: P) {
   const t = a.time;
   const shareMoves = ratio(t.pressureMoves, t.moves), shareErrors = ratio(t.pressureErrors, t.errors);
   return (
-    <Section id="s-time" title="Gestion du temps" level={<Level kind="analysed" n={t.games} />}
-      note="Parties à la pendule seulement (hors correspondance). « Sous pression » : moins de la part du temps initial fixée dans les réglages.">
+    <Section id="s-time" title="Gestion du temps" level={<Level kind="analysed" n={t.games} />}>
       {t.moves === 0 ? <p className="small dim">Aucune partie analysée avec pendule.</p> : (
         <>
           <p>
-            <span className="num">{pct(shareMoves)}</span> de vos coups sont joués sous pression (n = <span className="num">{t.pressureMoves}</span> sur {t.moves}),
-            et ils concentrent <span className="num">{pct(shareErrors)}</span> de vos erreurs (
-            <DrillBtn label={String(t.pressureErrors)} title="Erreurs sous pression" refs={t.pressureRefs} onOpen={onOpen} /> sur {t.errors}).
+            Sous pression : <span className="num">{pct(shareMoves)}</span> de vos coups, <span className="num">{pct(shareErrors)}</span> de vos erreurs
+            {' '}(<DrillBtn label={String(t.pressureErrors)} title="Erreurs sous pression" refs={t.pressureRefs} onOpen={onOpen} /> sur {t.errors}).
           </p>
           <div className="table-scroll">
             <table className="data stats-table">
@@ -143,11 +120,10 @@ function ConvRow({ label, list, onOpen, of }: { label: string; list: ConversionG
   );
 }
 
-export function ConversionSection({ a, onOpen, threshold }: P & { threshold: number }) {
+export function ConversionSection({ a, onOpen }: P) {
   const c = a.conversion;
   return (
-    <Section id="s-conv" title="Conversion et retournements" level={<Level kind="analysed" n={a.games} />}
-      note={`« Gagnante » : votre probabilité de gain atteint ${threshold} % à un moment de la partie.`}>
+    <Section id="s-conv" title="Conversion et retournements" level={<Level kind="analysed" n={a.games} />}>
       <div className="table-scroll">
         <table className="data stats-table">
           <thead><tr><th scope="col">Situation</th><th scope="col" className="r">Parties</th><th scope="col" className="r">Part</th></tr></thead>
@@ -171,8 +147,7 @@ export function ConversionSection({ a, onOpen, threshold }: P & { threshold: num
 
 export function ProblemSection({ a, onOpen, notation }: P) {
   return (
-    <Section id="s-prob" title="Positions problématiques" level={<Level kind="analysed" n={a.problems.length} unit="positions" />}
-      note="Même position (pièces, trait, roques, prise en passant) où vous avez commis une erreur dans au moins deux parties différentes.">
+    <Section id="s-prob" title="Positions problématiques" level={<Level kind="analysed" n={a.problems.length} unit="positions" />}>
       {a.problems.length === 0 ? <p className="small dim">Aucune position récurrente pour l'instant.</p> : (
         <ul className="drill-list">
           {a.problems.slice(0, 30).map((p) => {
@@ -180,12 +155,12 @@ export function ProblemSection({ a, onOpen, notation }: P) {
             return (
               <li key={p.fen} className="row-between wrap gap">
                 <span className="stack-s">
-                  <span>Avant votre coup {Math.ceil(last.ply / 2)} · erreur dans <span className="num">{p.games}</span> parties{p.bestSan ? <> · meilleur coup : <span className="num">{fmtSan(p.bestSan, notation)}</span></> : null}</span>
+                  <span>Coup {Math.ceil(last.ply / 2)} · <span className="num">{p.games}</span> parties{p.bestSan ? <> · meilleur : <span className="mono">{fmtSan(p.bestSan, notation)}</span></> : null}</span>
                   <code className="tiny dim fen">{p.fen}</code>
                 </span>
                 <span className="row gap-s">
-                  <span className="small dim">dernière : {fmtDate(last.endTime)}</span>
-                  <button type="button" className="btn small" onClick={() => onOpen({ title: 'Position problématique', refs: p.refs })}>Voir les coups</button>
+                  <span className="small dim">{fmtDate(last.endTime)}</span>
+                  <button type="button" className="btn small" onClick={() => onOpen({ title: 'Position problématique', refs: p.refs })}>Voir</button>
                 </span>
               </li>
             );

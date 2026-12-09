@@ -18,14 +18,12 @@ export function RatingTab({ data, onOpen }: { data: StatsData; onOpen: (d: Drill
   const tc = cur ? TIME_CLASS_LABEL[cur] ?? cur : '';
   return (
     <>
-      <Section id="s-rating" title="Classement" level={<Level kind="games" n={Object.values(rating).reduce((s, x) => s + x.length, 0)} />}
-        note="Classement Chess.com après chaque partie classée, tel que fourni par l'API publique.">
+      <Section id="s-rating" title="Classement" level={<Level kind="games" n={Object.values(rating).reduce((s, x) => s + x.length, 0)} />}>
         <RatingChart rating={rating} tc={pick} onTc={setPick} />
       </Section>
 
       {h && cur && (
-        <Section id="s-high" title={`Faits marquants, ${tc.toLowerCase()}`} level={<Level kind="games" n={h.avgOpp.all.n} />}
-          note="Sur les parties affichées par les filtres. Les classements sont ceux de fin de partie fournis par l'API (l'adversaire battu a déjà perdu quelques points).">
+        <Section id="s-high" title={`Faits marquants, ${tc.toLowerCase()}`} level={<Level kind="games" n={h.avgOpp.all.n} />}>
           <dl className="highlights">
             <div>
               <dt>Meilleur classement</dt>
@@ -35,7 +33,7 @@ export function RatingTab({ data, onOpen }: { data: StatsData; onOpen: (d: Drill
               <dt>Meilleure victoire</dt>
               <dd>{h.bestWin ? <>
                 <a className="num big-num" href={reviewHref(h.bestWin.game.uuid)}>{h.bestWin.opp}</a>{' '}
-                <span className="small dim">contre {opponent(h.bestWin.game).username}, {fmtDate(h.bestWin.game.endTime)}</span>
+                <span className="small dim">{opponent(h.bestWin.game).username}, {fmtDate(h.bestWin.game.endTime)}</span>
               </> : <span className="dim">Aucune victoire</span>}</dd>
             </div>
             <div>

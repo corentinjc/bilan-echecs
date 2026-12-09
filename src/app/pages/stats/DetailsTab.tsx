@@ -35,23 +35,22 @@ function Reasons({ title, groups, onOpen }: { title: string; groups: Group[]; on
   );
 }
 
-type P = { data: StatsData; sub: StatsSub; minN: number; notation: Notation; winningThreshold: number; onOpen: (d: Drill) => void };
+type P = { data: StatsData; sub: StatsSub; minN: number; notation: Notation; onOpen: (d: Drill) => void };
 
-export function DetailsTab({ data, sub, minN, notation, winningThreshold, onOpen }: P) {
+export function DetailsTab({ data, sub, minN, notation, onOpen }: P) {
   const { g, a } = data;
   const table = (groups: Group[], head: string, labelOf?: (x: Group) => string) => (
     <GroupTable groups={groups} head={head} onOpen={onOpen} minN={minN} labelOf={labelOf} />
   );
 
-  const noAnalysis = <div className="card pad"><p>Analysez des parties depuis la page <a href="#/">Parties</a> pour obtenir précision, erreurs par phase et par motif, gestion du temps et conversion.</p></div>;
+  const noAnalysis = <p className="card pad">Aucune partie analysée. <a href="#/">Analyser des parties</a></p>;
   const p = { a, onOpen, notation };
 
   if (sub === 'results') {
     return (
       <>
         <CadenceColorTable data={data} minN={minN} onOpen={onOpen} />
-        <Section id="s-res" title="Résultats par groupe" level={<Level kind="games" n={g.total.n} />}
-          note={`Score = (victoires + nulles ÷ 2) ÷ parties. Les groupes de moins de ${minN} parties sont marqués « faible n ». L'API fournit les classements après la partie : l'écart d'avant est estimé à quelques points près, et la première partie classée de chaque cadence n'en a pas. Ouvertures et premiers coups : rubrique Ouvertures.`}>
+        <Section id="s-res" title="Résultats par groupe" level={<Level kind="games" n={g.total.n} />}>
           <div className="stats-grid">
             {table(g.byColor, 'Couleur', (x) => COLOR_LABEL[x.key] ?? x.label)}
             {table(g.byRatingGap, 'Écart de classement avant la partie (adversaire − vous)')}
@@ -73,7 +72,7 @@ export function DetailsTab({ data, sub, minN, notation, winningThreshold, onOpen
             <Reasons title="Nulles" groups={g.drawReasons} onOpen={onOpen} />
           </div>
         </Section>
-        {a.games === 0 ? noAnalysis : <ConversionSection {...p} threshold={winningThreshold} />}
+        {a.games === 0 ? noAnalysis : <ConversionSection {...p} />}
       </>
     );
   }

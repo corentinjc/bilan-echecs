@@ -8,7 +8,7 @@ import { fmtDuration } from '../../format';
 export function AnalysisStatusBar({ game, analysis }: { game: Game; analysis: Analysis | undefined }) {
   const { settings, queue, queueStatus } = useApp();
   if (!isAnalysable(game)) {
-    return <p className="card small" role="note">Cette partie ({game.rules === 'chess' ? 'trop courte' : `variante « ${game.rules} »`}) n'est pas analysée : l'analyse ne couvre que les échecs classiques.</p>;
+    return <p className="card small" role="note">Partie non analysable ({game.rules === 'chess' ? 'trop courte' : `variante « ${game.rules} »`}).</p>;
   }
   const want = engineSettings(settings.mode);
   const launch = async () => { await queue.enqueue([game.uuid], want, true); if (queueStatus.paused) await queue.resume(); };
@@ -19,7 +19,7 @@ export function AnalysisStatusBar({ game, analysis }: { game: Game; analysis: An
         <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={cur.total} aria-valuenow={cur.done} aria-label="Analyse en cours">
           <span style={{ width: `${(cur.done / Math.max(1, cur.total)) * 100}%` }} />
         </div>
-        <p className="small dim num">Analyse en cours : {cur.done}/{cur.total} positions · reste environ {fmtDuration(cur.etaMs)}</p>
+        <p className="small dim num">{cur.done}/{cur.total} positions · reste ~{fmtDuration(cur.etaMs)}</p>
       </div>
     );
   }
@@ -27,7 +27,7 @@ export function AnalysisStatusBar({ game, analysis }: { game: Game; analysis: An
     const queued = game.analysisStatus === 'queued';
     return (
       <div className="card row-between wrap gap" role="status">
-        <p className="small">{queued ? (queueStatus.paused ? 'En file d’attente (file en pause).' : 'En file d’attente…') : 'Partie pas encore analysée.'}</p>
+        <p className="small">{queued ? (queueStatus.paused ? 'En file (en pause).' : 'En file…') : 'Pas encore analysée.'}</p>
         <button type="button" className="btn btn-primary" onClick={() => void launch()}>
           {queued ? 'Analyser maintenant' : `Analyser (profondeur ${want.depth})`}
         </button>
@@ -37,8 +37,8 @@ export function AnalysisStatusBar({ game, analysis }: { game: Game; analysis: An
   if (analysis.settingsHash !== settingsHash(want)) {
     return (
       <div className="card row-between wrap gap" role="status">
-        <p className="small">Analysée avec d'anciens réglages (profondeur {analysis.settings.depth}). Les réglages actuels demandent la profondeur {want.depth}.</p>
-        <button type="button" className="btn" onClick={() => void launch()}>Relancer l'analyse</button>
+        <p className="small">Analysée en profondeur {analysis.settings.depth} (réglage actuel : {want.depth}).</p>
+        <button type="button" className="btn" onClick={() => void launch()}>Relancer</button>
       </div>
     );
   }

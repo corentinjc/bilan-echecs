@@ -12,27 +12,28 @@ export type Drill = { title: string; uuids?: string[]; refs?: MoveRef[] };
 
 const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)} %`);
 
-/** Indique toujours à quel niveau appartient une statistique. */
+/** Indique toujours à quel niveau appartient une statistique : carré = toutes les parties, losange = parties analysées. */
 export function Level({ kind, n, unit = 'parties' }: { kind: 'games' | 'analysed'; n: number; unit?: string }) {
+  const scope = kind === 'games' ? 'Toutes les parties' : 'Sous-ensemble analysé';
+  const text = kind === 'analysed' && unit === 'parties' ? `${n} analysée${n > 1 ? 's' : ''}` : `${n} ${unit}`;
   return (
-    <span className={`chip level level-${kind}`}>
+    <span className={`chip level level-${kind}`} title={scope}>
       <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         {kind === 'games' ? <rect x="1.5" y="1.5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
           : <path d="M6 1l5 5-5 5-5-5z" fill="currentColor" />}
       </svg>
-      {kind === 'games' ? 'Toutes les parties' : 'Sous-ensemble analysé'} · <span className="num">n = {n}</span>{unit !== 'parties' ? ` ${unit}` : ''}
+      <span className="sr-only">{scope} : </span><span className="num">{text}</span>
     </span>
   );
 }
 
-export function Section({ id, title, level, children, note }: { id: string; title: string; level: ReactNode; children: ReactNode; note?: ReactNode }) {
+export function Section({ id, title, level, children }: { id: string; title: string; level: ReactNode; children: ReactNode }) {
   return (
     <section className="card pad stack-s" aria-labelledby={id}>
       <div className="row-between wrap gap">
         <h2 id={id} className="h3">{title}</h2>
         {level}
       </div>
-      {note && <p className="small dim">{note}</p>}
       {children}
     </section>
   );

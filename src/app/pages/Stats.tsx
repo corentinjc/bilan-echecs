@@ -37,7 +37,7 @@ export function Stats({ sub = 'overview', view = 'explorer' }: { sub?: StatsSub;
   const [drill, setDrill] = useState<Drill | null>(null);
 
   if (!settings.username) {
-    return <div className="card pad"><p>Indiquez d'abord votre pseudo Chess.com sur la page <a href="#/">Parties</a>.</p></div>;
+    return <p className="card pad">Indiquez d'abord votre pseudo sur la page <a href="#/">Parties</a>.</p>;
   }
   if (!data) return <p className="dim" role="status">Chargement…</p>;
 
@@ -51,7 +51,7 @@ export function Stats({ sub = 'overview', view = 'explorer' }: { sub?: StatsSub;
         return <OpeningsTab data={data} view={view} minN={minN} minGap={settings.insightMinGap} notation={settings.notation} onOpen={setDrill} />;
       case 'insights': return <Insights list={data.insights} onOpen={setDrill} />;
       default:
-        return <DetailsTab data={data} sub={sub} minN={minN} notation={settings.notation} winningThreshold={settings.winningThreshold} onOpen={setDrill} />;
+        return <DetailsTab data={data} sub={sub} minN={minN} notation={settings.notation} onOpen={setDrill} />;
     }
   })();
 
@@ -59,13 +59,13 @@ export function Stats({ sub = 'overview', view = 'explorer' }: { sub?: StatsSub;
     <div className="stack">
       <div className="row-between wrap gap">
         <PageTitle icon="stats">Statistiques</PageTitle>
-        <p className="small dim">
+        <p className="row gap-s">
           <Level kind="games" n={g.total.n} /> <Level kind="analysed" n={a.games} />
         </p>
       </div>
       <Sections sub={sub} />
       <FilterBar value={filters} onChange={setFilters} />
-      {g.total.n === 0 ? <div className="card pad"><p>Aucune partie ne correspond à ces filtres.</p></div> : page}
+      {g.total.n === 0 ? <p className="card pad">Aucune partie pour ces filtres.</p> : page}
       <DrillDialog drill={drill} byUuid={data.byUuid} notation={settings.notation} onClose={() => setDrill(null)} />
     </div>
   );

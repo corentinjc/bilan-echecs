@@ -17,10 +17,10 @@ export function QueuePanel() {
           <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={p.total} aria-valuenow={p.done} aria-label="Partie en cours">
             <span style={{ width: `${(p.done / p.total) * 100}%` }} />
           </div>
-          <p className="small dim num">Partie en cours : {p.done}/{p.total} positions · temps restant estimé (file entière) : {fmtDuration(s.etaMs)}</p>
+          <p className="small dim num">{p.done}/{p.total} positions · file : reste ~{fmtDuration(s.etaMs)}</p>
         </>
       )}
-      {s.paused && s.pending > 0 && <p className="small">En pause. La progression est enregistrée ; elle reprendra au même coup.</p>}
+      {s.paused && s.pending > 0 && <p className="small">En pause : reprise au même coup.</p>}
       <div className="row gap">
         {s.paused
           ? <button type="button" className="btn btn-primary" onClick={() => void queue.resume()} disabled={!s.pending}>Reprendre</button>

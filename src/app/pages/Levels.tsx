@@ -149,18 +149,11 @@ export function Levels() {
         <PageTitle icon="levels">Ouvertures par niveau</PageTitle>
         <span className="chip">Données Lichess, hors profil</span>
       </div>
-      <div className="card pad stack-s">
-        <p>
-          Ces statistiques ne portent pas sur vos parties : elles viennent de <span className="num">{nf.format(src.games)}</span> parties classées
-          jouées sur Lichess {period}, tirées de la <a href="https://database.lichess.org/" target="_blank" rel="noreferrer">base ouverte Lichess</a> (licence CC0).
-        </p>
-        <p className="small dim">
-          Tranche = moyenne des classements Lichess des deux joueurs. Les classements Lichess ne se comparent pas directement à ceux de Chess.com
-          (systèmes et populations différents) : aucune conversion n'est appliquée. Résultats donnés du point de vue des Blancs. Parties abandonnées
-          sans jouer, non classées ou sans nom d'ouverture exclues. Défenses : familles dont le nom Lichess contient « Defense » (Sicilienne,
-          Française, Caro-Kann…) ; les autres, même jouées par les Noirs comme le gambit dame refusé, restent avec les ouvertures.
-        </p>
-      </div>
+      <p className="small dim">
+        <span className="num">{nf.format(src.games)}</span> parties classées jouées sur Lichess {period}, tirées de
+        la <a href="https://database.lichess.org/" target="_blank" rel="noreferrer">base ouverte Lichess</a> (CC0). Classements Lichess, sans conversion.
+        {' '}<a href="#/reglages">Aide</a>
+      </p>
 
       <div className="card pad stack-s">
         <Choice label="Cadence" value={speed} onChange={setSpeed} items={SPEEDS.map((s) => ({ v: s, text: TIME_CLASS_LABEL[s] ?? s }))} />
@@ -177,7 +170,7 @@ export function Levels() {
         </div>
         {total ? (
           <div className="row gap wrap small num">
-            <span>Ensemble de la tranche : Blancs {pct(total.w / total.n)} · nulles {pct(total.d / total.n)} · Noirs {pct(total.b / total.n)}</span>
+            <span>Blancs {pct(total.w / total.n)} · nulles {pct(total.d / total.n)} · Noirs {pct(total.b / total.n)}</span>
             <span className="grow"><ColorBar r={total} label="Ensemble de la tranche" /></span>
           </div>
         ) : <p className="small">Aucune partie dans cette tranche.</p>}
@@ -186,8 +179,7 @@ export function Levels() {
       {total && lists.map((l) => (
         <section key={l.id} className="card pad stack-s" aria-labelledby={l.id}>
           <h2 id={l.id} className="h3">{l.title}</h2>
-          {byWin && <p className="small dim">Parties gagnées par les {l.side === 'w' ? 'Blancs' : 'Noirs'}, nulles non comptées. Classement parmi les {pool} de la
-            tranche, seules lignes conservées ; les lignes de moins de {LOW_N} parties passent en fin de liste.</p>}
+          {byWin && <p className="small dim">Victoires des {l.side === 'w' ? 'Blancs' : 'Noirs'}, parmi les {pool}.</p>}
           {l.rows.length === 0 ? <p className="small">Aucune dans le classement de cette tranche.</p>
             : <TopTable rows={l.rows} total={total} col={l.col} mono={mono} nameOf={(r) => nameOf(r, view)} sorted={byWin ? l.side : 'n'} />}
         </section>
@@ -201,10 +193,7 @@ export function Levels() {
             <button type="button" className="btn btn-s" aria-pressed={metric === 'score'} onClick={() => setMetric('score')}>Score des Blancs</button>
           </div>
         </div>
-        <p className="small dim">
-          {metric === 'share' ? 'Part des parties de chaque tranche, en % ; plus la case est foncée, plus l\'ouverture est jouée.' : 'Score des Blancs (victoire = 1, nulle = ½) dans chaque tranche, en %.'}
-          {' '}Case vide : hors des plus jouées de la tranche.
-        </p>
+        <p className="small dim">{metric === 'share' ? 'Part des parties de chaque tranche.' : 'Score des Blancs (victoire = 1, nulle = ½).'}</p>
         {heats.map((h) => (
           <div key={h.id} className="stack-s">
             {heats.length > 1 && <h3 id={h.id} className="h3 dim">{h.title}</h3>}

@@ -76,7 +76,7 @@ export function SandboxPanel({ sb, notation: n }: { sb: Sandbox; notation: Notat
   return (
     <section className="card pad stack-s sandbox" aria-labelledby="sb-title">
       <h2 id="sb-title" className="h3">Exploration libre</h2>
-      <p className="small dim">Jouez les coups des deux camps (glisser-déposer ou saisie). Rien n'est enregistré.</p>
+      <p className="small dim">Jouez pour les deux camps. Rien n'est enregistré.</p>
       <p className="small">
         {s.moves.length ? <span className="mono">{fmtLine(s.moves.map((m) => m.san), s.startPly + 1, n, 40)}</span> : 'Position de départ de l\'exploration.'}
       </p>

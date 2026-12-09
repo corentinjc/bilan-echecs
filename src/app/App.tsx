@@ -72,7 +72,7 @@ export function App({ pages = {} }: { pages?: Partial<Record<Route['name'], () =
         <main id="main" className="main" tabIndex={-1}><Suspense fallback={<p className="dim" role="status">Chargement…</p>}>{page}</Suspense></main>
         <footer className="footer small dim">
           <p>Site indépendant, non affilié à Chess.com. Données issues de l'API publique de Chess.com.</p>
-          <p>Analyse par Stockfish 19 (GPL-3.0) dans votre navigateur · <a href="#/apropos">Licences et méthode</a></p>
+          <p>Analyse par Stockfish 19 (GPL-3.0) dans votre navigateur · <a href="#/apropos">Licences</a></p>
         </footer>
       </div>
     </div>

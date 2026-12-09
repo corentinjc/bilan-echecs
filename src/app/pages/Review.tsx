@@ -34,10 +34,10 @@ const fmtUsd = (x: number) => `${x.toLocaleString('fr-FR', { minimumFractionDigi
 
 function llmNote(l: LlmState): string | undefined {
   switch (l.status) {
-    case 'ok': return `Texte reformulé par Claude (coût ${fmtUsd(l.costUsd)}), vérifié : chaque coup, case et pièce cités figurent dans les faits calculés.`;
-    case 'loading': return 'Reformulation par Claude en cours ; texte généré par règles en attendant.';
-    case 'rejected': return `Reformulation par Claude rejetée (${l.reason}) : texte généré par règles à partir des faits calculés.`;
-    case 'error': return `Option Claude indisponible (${l.message}) : texte généré par règles à partir des faits calculés.`;
+    case 'ok': return `Reformulé par Claude (${fmtUsd(l.costUsd)}), vérifié.`;
+    case 'loading': return 'Reformulation par Claude…';
+    case 'rejected': return `Reformulation rejetée (${l.reason}) : texte par règles.`;
+    case 'error': return `Claude indisponible (${l.message}) : texte par règles.`;
     default: return undefined;
   }
 }

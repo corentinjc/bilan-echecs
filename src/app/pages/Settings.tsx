@@ -1,4 +1,4 @@
-// Réglages : profondeur d'analyse, notation, thème, option Claude, seuils des enseignements, sauvegarde.
+// Réglages : profondeur d'analyse, notation, thème, option Claude, seuils des enseignements, sauvegarde, aide.
 import { useState, type ChangeEvent, type ReactNode } from 'react';
 import { DEFAULT_SETTINGS, useApp, type Settings } from '../store';
 import { MODES, engineSettings, type Mode } from '../../lib/engine/settings';
@@ -6,14 +6,14 @@ import type { Notation } from '../../lib/notation';
 import { db } from '../../lib/db';
 import { exportAll, importAll } from '../../lib/backup';
 import { PageTitle } from '../components/NavIcon';
-import { LLM_MODEL, LLM_PRICE } from '../../lib/explain/llm';
+import { Help } from './settings/Help';
 
 type NumKey = 'insightMinN' | 'insightMinGap' | 'pressureRatio' | 'winningThreshold';
 const NUMS: { key: NumKey; label: string; min: number; max: number; step: number; help: string }[] = [
-  { key: 'insightMinN', label: 'Effectif minimal', min: 5, max: 200, step: 1, help: 'Nombre de parties (ou de coups) en dessous duquel aucun enseignement n\'est affiché.' },
-  { key: 'insightMinGap', label: 'Écart minimal (points de %)', min: 1, max: 50, step: 1, help: 'Écart de score en dessous duquel une différence n\'est pas signalée.' },
-  { key: 'pressureRatio', label: 'Seuil « sous pression » (part du temps initial)', min: 0.01, max: 0.5, step: 0.01, help: 'Pendule sous cette fraction du temps initial.' },
-  { key: 'winningThreshold', label: 'Position gagnante (chances de gain, %)', min: 55, max: 95, step: 1, help: 'Au-delà, la position compte comme « gagnante » pour le taux de conversion.' },
+  { key: 'insightMinN', label: 'Effectif minimal', min: 5, max: 200, step: 1, help: 'En dessous, aucun enseignement.' },
+  { key: 'insightMinGap', label: 'Écart minimal (points de %)', min: 1, max: 50, step: 1, help: 'En dessous, aucune différence signalée.' },
+  { key: 'pressureRatio', label: 'Seuil « sous pression » (part du temps initial)', min: 0.01, max: 0.5, step: 0.01, help: 'Fraction du temps initial.' },
+  { key: 'winningThreshold', label: 'Position gagnante (chances de gain, %)', min: 55, max: 95, step: 1, help: 'Pour le taux de conversion.' },
 ];
 
 function NumField({ f, value, onSave }: { f: (typeof NUMS)[number]; value: number; onSave: (v: number) => void }) {
@@ -60,7 +60,7 @@ function Backup() {
   return (
     <fieldset className="card pad stack-s">
       <legend className="h3">Sauvegarde</legend>
-      <p className="small dim">Toutes les données restent dans ce navigateur. L'export produit un fichier JSON (parties, analyses, explications, réglages, entraînement) ; l'import le fusionne avec les données présentes sans rien effacer.</p>
+      <p className="small dim">Fichier JSON de toutes vos données. L'import fusionne sans rien effacer.</p>
       <div className="row gap wrap">
         <button type="button" className="btn" disabled={busy} onClick={() => void doExport()}>Exporter (JSON)</button>
         <label className="btn" aria-disabled={busy}>
@@ -87,7 +87,6 @@ export function SettingsPage({ extra }: { extra?: ReactNode }) {
             <span>{MODES[m].label}{m === 'rapide' && lowEnd ? ' — profondeur 10 sur cet appareil' : ''}</span>
           </label>
         ))}
-        <p className="small dim">Changer de profondeur ne recalcule rien automatiquement : les parties déjà analysées sont signalées « anciens réglages » et peuvent être relancées une à une ou par lot.</p>
       </fieldset>
       <fieldset className="card pad stack-s">
         <legend className="h3">Notation</legend>
@@ -107,12 +106,7 @@ export function SettingsPage({ extra }: { extra?: ReactNode }) {
           <input type="checkbox" checked={settings.llm} onChange={(e) => void update({ llm: e.target.checked })} />
           <span>Reformuler les explications des coups clés avec Claude</span>
         </label>
-        <p className="small dim">
-          Désactivé par défaut ; le site reste complet sans. Seuls les faits calculés, la position (FEN) et les lignes du moteur sont envoyés,
-          via la fonction serveur du site, au modèle <span className="mono">{LLM_MODEL}</span> ({LLM_PRICE.inputPerM} $ par million de jetons en entrée,
-          {' '}{LLM_PRICE.outputPerM} $ en sortie). Tout texte qui cite un coup, une case ou une pièce absents de ces données est rejeté et remplacé
-          par le texte généré par règles. Chaque explication est mise en cache dans ce navigateur ; le coût s'affiche sur chaque partie.
-        </p>
+        <p className="small dim">Désactivé par défaut. Détails dans l'aide ci-dessous.</p>
       </fieldset>
       <fieldset className="card pad stack-s">
         <legend className="h3">Seuils des enseignements</legend>
@@ -122,6 +116,7 @@ export function SettingsPage({ extra }: { extra?: ReactNode }) {
       </fieldset>
       <Backup />
       {extra}
+      <Help settings={settings} />
     </div>
   );
 }

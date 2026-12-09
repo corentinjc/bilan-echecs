@@ -140,7 +140,7 @@ Dernière mise à jour : 2026-12-09.
   20 débuts) avant de couper à 20 ou 30 ; lignes de moins de 200 parties en fin de liste, à taux égal la plus
   jouée d'abord (`sortRows`, `src/lib/stats/eloOpenings.ts`). Règle rappelée sous chaque tableau, colonne triée
   signalée par `aria-sort`. Carte de chaleur inchangée.
-- **Apparence plus proche des pages de Chess.com** (ce commit), relevés faits sur les pages publiques
+- **Apparence plus proche des pages de Chess.com**, relevés faits sur les pages publiques
   (archive des parties, statistiques) : sections à fond translucide et coins de 5 px sans ombre, boutons en
   dégradé (vert foncé pour l'action principale, contraste AA du texte blanc), en-têtes de tableau en barre,
   lignes alternées, pendules blanche et sombre, échiquier vert (#ebecd0 / #739552). Titres de page avec icône
@@ -150,6 +150,13 @@ Dernière mise à jour : 2026-12-09.
   cartes sur mobile. Vue d'ensemble des statistiques : tableau des cadences (icône, classement et variation,
   record, bilan, filtre). Styles ajoutés dans `src/styles-lists.css`. Thèmes sombre et clair et largeur mobile
   vérifiés dans Chrome.
+- **Pages simplifiées** (ce commit) : moins de texte partout, explications regroupées dans Réglages › Aide
+  (`src/app/pages/settings/Help.tsx`, rubriques repliables : premiers pas, analyse et précision, lecture des
+  statistiques avec les seuils réglés, Par niveau, entraînement, option Claude, limites). Statistiques : notes de
+  section retirées, pastilles d'effectif courtes, tableau de catégories de la section Précision retiré (doublon de
+  l'aperçu). Parties, Par niveau, Entraînement, revue, file d'analyse : intros et statuts raccourcis. À propos :
+  mention d'indépendance et licences, méthode et limites déplacées dans l'Aide. Mention Lichess, précision
+  Chess.com étiquetée à part et pied de page conservés. Production déployée à la demande de l'utilisateur.
 
 ## Revue CodeRabbit (P0 → P2)
 - Moteur : erreur du Worker propagée (`onerror`), délai maximal d'initialisation, instance partagée recréée

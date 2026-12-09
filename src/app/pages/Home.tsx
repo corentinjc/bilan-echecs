@@ -6,7 +6,7 @@ import { db, latestAnalyses, type Analysis } from '../../lib/db';
 import { checkUsername, ApiError } from '../../lib/chesscom/api';
 import { isAnalysable, type Game } from '../../lib/chesscom/parse';
 import { applyFilters } from '../../lib/stats/filters';
-import { engineSettings, MODES, settingsHash } from '../../lib/engine/settings';
+import { engineSettings, settingsHash } from '../../lib/engine/settings';
 import { FilterBar, useFilters } from '../components/FilterBar';
 import { QueuePanel } from '../components/QueuePanel';
 import { PageTitle } from '../components/NavIcon';
@@ -52,15 +52,15 @@ export function Home() {
         <div>
           <PageTitle icon="games">Parties de {u}</PageTitle>
           <p className="dim small num">
-            {games ? `${games.length} parties enregistrées sur cet appareil` : 'Chargement…'}
-            {sync.result && ` · synchronisé : ${sync.result.newGames} nouvelle${sync.result.newGames > 1 ? 's' : ''}, ${sync.result.skipped} mois déjà à jour${sync.result.rejected ? `, ${sync.result.rejected} partie(s) ignorée(s) (format inattendu)` : ''}`}
+            {games ? `${games.length} parties` : 'Chargement…'}
+            {sync.result && ` · +${sync.result.newGames} nouvelle${sync.result.newGames > 1 ? 's' : ''}${sync.result.rejected ? ` · ${sync.result.rejected} ignorée(s), format inattendu` : ''}`}
           </p>
         </div>
         <div className="row gap wrap">
           {sync.running
             ? <button type="button" className="btn" onClick={stop}>Arrêter</button>
             : <button type="button" className="btn btn-primary" onClick={() => void run(u).catch(() => {})}>Synchroniser</button>}
-          <button type="button" className="btn btn-ghost" onClick={() => void update({ username: '' })} disabled={sync.running}>Changer de pseudo</button>
+          <button type="button" className="btn btn-ghost btn-s small" onClick={() => void update({ username: '' })} disabled={sync.running}>Changer de pseudo</button>
         </div>
       </section>
       {sync.running && (
@@ -70,13 +70,13 @@ export function Home() {
           </div>
           <p className="small dim num">
             {sync.progress ? `Mois ${sync.progress.done + 1 > sync.progress.total ? sync.progress.total : sync.progress.done + 1}/${sync.progress.total}${sync.progress.month ? ` (${sync.progress.month})` : ''}` : 'Liste des archives…'}
-            {sync.progress?.waitingMs ? ` · Chess.com limite le débit, nouvel essai dans ${Math.round(sync.progress.waitingMs / 1000)} s` : ''}
+            {sync.progress?.waitingMs ? ` · débit limité, reprise dans ${Math.round(sync.progress.waitingMs / 1000)} s` : ''}
           </p>
         </div>
       )}
       {sync.error && <p className="card pad error" role="alert">{sync.error}</p>}
       {games?.length === 0 && !sync.running && !sync.error && (
-        <p className="card pad">Aucune partie enregistrée. Cliquez sur « Synchroniser » pour télécharger vos archives depuis l'API publique de Chess.com.</p>
+        <p className="card pad">Aucune partie. « Synchroniser » télécharge vos archives.</p>
       )}
 
       <QueuePanel />
@@ -94,11 +94,11 @@ export function Home() {
             </label>
           </FilterBar>
           <div className="row-between wrap gap">
-            <p className="small dim num">{list.length} partie{list.length > 1 ? 's' : ''} · {list.length - todo.length} analysée{list.length - todo.length > 1 ? 's' : ''} ({MODES[settings.mode].label})</p>
+            <p className="small dim num">{list.length} partie{list.length > 1 ? 's' : ''} · {list.length - todo.length} analysée{list.length - todo.length > 1 ? 's' : ''}</p>
             <div className="row gap wrap">
-              {stale.length > 0 && <span className="small">{stale.length} analysée{stale.length > 1 ? 's' : ''} avec d'anciens réglages</span>}
+              {stale.length > 0 && <span className="small" title="Analysées avec une autre profondeur que le réglage actuel">{stale.length} à refaire</span>}
               <button type="button" className="btn" disabled={!todo.length} onClick={() => void analyse(todo.map((g) => g.uuid))}>
-                Analyser les {todo.length} partie{todo.length > 1 ? 's' : ''} filtrée{todo.length > 1 ? 's' : ''}
+                Analyser {todo.length} partie{todo.length > 1 ? 's' : ''}
               </button>
             </div>
           </div>
@@ -120,7 +120,7 @@ function UsernameForm({ onSubmit, error, busy }: { onSubmit: (u: string) => Prom
   return (
     <section className="card pad hero">
       <h1 className="h1">Le bilan de vos parties, calculé chez vous.</h1>
-      <p className="dim">Entrez votre pseudo Chess.com. Vos parties publiques sont téléchargées depuis l'API officielle, puis analysées par Stockfish directement dans votre navigateur. Aucun compte, aucune connexion.</p>
+      <p className="dim">Votre pseudo Chess.com suffit : aucun compte, analyse dans votre navigateur.</p>
       <form className="row gap wrap" onSubmit={(e) => {
         e.preventDefault();
         try { const name = checkUsername(v); setLocal(null); void onSubmit(name).catch(() => {}); }

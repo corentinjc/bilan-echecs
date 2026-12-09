@@ -109,21 +109,17 @@ export function Training() {
     <div className="stack">
       <header className="stack-xs">
         <PageTitle icon="training">Entraînement</PageTitle>
-        <p className="small dim">
-          Positions de vos parties analysées où vous avez commis une erreur, une gaffe ou un manqué.
-          Une position réussie revient dans 1 jour, puis 3, puis à intervalles croissants ; une position manquée revient dans 10 minutes.
-        </p>
         <p className="small num" role="status">
           {cards.length} position{cards.length > 1 ? 's' : ''} · {due.length} à revoir maintenant
-          {recurring > 0 && <> · {recurring} récurrente{recurring > 1 ? 's' : ''} (au moins 2 parties)</>}
+          {recurring > 0 && <> · <span title="Erreur commise dans au moins 2 parties">{recurring} récurrente{recurring > 1 ? 's' : ''}</span></>}
         </p>
       </header>
 
       {!card && (
         <section className="card pad stack-s">
           {cards.length === 0
-            ? <p>Aucune position pour l'instant : analysez des parties depuis l'<a href="#/">accueil</a>. Chaque erreur, manqué ou gaffe de votre part devient une position à retravailler.</p>
-            : <p>Rien à revoir pour le moment. Prochaine position le <span className="num">{dateFmt.format(new Date(nextDue!))}</span>.</p>}
+            ? <p>Aucune position. <a href="#/">Analyser des parties</a></p>
+            : <p>Rien à revoir. Prochaine le <span className="num">{dateFmt.format(new Date(nextDue!))}</span>.</p>}
         </section>
       )}
 
@@ -138,10 +134,10 @@ export function Training() {
               label={`Position à résoudre, ${card.color === 'w' ? 'les Blancs' : 'les Noirs'} jouent`} />
           </div>
           <section className="card pad stack-s" aria-labelledby="tr-title">
-            <h2 id="tr-title" className="h3">{card.color === 'w' ? 'Les Blancs' : 'Les Noirs'} jouent : trouvez le meilleur coup</h2>
+            <h2 id="tr-title" className="h3">Trait aux {card.color === 'w' ? 'Blancs' : 'Noirs'} : meilleur coup ?</h2>
             <p className="small dim">
-              Dans la partie, vous avez joué <span className="mono">{fmtSan(card.playedSan, n)}</span> ({CATEGORY_LABEL[card.category]}, perte de {pts(card.gameLoss)}).
-              {card.errors >= 2 && <> Position rencontrée dans <span className="num">{card.errors}</span> parties.</>}
+              Joué : <span className="mono">{fmtSan(card.playedSan, n)}</span> ({CATEGORY_LABEL[card.category]}, −{pts(card.gameLoss)})
+              {card.errors >= 2 && <> · <span className="num">{card.errors}</span> parties</>}
             </p>
             {!attempt && hint < 3 && <MoveInput id="training-move" fen={card.fen} notation={n} onPlay={play} />}
             {attempt && !attempt.verdict && !attempt.error && <p className="small" role="status">Évaluation de <span className="mono">{fmtSan(attempt.move.san, n)}</span>…</p>}
@@ -152,7 +148,7 @@ export function Training() {
                 <p>
                   <strong className="mono">{fmtSan(attempt.move.san, n)}</strong> : {CATEGORY_LABEL[attempt.verdict.category]}
                   {attempt.verdict.category !== 'best' && <> (perte de {pts(attempt.verdict.loss)})</>}.{' '}
-                  {ok ? 'Réussi : la position reviendra plus tard.' : 'Manqué : la position reviendra dans 10 minutes.'}
+                  {ok ? 'Réussi.' : 'Manqué : retour dans 10 min.'}
                 </p>
               </div>
             )}
